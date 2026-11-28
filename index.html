@@ -1715,7 +1715,7 @@ const lk='<p style="text-align:center;margin:14px 0 0"><a href="#" onclick="open
 const f=$('logDlg')&&$('logDlg').querySelector('form');if(f)f.insertAdjacentHTML('beforeend',lk);
 const c=$('inscr')&&$('inscr').querySelector('.card');if(c)c.insertAdjacentHTML('beforeend',lk);
 })();
-function fgHTML(msg,ok){return '<h2>Mot de passe oublié ?</h2><p class="mut">Entrez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.</p><label for="fge">Adresse e-mail</label><input id="fge" type="email" inputmode="email" autocomplete="email" placeholder="exemple@gmail.com">'+(msg?'<p style="color:'+(ok?'#2ee66b':'#ff9a9a')+';overflow-wrap:anywhere">'+msg+'</p>':'')+'<div class="row"><button id="fgb" onclick="forgotSend()">Envoyer le lien</button><button class="ghost" onclick="$(\'fgDlg\').close()">Fermer</button></div><p class="mut"><small>Compte fan (identifiant du type Fan-1234) : il n’a pas d’e-mail. Votre identifiant et votre code sont enregistrés sur le téléphone utilisé à la création ; sinon contactez ManiMusic.</small></p>'}
+function fgHTML(msg,ok){return '<h2>Mot de passe oublié ?</h2><p class="mut">Entrez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.</p><label for="fge">Adresse e-mail</label><input id="fge" type="email" inputmode="email" autocomplete="email" placeholder="exemple@gmail.com">'+(msg?'<p style="color:'+(ok?'#2ee66b':'#ff9a9a')+';overflow-wrap:anywhere">'+msg+'</p>':'')+'<div class="row"><button id="fgb" onclick="forgotSend()">Envoyer le lien</button><button class="ghost" onclick="$(\'fgDlg\').close()">Fermer</button></div><div class="row"><button class="alt" onclick="helpOpen()">🆘 Pas d’e-mail ? Demander de l’aide</button></div><p class="mut"><small>Compte fan (identifiant du type Fan-1234) : il n’a pas d’e-mail. Votre identifiant et votre code sont enregistrés sur le téléphone utilisé à la création ; sinon contactez ManiMusic.</small></p>'}
 function openForgot(){['logDlg','wel'].forEach(i=>{const d=$(i);if(d&&d.open)d.close()});
 let v='';try{v=$('le').value.trim()}catch(e){}
 $('fg-l').innerHTML=fgHTML('',0);if(v.includes('@'))$('fge').value=v;$('fgDlg').showModal()}
@@ -1736,4 +1736,104 @@ await load();toast('Mot de passe changé ✓ Vous êtes connecté.')})}
 (function(){const hs=location.hash||'';if(/type=recovery/.test(hs))V.rec=1;
 try{SB.auth.onAuthStateChange(ev=>{if(ev==='PASSWORD_RECOVERY')V.rec=1})}catch(e){}
 let n=0;const t=setInterval(()=>{n++;const sp=$('splash');if(V.rec&&(!sp||sp.style.display=='none')){clearInterval(t);openReset()}if(n>40)clearInterval(t)},500)})();
+
+/* ===== v47 : aide à la connexion + Boost réseaux sociaux (nécessite update-25) ===== */
+var BPRICE=5,BO={};S.bo=S.bo||[];S.help=S.help||[];
+var BPL={youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook',instagram:'Instagram'},BKL={views:'vues',likes:'likes'};
+var BST={wait:'En attente d’approbation',ok:'Approuvée : à payer',pay:'Paiement en vérification',paid:'Payée : boost en cours',done:'Terminée ✓',no:'Refusée'};
+function boUsd(q){return Math.round(q*BPRICE/1000*100)/100}
+function boTxt(u){return String(u).replace('.',',')+' $ (≈ '+fx(Math.round(u*RATE))+' FC)'}
+function boQty(x){return fx(x.qty)+' '+BKL[x.kind]+' '+BPL[x.platform]}
+(function(){if($('boDlg'))return;
+document.body.insertAdjacentHTML('beforeend','<dialog id="boDlg"><div id="bo-l"></div></dialog><dialog id="bpDlg"><div id="bp-l"></div></dialog><dialog id="hpDlg"><div id="hp-l"></div></dialog>');
+const a=$('a-sreq'),h=a&&a.previousElementSibling;
+if(h)h.insertAdjacentHTML('beforebegin','<h2 style="font-size:17px">Commandes de boost (vues et likes)</h2><div id="a-boost"></div><h2 style="font-size:17px">🆘 Demandes d’aide à la connexion</h2><div id="a-help"></div>')})();
+
+/* --- Commande de boost (client) --- */
+function boOpen(){if(!ME){toast('Créez un compte pour commander.');return openWel()}BO={s:1,p:null,k:null,q:'1000',l:''};boR();$('boDlg').showModal()}
+function boP(p){BO.p=p;BO.s=2;boR()}
+function boK(k){BO.k=k;BO.s=3;boR()}
+function boBack(){BO.s=Math.max(1,BO.s-1);boR()}
+function boQ(n){BO.q=String(n);const e=$('boq');if(e)e.value=n;boPrice()}
+function boPrice(){const q=parseInt(BO.q),e=$('bopr');if(!e)return;e.innerHTML=(q>=1000&&q<=1000000)?'Prix : <b>'+boTxt(boUsd(q))+'</b>':'<span class="mut">Quantité : 1 000 minimum, 1 000 000 maximum.</span>'}
+function boR(){const el=$('bo-l');if(!el)return;const cl='<div class="row"><button class="ghost" onclick="$(\'boDlg\').close()">Fermer</button></div>';
+if(BO.s==1)el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Boost réseaux sociaux</h2><p class="mut">Choisissez la plateforme :</p><div class="smB">'+Object.keys(BPL).map(k=>'<button onclick="boP(\''+k+'\')">'+BPL[k]+'</button>').join('')+'</div>'+cl;
+else if(BO.s==2)el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+'</h2><p class="mut">Que voulez-vous booster ? (5 $ pour 1 000)</p><div class="smB"><button onclick="boK(\'views\')">👁 Les vues</button><button onclick="boK(\'likes\')">👍 Les likes</button></div><div class="row"><button class="ghost" onclick="boBack()">← Retour</button></div>';
+else{el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+' · '+(BO.k=='views'?'Vues':'Likes')+'</h2><p class="mut">5 $ pour 1 000. Choisissez la quantité.</p><div class="row" style="margin:0">'+[1000,5000,10000,50000].map(n=>'<button type="button" class="ghost" onclick="boQ('+n+')">'+fx(n)+'</button>').join('')+'</div><label for="boq">Quantité</label><input id="boq" type="number" inputmode="numeric" min="1000" max="1000000" step="100" value="'+esc(BO.q)+'" oninput="BO.q=this.value;boPrice()"><p id="bopr"></p><label for="bol">Lien de la vidéo, de la publication ou de la page</label><input id="bol" type="url" placeholder="https://…" value="'+esc(BO.l)+'" oninput="BO.l=this.value"><p class="mut"><small>Vous ne payez pas maintenant : ManiMusic approuve d’abord votre commande, puis vous payez depuis Services.</small></p><div class="row"><button onclick="boSend()">Envoyer la commande</button><button class="ghost" onclick="boBack()">← Retour</button></div>';boPrice()}}
+function boSend(){const q=parseInt(BO.q),l=(BO.l||'').trim(),rx=(PLAT.find(p=>p[0]==BO.p)||[])[2];
+if(!(q>=1000&&q<=1000000))return toast('Quantité : de 1 000 à 1 000 000.');
+if(!/^https?:\/\//i.test(l)||(rx&&!rx.test(l)))return toast('Collez un lien '+BPL[BO.p]+' valide (commençant par https://).');
+return busy(async()=>{const r=await SB.from('boost_orders').insert({user_id:ME.id,user_name:ME.role=='admin'?'ManiMusic':ME.name,platform:BO.p,kind:BO.k,qty:q,link:l,usd:boUsd(q)});if(r.error)throw r.error;
+$('boDlg').close();await loadV47();render();toast('Commande envoyée ✓ Vous serez prévenu dès qu’elle est approuvée.')})}
+
+/* --- Paiement (après approbation) --- */
+function bpOpen(id){const o=(S.bo||[]).find(x=>x.id==id);if(!o||o.status!='ok')return;BO.pid=id;
+$('bp-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Payer ma commande</h2><p class="mut">'+esc(boQty(o))+'</p><label for="bpc">Payer en</label><select id="bpc" onchange="bpUp()"><option value="USD">Dollars (USD)</option><option value="CDF">Francs congolais (CDF)</option></select><label for="bpo">Votre opérateur</label><select id="bpo" onchange="bpUp()">'+Object.keys(NUM).map(k=>'<option>'+k+'</option>').join('')+'</select><div class="card" id="bpn" style="margin-top:10px"></div><label for="bph">Numéro qui envoie l’argent</label><input id="bph" inputmode="tel"><label for="bpr">Référence du SMS (facultatif)</label><input id="bpr"><label for="bpf">Capture du transfert (obligatoire)</label><input id="bpf" type="file" accept="image/*"><div class="row"><button onclick="bpSend()">Envoyer le paiement</button><button class="ghost" onclick="$(\'bpDlg\').close()">Annuler</button></div>';bpUp();$('bpDlg').showModal()}
+function bpAmt(o){return $('bpc').value=='USD'?{c:'USD',a:+o.usd,t:String(o.usd).replace('.',',')+' $'}:{c:'CDF',a:Math.round(o.usd*RATE),t:fx(Math.round(o.usd*RATE))+' FC'}}
+function bpUp(){const o=S.bo.find(x=>x.id==BO.pid);if(!o)return;const m=bpAmt(o);$('bpn').innerHTML='Envoyez <b>'+m.t+'</b> au numéro '+esc($('bpo').value)+' :<br><b style="font-size:18px">'+NUM[$('bpo').value]+'</b>'}
+function bpSend(){const o=S.bo.find(x=>x.id==BO.pid),ph=$('bph').value.trim(),f=$('bpf').files[0];if(!o)return;
+if(!ph)return toast('Saisissez le numéro qui envoie l’argent.');if(!f)return toast('Ajoutez la capture du transfert.');
+return busy(async()=>{const m=bpAmt(o),pr=await up('docs',f,ME.id),r=await SB.from('boost_orders').update({status:'pay',operator:$('bpo').value,phone:ph,reference:$('bpr').value.trim(),proof_path:pr,currency:m.c,amount:m.a}).eq('id',o.id).select('id');
+if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Paiement refusé par la base.');$('bpDlg').close();await loadV47();render();toast('Paiement envoyé ✓ Nous le vérifions.')})}
+
+/* --- Page Services : carte Boost + mes commandes --- */
+(function(){const o=svcHomeR;svcHomeR=function(){o();const h=$('svcHome'),f=h&&h.querySelector('.svFam');if(!f)return;
+const card='<div class="svC" onclick="svcOpen(\'boost\')"><div class="svI">'+ic2('ey',40)+'</div><div class="svB"><b>Boost réseaux sociaux</b><small>Plus de vues et de likes sur YouTube, TikTok, Facebook et Instagram.</small><span class="svTg">5 $ les 1 000</span></div><span class="svG">›</span></div>';
+const M=ME?(S.bo||[]).filter(x=>x.user_id==ME.id):[];
+const mine=M.length?'<h2 style="font-size:17px;margin:6px 0 8px">Mes commandes de boost</h2>'+M.map(x=>'<div class="card"><b>'+esc(boQty(x))+'</b> <span class="tag">'+BST[x.status]+'</span><p class="mut">'+boTxt(x.usd)+(x.why?' · Motif : '+esc(x.why):'')+'</p>'+(x.status=='ok'?'<div class="row"><button class="alt" onclick="bpOpen('+x.id+')">💳 Payer maintenant</button></div>':'')+'</div>').join(''):'';
+f.insertAdjacentHTML('beforebegin',card+mine)}})();
+(function(){const o=svData;svData=function(k){if(k!='boost')return o(k);
+return{i:ic2('ey',64),t1:'Boost',t2:'Réseaux Sociaux',h:'Plus de vues et de likes',p:'Faites grandir vos vidéos et vos publications sur les grandes plateformes. Vous commandez, ManiMusic approuve, puis vous payez.',pts:['YouTube, TikTok, Facebook, Instagram','1 000 vues = 5 $','1 000 likes = 5 $','Vous choisissez la quantité (à partir de 1 000)','Vous payez seulement après approbation'],pr:'5 $',pr2:'(par 1 000 vues ou likes)',btn:'Commander',fn:'boOpen()'}}})();
+
+/* --- Propriétaire : commandes de boost --- */
+function renderBoostAdm(){const el=$('a-boost');if(!el||!S.admin)return;const A=S.bo||[],L=V.boAll?A:A.slice(0,10);
+el.innerHTML=(L.map(x=>{const lk=/^https?:\/\//.test(x.link||'')?'<a href="'+esc(x.link)+'" target="_blank" rel="noopener" style="color:var(--g);overflow-wrap:anywhere">'+esc(x.link)+' ↗</a>':esc(x.link||'');let b='';
+if(x.status=='wait')b='<button onclick="boSet('+x.id+',\'ok\')">✓ Approuver</button><button class="no" onclick="boNo('+x.id+')">Refuser</button>';
+else if(x.status=='pay')b=(x.proof_path?'<button class="ghost" onclick="viewPf(\''+x.proof_path+'\')">Capture</button>':'')+'<button onclick="boSet('+x.id+',\'paid\')">✓ Paiement reçu</button><button class="no" onclick="boNo('+x.id+')">Refuser</button>';
+else if(x.status=='paid')b='<button onclick="boSet('+x.id+',\'done\')">✓ Boost livré</button>';
+return '<div class="card"><b>'+esc(x.user_name||'')+'</b> · '+esc(boQty(x))+' <span class="tag">'+BST[x.status]+'</span><p class="mut">'+boTxt(x.usd)+(x.operator?' · '+esc(x.operator)+' · '+esc(x.phone||'')+' · payé '+esc(x.amount)+' '+esc(x.currency):'')+'</p><p style="margin:4px 0">'+lk+'</p>'+(x.why?'<p class="mut">Motif : '+esc(x.why)+'</p>':'')+(b?'<div class="row">'+b+'</div>':'')+'</div>'}).join('')||'<p class="mut">Aucune commande.</p>')+(A.length>10?'<div class="row"><button class="ghost" onclick="V.boAll=!V.boAll;renderBoostAdm()">'+(V.boAll?'▲ Réduire':'📋 Voir tout ('+A.length+')')+'</button></div>':'')}
+function boSet(id,st){const x=(S.bo||[]).find(o=>o.id==id);if(!x)return;
+return busy(async()=>{const r=await SB.from('boost_orders').update({status:st}).eq('id',id).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Refusé par la base. Exécutez update-25.');
+const m={ok:'Votre commande « '+boQty(x)+' » est approuvée. Vous pouvez maintenant payer '+String(x.usd).replace('.',',')+' $ depuis Services.',paid:'Paiement reçu pour « '+boQty(x)+' ». Votre boost est en cours.',done:'Votre boost « '+boQty(x)+' » est terminé ✓'};
+if(m[st])await notify(x.user_id,'boost',m[st]);await loadV47();render();toast('Commande mise à jour.')})}
+function boNo(id){const x=(S.bo||[]).find(o=>o.id==id);if(!x)return;const w=prompt('Motif du refus ?','');if(w===null)return;
+return busy(async()=>{const r=await SB.from('boost_orders').update({status:'no',why:w||'Non conforme'}).eq('id',id).select('id');if(r.error)throw r.error;await notify(x.user_id,'boost','Votre commande « '+boQty(x)+' » a été refusée.'+(w?' Motif : '+w:''));await loadV47();render();toast('Commande refusée.')})}
+(function(){const o=ownLedger;ownLedger=function(){const E=o();(S.bo||[]).filter(x=>x.status=='paid'||x.status=='done').forEach(x=>E.push({t:x.created_at,c:x.currency||'USD',a:+x.amount||0,k:'Boost',r:'Boost '+boQty(x)+' commandé par '+(x.user_name||'un client')}));return E.sort((a,b)=>Date.parse(b.t)-Date.parse(a.t))}})();
+
+/* --- Aide à la connexion (client) --- */
+function helpOpen(){const d=$('fgDlg');if(d&&d.open)d.close();
+$('hp-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Besoin d’aide pour vous connecter</h2><p class="mut">Écrivez votre nom et votre numéro. ManiMusic vous contacte (WhatsApp ou appel), vérifie que c’est bien vous, puis vous donne un nouveau mot de passe.</p><label for="hpn">Nom d’artiste ou identifiant fan (ex. Fan-1234)</label><input id="hpn" maxlength="120"><label for="hpp">Votre numéro de téléphone (WhatsApp si possible)</label><input id="hpp" inputmode="tel" placeholder="+243 …" maxlength="30"><label for="hpm">Message (facultatif)</label><textarea id="hpm" rows="3" maxlength="500"></textarea><div class="row"><button id="hpb" onclick="helpSend()">Envoyer ma demande</button><button class="ghost" onclick="$(\'hpDlg\').close()">Fermer</button></div>';$('hpDlg').showModal()}
+async function helpSend(){const w=$('hpn').value.trim(),c=$('hpp').value.trim(),m=$('hpm').value.trim();
+if(!w)return toast('Écrivez votre nom ou votre identifiant.');if(c.replace(/\D/g,'').length<8)return toast('Écrivez un numéro de téléphone valide.');
+let t=0;try{t=+localStorage.getItem('mm_help')||0}catch(e){}if(Date.now()-t<6e5)return toast('Votre demande est déjà envoyée. Patientez quelques minutes.');
+const b=$('hpb');b.disabled=true;b.textContent='Envoi…';
+try{const r=await SB.from('help_requests').insert({who:w,contact:c,message:m||null});if(r.error)throw r.error;try{localStorage.setItem('mm_help',String(Date.now()))}catch(e){}
+$('hp-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Demande envoyée ✓</h2><p>ManiMusic va vous contacter sur le numéro <b>'+esc(c)+'</b>. Gardez votre téléphone proche.</p><div class="row"><button class="ghost" onclick="$(\'hpDlg\').close()">Fermer</button></div>'}
+catch(e){b.disabled=false;b.textContent='Envoyer ma demande';toast('Erreur : '+(e.message||e))}}
+
+/* --- Aide à la connexion (propriétaire) --- */
+async function pwSet(uid,name){const d=String(100000+Math.floor(Math.random()*900000)),v=prompt('Nouveau mot de passe pour '+name+' (6 caractères minimum).\nVous le donnerez ensuite à la personne :',d);if(v===null)return;if(v.length<6)return toast('6 caractères minimum.');
+let ok=false;await busy(async()=>{const r=await SB.rpc('admin_set_password',{uid:uid,pw:v});if(r.error)throw r.error;ok=true});
+if(ok)alert('Mot de passe changé ✓\n\nDonnez ce mot de passe à '+name+' :\n'+v)}
+function admPw(id){const p=(S.profAll||[]).find(x=>x.id==id);pwSet(id,p?p.name:'ce compte')}
+async function helpPw(id){const h=(S.help||[]).find(x=>x.id==id);if(!h)return;const t=(h.who||'').trim().replace(/^@/,'');let L=[];
+await busy(async()=>{const f=async(col,v)=>{const r=await SB.from('profiles').select('id,name,username,role').ilike(col,v).limit(6);return r.data||[]};
+L=await f('name',t);if(!L.length)L=await f('username',t);if(!L.length)L=await f('name','%'+t+'%')});
+if(!L.length)return toast('Aucun compte trouvé pour « '+t+' ». Cherchez-le dans « Gérer les comptes ».');
+if(L.length>1)return toast('Plusieurs comptes : '+L.map(x=>x.name).join(', ')+'. Utilisez « Gérer les comptes ».');
+return pwSet(L[0].id,L[0].name)}
+function helpDone(id){return busy(async()=>{const r=await SB.from('help_requests').update({status:'done'}).eq('id',id).select('id');if(r.error)throw r.error;await loadV47();render()})}
+function helpDel(id){if(!confirm('Supprimer cette demande ?'))return;return busy(async()=>{const r=await SB.from('help_requests').delete().eq('id',id);if(r.error)throw r.error;await loadV47();render()})}
+function renderHelpAdm(){const el=$('a-help');if(!el||!S.admin)return;
+el.innerHTML=(S.help||[]).map(h=>{const d=String(h.contact||'').replace(/\D/g,''),w=d.startsWith('0')?'243'+d.slice(1):d;
+return '<div class="card"><b>'+esc(h.who)+'</b> <span class="tag">'+(h.status=='done'?'Traitée ✓':'À traiter')+'</span><p class="mut">'+esc(h.contact)+' · '+dtl(h.created_at)+'</p>'+(h.message?'<p style="margin:4px 0">'+esc(h.message)+'</p>':'')+'<div class="row"><button class="ghost" onclick="window.open(\'https://wa.me/'+w+'\',\'_blank\')">WhatsApp</button><button class="ghost" onclick="location.href=\'tel:+'+w+'\'">📞 Appeler</button><button onclick="helpPw('+h.id+')">🔑 Nouveau mot de passe</button>'+(h.status=='done'?'':'<button class="alt" onclick="helpDone('+h.id+')">✓ Traitée</button>')+'<button class="no" onclick="helpDel('+h.id+')">🗑</button></div></div>'}).join('')||'<p class="mut">Aucune demande.</p>'}
+function accPwBtn(){document.querySelectorAll('#a-acc .card .row').forEach(r=>{if(r.querySelector('.pwB'))return;const m=/admDel\('([^']+)'\)/.exec(r.innerHTML);if(!m)return;r.insertAdjacentHTML('beforeend','<button class="ghost pwB" onclick="admPw(\''+m[1]+'\')">🔑 Mot de passe</button>')})}
+function badge47(){if(!S.admin)return;const ab=document.querySelector('nav button[data-t="admin"]');if(!ab)return;const ex=(S.bo||[]).filter(x=>x.status=='wait'||x.status=='pay').length+(S.help||[]).filter(h=>h.status=='wait').length;if(!ex)return;const m=/\((\d+)\)/.exec(ab.textContent);ab.innerHTML='<i>'+ic('sd',24)+'</i>Admin <b style="color:#ff6b6b">('+((m?+m[1]:0)+ex)+')</b>'}
+
+/* --- Chargement et branchement --- */
+async function loadV47(){try{const r=await SB.from('boost_orders').select('*').order('created_at',{ascending:false});S.bo=r.error?[]:(r.data||[])}catch(e){S.bo=[]}
+if(S.admin){try{const h=await SB.from('help_requests').select('*').order('created_at',{ascending:false});S.help=h.error?[]:(h.data||[])}catch(e){S.help=[]}}else S.help=[]}
+(function(){const o=load;load=async function(){await o.apply(this,arguments);await loadV47();render()}})();
+(function(){const r=render;render=function(){r();try{const k=(ME?ME.id:'')+(S.admin?'a':'');if(V.b47!==k){V.b47=k;loadV47().then(()=>render())}renderBoostAdm();renderHelpAdm();accPwBtn();badge47()}catch(e){console.error(e)}}})();
+render();
 </script></body></html>
