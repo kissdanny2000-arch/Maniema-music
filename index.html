@@ -1876,7 +1876,7 @@ var l=document.querySelector('#editDlg label[for="fg"]');if(l)l.textContent=inf?
 var n=document.querySelector('#editDlg label[for="fn"]');if(n)n.textContent=inf?'Nom d’influenceur':'Nom d’artiste'}})();
 
 /* --- Profil public d'un influenceur : pas d'onglet Chansons --- */
-(function(){var o=renderProfile;renderProfile=function(){var p=V.aid?((S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid})):null,inf=isInf(p);if(inf)V.ptab='posts';o();
+(function(){var o=renderProfile;renderProfile=function(){var p=V.aid?((S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid})):null,inf=isInf(p);if(inf&&V.ptab!='refs')V.ptab='posts';o();
 if(inf){var b=document.querySelector('#prof-pg .ptabs button');if(b)b.style.display='none'}}})();
 
 /* --- Collaboration : même bouton que le feat, mais « Disponible pour collaboration » en orange --- */
@@ -1932,5 +1932,82 @@ el.innerHTML=M.map(function(p){return '<div class="card song" style="cursor:poin
 (function(){var o=featFilter;featFilter=function(){o();var b=$('ffBtn');if(!b)return;var n=Object.keys(S.of||{}).filter(function(id){return ME&&id!=ME.id&&!infOf(id)}).length;b.textContent=(V.ff?'✓ ':'🟢 ')+'Disponibles pour un feat ('+n+')'}})();
 
 (function(){var r=render;render=function(){r();try{renderInfHome();renderInfPg();var h=document.querySelector('#artistes h2');if(h)h.textContent='Artistes du Maniema ('+(S.prof||[]).filter(function(p){return !isInf(p)}).length+')';featDots()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v50 : codes d'inscription (parrainage), réservation d'influenceurs, partage de mon profil. Nécessite update-27 ===== */
+S.rc=S.rc||{};S.rl=S.rl||{};S.ra=S.ra||[];V.rlq=V.rlq||{};
+(function(){if($('v50st'))return;var s=document.createElement('style');s.id='v50st';s.textContent=
+'.refCode{font:800 22px Poppins,sans-serif;letter-spacing:1px;color:#19d3f3;text-align:center;background:#061233;border:1.5px dashed #19d3f3;border-radius:14px;padding:10px;margin:8px 0;overflow-wrap:anywhere}'+
+'#prof-pg .ptabs button{font-size:14px;padding:12px 4px}';
+document.head.appendChild(s);
+var d=document.querySelector('#inscr details');
+if(d&&!$('rref'))d.insertAdjacentHTML('beforebegin','<label for="rref">Code d’inscription (facultatif)</label><input id="rref" autocapitalize="none" autocomplete="off" placeholder="Code de la personne qui vous invite" oninput="refSet(this.value)">');
+var fb=$('folBox');if(fb&&!$('refBox'))fb.insertAdjacentHTML('beforebegin','<div id="refBox"></div>');
+var l=$('lib');if(l&&!$('refBoxF'))l.insertAdjacentHTML('afterend','<div id="refBoxF"></div>');
+try{var c=new URLSearchParams(location.search).get('ref');if(c){c=c.toLowerCase().replace(/[^a-z0-9]/g,'');if(c)localStorage.setItem('mm_ref',c)}}catch(e){}})();
+
+/* --- Code mémorisé (champ, ou lien ?ref=) --- */
+function refGet(){try{return localStorage.getItem('mm_ref')||''}catch(e){return ''}}
+function refSet(v){v=String(v||'').toLowerCase().replace(/[^a-z0-9]/g,'');try{if(v)localStorage.setItem('mm_ref',v);else localStorage.removeItem('mm_ref')}catch(e){}
+['wRef','rref'].forEach(function(i){var e=$(i);if(e&&document.activeElement!==e&&e.value!==v)e.value=v})}
+(function(){var o=wChoose;wChoose=function(){o();var r=$('wel').querySelector('.row');if(r)r.insertAdjacentHTML('beforebegin','<label for="wRef" style="text-align:left">Code d’inscription (facultatif)</label><input id="wRef" autocapitalize="none" autocomplete="off" placeholder="Si quelqu’un vous a invité" value="'+esc(refGet())+'" oninput="refSet(this.value)"><p class="mut" style="margin:4px 0 10px"><small>Quelqu’un vous a invité sur ManiMusic ? Écrivez son code ici.</small></p>')}})();
+
+/* --- Application du code après l'inscription --- */
+async function loadRef(){try{var r=await SB.rpc('ref_counts');S.rc={};if(!r.error)(r.data||[]).forEach(function(x){S.rc[x.referrer]=+x.n})}catch(e){}}
+async function refApply(){if(!ME)return;var c=refGet();if(!c)return;
+try{var r=await SB.rpc('use_ref_code',{code:c});if(r.error)return;refSet('');var t=String(r.data||'');
+if(t.indexOf('ok:')==0){toast('Code accepté ✓ Vous avez rejoint ManiMusic grâce à '+t.slice(3)+'.');await loadRef()}}catch(e){}}
+(function(){var o=load;load=async function(){await o.apply(this,arguments);S.rl={};V.rlq={};V.raL=0;await refApply();await loadRef();render()}})();
+
+/* --- Liste des inscrits --- */
+async function refLoad(uid){if(V.rlq[uid])return;V.rlq[uid]=1;try{var r=await SB.rpc('ref_list',{uid:uid});S.rl[uid]=r.error?[]:(r.data||[])}catch(e){S.rl[uid]=[]}render()}
+function refType(x){return x.prole=='fan'?'Fan':x.prole=='admin'?'ManiMusic':x.pkind=='Influenceur'?'Influenceur':/^DJ/.test(x.pkind||'')?'DJ / ing. son':'Artiste'}
+function refRows(L){return L.length?L.map(function(x){return '<div class="pay"><span><b>'+esc(x.pname||'')+'</b> <small class="mut">'+refType(x)+'</small></span><small class="mut">'+dfmt(x.pat)+'</small></div>'}).join(''):'<p class="mut">Personne ne s’est encore inscrit avec ce code.</p>'}
+function refBoxHtml(){if(!ME||!ME.ref_code)return '';var n=(S.rc||{})[ME.id]||0,o=!!V.rfo;
+var h='<div class="card"><b>🔗 Mon code d’inscription</b><div class="refCode">'+esc(ME.ref_code.toUpperCase())+'</div><p class="mut">Invitez vos amis, fans, artistes et influenceurs à créer un compte avec ce code. Chaque personne inscrite avec votre code est comptée pour vous.</p><div class="row"><button onclick="refCopy()">Copier le code</button><button class="alt" onclick="refShare()">↗ Partager</button></div><button class="ghost" style="width:100%;margin-top:8px;display:flex;justify-content:space-between" onclick="V.rfo=!V.rfo;render()"><span>👥 Mes inscrits ('+n+')</span><span>'+(o?'▲':'▼')+'</span></button>';
+if(o){var L=S.rl[ME.id];if(!L){refLoad(ME.id);h+='<p class="mut">Chargement…</p>'}else h+=refRows(L)}
+return h+'</div>'}
+function refCopy(){var c=(ME&&ME.ref_code||'').toUpperCase();if(!c)return;try{navigator.clipboard.writeText(c).then(function(){toast('Code copié ✓')},function(){prompt('Copiez votre code :',c)})}catch(e){prompt('Copiez votre code :',c)}}
+async function refShare(){if(!ME||!ME.ref_code)return;var c=ME.ref_code,url=location.origin+'/?ref='+c,txt='Rejoins-moi sur ManiMusic, la musique urbaine du Maniema ! Inscris-toi avec mon code d’inscription : '+c.toUpperCase();
+if(navigator.share){try{await navigator.share({title:'ManiMusic',text:txt,url:url});return}catch(e){if(e&&e.name=='AbortError')return}}
+try{await navigator.clipboard.writeText(txt+'\n'+url);toast('Message copié. Collez-le dans WhatsApp.')}catch(e){prompt('Copiez ce message :',txt+' '+url)}}
+
+/* --- Onglet « Inscrits » sur le profil d'un artiste ou influenceur : le nombre est public, la liste est réservée à lui et à ManiMusic --- */
+(function(){var o=renderProfile;renderProfile=function(){o();try{var pg=$('prof-pg'),tb=pg&&pg.querySelector('.ptabs');if(!tb||!V.aid)return;
+var p=(S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid});if(!p)return;
+var n=(S.rc||{})[p.id]||0,on=V.ptab=='refs';
+tb.insertAdjacentHTML('beforeend','<button class="'+(on?'on':'')+'" onclick="ptab(\'refs\')">👥 Inscrits ('+kf(n)+')</button>');
+if(on){var box=pg.querySelector('.pf').nextElementSibling,can=ME&&(ME.id==p.id||S.admin),h='<div class="card"><b>👥 '+n+' personne'+(n>1?'s':'')+' inscrite'+(n>1?'s':'')+' avec le code de '+esc(p.name||'')+'</b></div>';
+if(can){var L=S.rl[p.id];if(!L){refLoad(p.id);h+='<p class="mut">Chargement…</p>'}else h+=refRows(L)}else h+='<p class="mut"><small>Seuls l’artiste et ManiMusic voient la liste des inscrits.</small></p>';
+if(box)box.innerHTML=h}}catch(e){console.error(e)}}})();
+
+/* --- Admin : classement des codes d'inscription --- */
+async function loadRefAdm(){try{var r=await SB.rpc('ref_admin');S.ra=r.error?[]:(r.data||[]);V.raErr=r.error?r.error.message:null}catch(e){S.ra=[];V.raErr=e.message}render()}
+function refAdmList(uid){var L=S.rl[uid];if(!L){refLoad(uid);return '<p class="mut">Chargement…</p>'}return '<div style="padding-left:10px">'+refRows(L)+'</div>'}
+function renderRefAdm(){var c=$('refAdm');if(!S.admin){if(c)c.style.display='none';return}
+if(!c){var o=$('ownCard');if(!o)return;o.insertAdjacentHTML('afterend','<div class="card" id="refAdm"><b>🔗 Codes d’inscription</b><div id="refAdmB" style="margin-top:8px"></div></div>');c=$('refAdm')}
+c.style.display='';if(!V.raL){V.raL=1;loadRefAdm();return}
+var el=$('refAdmB'),A=S.ra||[],tot=A.reduce(function(a,x){return a+(+x.rn)},0),N=V.raN||10;
+if(V.raErr){el.innerHTML='<p class="mut">Indisponible : '+esc(V.raErr)+' (update-27 exécuté ?)</p>';return}
+el.innerHTML='<p class="mut">'+tot+' inscription'+(tot>1?'s':'')+' avec un code · '+A.length+' parrain'+(A.length>1?'s':'')+'. Touchez un nom pour voir ses inscrits.</p>'+
+(A.slice(0,N).map(function(x){var op=V.raO==x.rid;return '<div class="pay" style="cursor:pointer" onclick="V.raO='+(op?'null':"'"+x.rid+"'")+';render()"><span><b>'+esc(x.rname||'')+'</b> <small class="mut">'+refType({prole:x.rrole,pkind:x.rkind})+'</small></span><span><b>'+x.rn+'</b> '+(op?'▲':'▼')+'</span></div>'+(op?refAdmList(x.rid):'')}).join('')||'<p class="mut">Personne ne s’est encore inscrit avec un code.</p>')+
+(A.length>N?'<button class="ntM" onclick="V.raN='+(N+10)+';render()">Voir plus</button>':'')}
+
+/* --- Services : Réservation d'Influenceurs --- */
+function svcInf(){V.stack.push('services');pgGo('influenceurs')}
+(function(){var o=svcHomeR;svcHomeR=function(){o();var h=$('svcHome');if(!h||h.querySelector('[onclick*="resi"]'))return;var n=(S.prof||[]).filter(isInf).length,b=h.querySelector('.svC[onclick*="boost"]')||h.querySelector('.svFam');if(!b)return;
+b.insertAdjacentHTML('beforebegin','<div class="svC" onclick="svcOpen(\'resi\')"><div class="svI">'+ic2('st',40)+'</div><div class="svB"><b>Réservation d’Influenceurs</b><small>Humoristes, comédiens, boxeurs, mannequins, miss… découvrez-les pour vos événements et vos publicités.</small><span class="svTg">'+n+' influenceur'+(n>1?'s':'')+'</span></div><span class="svG">›</span></div>')}})();
+(function(){var o=svData;svData=function(k){if(k!='resi')return o(k);var I=(S.prof||[]).filter(isInf),c={};I.forEach(function(p){var g=(p.genre||'Autre').split(' · ')[0];c[g]=(c[g]||0)+1});
+var cs=Object.keys(c).sort(function(a,b){return c[b]-c[a]}).map(function(g){return g+' : '+c[g]}).join(' · ');
+return{i:ic2('st',64),t1:'Réservation',t2:'d’Influenceurs',h:'Découvrez les influenceurs du Maniema',p:'Humoristes, comédiens, sportifs, mannequins, miss et personnalités : consultez leurs profils et leurs publications.',pts:[I.length+' influenceur'+(I.length>1?'s':'')+' sur ManiMusic'].concat(cs?['Par catégorie : '+cs]:[]).concat(['Profils avec photos, publications et réseaux','Disponibilité pour collaboration visible par les artistes']),pr:'',pr2:'',btn:'Voir les influenceurs',fn:'svcInf()'}}})();
+
+/* --- Branchement sur l'affichage existant --- */
+(function(){var r=render;render=function(){r();try{
+var k=ME?ME.id:'x';if(V.rfk!==k){V.rfk=k;loadRef().then(refApply).then(function(){render()})}
+var a=$('refBox');if(a)a.innerHTML=(ME&&ME.role=='artist')?refBoxHtml():'';
+var f=$('refBoxF');if(f)f.innerHTML=(ME&&ME.role=='fan')?refBoxHtml():'';
+var pf=document.querySelector('#prof .pf');if(pf&&ME&&!pf.querySelector('.shMe'))pf.insertAdjacentHTML('beforeend','<div class="row" style="margin:8px 14px 0"><button class="alt shMe" style="flex:1" onclick="shareIt(\'artist\',\''+ME.id+'\')">↗ Partager mon profil</button></div>');
+var e=$('rref');if(e&&document.activeElement!==e&&!e.value)e.value=refGet();
+renderRefAdm()}catch(x){console.error(x)}}})();
 render();
 </script></body></html>
