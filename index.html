@@ -1076,7 +1076,7 @@ function libTab(t){V.lib=t;renderLib();scrollTo(0,0)}
 function navFix(){const b=document.querySelector('nav button[data-t="compte"]');if(b&&S.mode=='fan'&&!S.admin)b.innerHTML='<i>'+ic2('mn',24)+'</i>Bibliothèque'}
 
 /* --- Accueil : carrousel, liste complète et « Artistes à suivre » avec bouton S’abonner --- */
-function renderArtX(){const P=S.prof||[],top=[...P];
+function renderArtX(){const P=(S.prof||[]).filter(p=>p.kind!='Influenceur'),top=[...P];
 if($('arts'))$('arts').innerHTML=top.map(p=>`<div class="art" onclick="openP('${p.id}')"><div class="av" style="background:${avt(p)}">${p.avatar?'':esc((p.name||'?')[0])}</div><span class="arN">${esc(p.name||'')}${vfb(p.id)}</span>${subBtn(p.id)}</div>`).join('');
 if($('art-all'))$('art-all').innerHTML=P.map(p=>`<div class="card song" style="cursor:pointer" onclick="openP('${p.id}')"><div class="cov" style="border-radius:50%;background:${avt(p)}">${p.avatar?'':esc((p.name||'?')[0])}</div><div><b>${esc(p.name||'')}${vfb(p.id)}</b><small>${esc(p.city||'')} · ${esc((p.genre||'').split(' · ')[0])}</small></div><div class="r">${subBtn(p.id)}</div></div>`).join('')||'<p class="mut">Aucun artiste pour le moment.</p>'}
 function renderSugg(){let el=$('sugg');if(!el){const t=document.querySelector('.topH');if(!t)return;t.insertAdjacentHTML('beforebegin','<div id="sugg"></div>');el=$('sugg')}
@@ -1178,7 +1178,7 @@ const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!='ld');
 if(ds.length){ds[ds.length-1].close();g();return}
 if(document.querySelector('dialog#ld[open]')){g();return}
 const c=curPg();
-if(['profil','recherche','artistes','classement','soutien'].includes(c)){backP();g();return}
+if(['profil','recherche','artistes','influenceurs','classement','soutien'].includes(c)){backP();g();return}
 if(V.tabH.length>1){V.tabH.pop();const p=V.tabH[V.tabH.length-1];V.gb=1;try{show(p)}finally{V.gb=0}g();return}
 if(c!='sorties'){V.gb=1;try{show('sorties')}finally{V.gb=0}V.tabH=['sorties'];g();return}
 history.back()});
@@ -1206,7 +1206,7 @@ async function loadBoost(){try{const r=await SB.from('boost_artists').select('ar
 /* --- Accueil : « Artistes à suivre » (choisis par le propriétaire, sinon au hasard) --- */
 function renderSugg(){let el=$('sugg');if(!el){const t=document.querySelector('.topH');if(!t)return;t.insertAdjacentHTML('beforebegin','<div id="sugg"></div>');el=$('sugg')}
 const A=S.prof||[],me=ME?ME.id:null,bo=(S.boost||[]).map(id=>A.find(p=>p.id==id)).filter(p=>p&&p.id!=me).slice(0,BMAX);let L;
-if(bo.length)L=bo;else{const P=A.filter(p=>!(S.mf||{})[p.id]&&p.id!=me);if(!V.sgo||V.sgn!=A.length){V.sgo=A.map(p=>p.id).sort(()=>Math.random()-.5);V.sgn=A.length}L=V.sgo.map(id=>P.find(p=>p.id==id)).filter(Boolean).slice(0,10)}
+if(bo.length)L=bo;else{const P=A.filter(p=>p.kind!='Influenceur'&&!(S.mf||{})[p.id]&&p.id!=me);if(!V.sgo||V.sgn!=A.length){V.sgo=A.map(p=>p.id).sort(()=>Math.random()-.5);V.sgn=A.length}L=V.sgo.map(id=>P.find(p=>p.id==id)).filter(Boolean).slice(0,10)}
 el.innerHTML=L.length?`<div class="secH"><span class="star">${ic2('pp',22)}</span><b>Artistes à suivre</b></div><div class="arts">${L.map(p=>`<div class="sgc"><div class="av" style="background:${avt(p)}" onclick="openP('${p.id}')">${p.avatar?'':esc((p.name||'?')[0])}</div><b>${esc(p.name||'')}${vfb(p.id)}</b><small>${esc((p.genre||'').split(' · ')[0])}</small>${subBtn(p.id)}</div>`).join('')}</div>`:''}
 
 /* --- Profil public : bouton d'abonnement pour tout compte connecté (sauf soi-même) --- */
@@ -1896,5 +1896,41 @@ var AV='.av,.lbA,.cov,.mqA',a=el.matches(AV)?el:el.querySelector(AV),i=infOf(m[1
 document.querySelectorAll('.sgA').forEach(function(u){var m=/openArt\((\d+)\)/.exec(u.getAttribute('onclick')||'');if(!m)return;var s=(S.songs||[]).find(function(x){return x.id==m[1]});if(s&&F[s.aid])dotNm(u,infOf(s.aid))});
 if(V.aid&&F[V.aid]){var a2=document.querySelector('#prof-pg .pfAv');if(a2)dotAv(a2,infOf(V.aid))}
 if(ME&&F[ME.id]){var a3=document.querySelector('#prof .pfAv');if(a3)dotAv(a3,isInf(ME))}}
+render();
+
+/* ===== v49 : « Artistes du Maniema (N) » sans les influenceurs, section et page « Influenceurs du Maniema », carrousel plus lisible ===== */
+(function(){if($('v49st'))return;var s=document.createElement('style');s.id='v49st';s.textContent=
+'.secH b{font-size:17px;line-height:1.2}.allb{font-size:12px;padding:7px 10px;white-space:nowrap;flex:none}'+
+'.art{width:100px!important}.art .arN{font-size:12px;line-height:1.25}.art .sbn{font-size:11px;padding:5px 6px}'+
+'#infHome{margin-top:6px}';
+document.head.appendChild(s);
+var m=document.querySelector('main');
+if(m&&!$('influenceurs'))m.insertAdjacentHTML('beforeend','<section class="sec" id="influenceurs"><button class="ghost" onclick="backP()">← Retour</button><h2 id="infH" style="margin-top:12px">Influenceurs du Maniema</h2><div id="infFilt"></div><div id="inf-all"></div></section>')})();
+
+/* --- Chiffres de l'Accueil : artistes / DJ séparés, influenceurs à part --- */
+function renderStats(){var ok=(S.songs||[]).filter(function(s){return s.st=='ok'}),P=S.prof||[],dj=P.filter(function(p){return /^DJ/.test(p.kind||'')}).length,inf=P.filter(isInf).length,pl=ok.reduce(function(a,s){return a+(s.p||0)},0),el=$('stats');
+el.className='sb';
+el.innerHTML='<div class="st"><b class="c1">'+kf(P.length-dj-inf)+'</b><small>ARTISTES</small><span>'+ic2('pp',36)+'</span></div><div class="st"><b class="c2">'+kf(dj)+'</b><small>DJ & ING. SON</small><span>'+ic2('hp',36)+'</span></div><div class="st"><b class="c1">'+kf(ok.length)+'</b><small>TITRES EN LIGNE</small><span>'+ic2('mn',36)+'</span></div><div class="st"><b class="c3">'+kf(pl)+'</b><small>LECTURES</small><span>'+ic2('pl',36)+'</span></div>';
+var hp=$('heroPh'),a=P.filter(function(p){return p.avatar});if(hp&&a.length)hp.style.backgroundImage='url('+PUB('avatars',heroPick(a).avatar)+')'}
+
+/* --- Accueil : section « Influenceurs du Maniema » (après « Artistes à suivre ») --- */
+function infGo(){var c=curPg();if(c&&c!='influenceurs')V.stack.push(c);pgGo('influenceurs')}
+function renderInfHome(){var el=$('infHome');if(!el){var s=$('sugg');if(!s)return;s.insertAdjacentHTML('afterend','<div id="infHome"></div>');el=$('infHome')}
+var L=(S.prof||[]).filter(isInf);
+el.innerHTML='<div class="secH"><span class="star">'+ic2('st',22)+'</span><b>Influenceurs du Maniema</b><button class="allb" onclick="infGo()">Voir la liste '+ic2('ar',18)+'</button></div>'+
+(L.length?'<div class="arts">'+L.map(function(p){return '<div class="art" onclick="openP(\''+p.id+'\')"><div class="av" style="background:'+avt(p)+'">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><span class="arN">'+esc(p.name||'')+vfb(p.id)+'</span>'+subBtn(p.id)+'</div>'}).join('')+'</div>':'<p class="mut">Aucun influenceur pour le moment.</p>')}
+
+/* --- Page « Influenceurs du Maniema (N) » --- */
+function renderInfPg(){var el=$('inf-all');if(!el)return;var L=(S.prof||[]).filter(isInf),F=S.of||{},art=isArt();
+var n=L.filter(function(p){return F[p.id]&&(!ME||p.id!=ME.id)}).length;
+$('infH').textContent='Influenceurs du Maniema ('+L.length+')';
+$('infFilt').innerHTML=art?'<div class="row" style="margin:0 0 10px"><button class="ghost" onclick="V.ffi=!V.ffi;renderInfPg();featDots()">'+(V.ffi?'✓ ':'🟠 ')+'Disponibles pour collaboration ('+n+')</button></div>':'';
+var M=(V.ffi&&art)?L.filter(function(p){return F[p.id]}):L;
+el.innerHTML=M.map(function(p){return '<div class="card song" style="cursor:pointer" onclick="openP(\''+p.id+'\')"><div class="cov" style="border-radius:50%;background:'+avt(p)+'">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>'+esc(p.city||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small>'+(art&&F[p.id]?'<br><span class="tag" style="background:#f59e0b;color:#1a0d00">🤝 Disponible pour collaboration</span>':'')+'</div><div class="r">'+subBtn(p.id)+'</div></div>'}).join('')||'<p class="mut">Aucun influenceur pour le moment.</p>'}
+
+/* --- Filtre feat de la page Artistes : ne compte plus les influenceurs --- */
+(function(){var o=featFilter;featFilter=function(){o();var b=$('ffBtn');if(!b)return;var n=Object.keys(S.of||{}).filter(function(id){return ME&&id!=ME.id&&!infOf(id)}).length;b.textContent=(V.ff?'✓ ':'🟢 ')+'Disponibles pour un feat ('+n+')'}})();
+
+(function(){var r=render;render=function(){r();try{renderInfHome();renderInfPg();var h=document.querySelector('#artistes h2');if(h)h.textContent='Artistes du Maniema ('+(S.prof||[]).filter(function(p){return !isInf(p)}).length+')';featDots()}catch(e){console.error(e)}}})();
 render();
 </script></body></html>
