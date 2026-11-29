@@ -654,7 +654,7 @@ const ab=document.querySelector('nav button[data-t="admin"]');if(ab)ab.innerHTML
 
 V.stack=[];
 function slug(n){return n.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'').replace(/[^a-z0-9]/g,'')+Math.floor(100+Math.random()*900)}
-function wChoose(){$('wel').innerHTML='<div class="logobox"></div><h2>Vous êtes :</h2><div class="row"><button onclick="isFan()">Je suis fan</button><button class="alt" onclick="isArtist()">Je suis artiste / DJ</button></div><p><a href="#" onclick="openWel();return false" style="color:var(--mut)">← Retour</a></p>'}
+function wChoose(){$('wel').innerHTML='<div class="logobox"></div><h2>Vous êtes :</h2><div class="row"><button onclick="isFan()">Je suis fan</button><button class="alt" onclick="isArtist()">Je suis artiste / DJ</button><button class="btnInf" onclick="isInfl()">Je suis influenceur</button></div><p><a href="#" onclick="openWel();return false" style="color:var(--mut)">← Retour</a></p>'}
 function openLogin(){try{$('le').value=localStorage.getItem('mm_user')||''}catch(e){}$('logDlg').showModal()}
 function pgGo(pg){const d=$('ld');d.showModal();setTimeout(()=>{d.close();show(pg);scrollTo(0,0);if(pg=='recherche')setTimeout(()=>$('q2').focus(),60)},350)}
 function curPg(){return(document.querySelector('.sec.on')||{}).id}
@@ -721,7 +721,7 @@ function getFan(){try{return JSON.parse(localStorage.getItem('mm_fan')||'null')}
 function welHTML(){const L='<div class="logobox" role="img" aria-label="ManiMusic"></div>',sk='<p class="mut"><a href="#" onclick="$(\'wel\').close();return false" style="color:var(--mut)">Continuer sans compte</a></p>',back=(()=>{try{return localStorage.getItem('mm_ret')}catch(e){}})();
 if(back)return L+'<div class="row"><button onclick="wLogin()" style="flex:1">Se connecter</button></div><p class="mut" style="margin-top:14px">Pas encore de compte ?</p><div class="row"><button class="ghost" style="flex:1" onclick="wChoose()">Créer un compte</button></div>'+sk;
 return L+'<h2>Bienvenue sur ManiMusic</h2><p class="mut">Rejoignez la musique urbaine du Maniema.</p><div class="row"><button onclick="wChoose()" style="flex:1">Créer un compte</button></div><p class="mut" style="margin-top:14px">Vous avez déjà un compte ?</p><div class="row"><button class="ghost" style="flex:1" onclick="wLogin()">Se connecter</button></div>'+sk}
-function wLogin(){$('wel').innerHTML='<div class="logobox"></div><h2>Se connecter</h2><p>Vous êtes :</p><div class="row"><button onclick="fanLogin()">Je suis fan</button><button class="alt" onclick="$(\'wel\').close();openLogin()">Je suis artiste / DJ</button></div><p><a href="#" onclick="openWel();return false" style="color:var(--mut)">← Retour</a></p>'}
+function wLogin(){$('wel').innerHTML='<div class="logobox"></div><h2>Se connecter</h2><p>Vous êtes :</p><div class="row"><button onclick="fanLogin()">Je suis fan</button><button class="alt" onclick="$(\'wel\').close();openLogin()">Je suis artiste / DJ / influenceur</button></div><p><a href="#" onclick="openWel();return false" style="color:var(--mut)">← Retour</a></p>'}
 function fanLogin(){const f=getFan();if(!f){$('wel').close();toast('Entrez votre identifiant fan et votre code.');return openLogin()}return fanSign(f)}
 function fanSign(f){return busy(async()=>{const r=await SB.auth.signInWithPassword({email:f.id.toLowerCase()+'@fans.manimusic.app',password:f.code});if(r.error){toast('Connexion impossible. Entrez votre identifiant et votre code.');return}$('wel').close();await load();welcomeFlash(ME?ME.name:'')})}
 async function isFan(){const st=getFan();if(st)return fanSign(st);
@@ -774,8 +774,8 @@ if(!ok){try{await navigator.clipboard.writeText(url);ok=true;toast('Lien copié.
 if(ok&&tt!='artist'){SB.rpc('bump',{tt,tid:+id,fld:'shares'});const k=tt+':'+id;S.cnt[k]=S.cnt[k]||{views:0,shares:0};S.cnt[k].shares++;render()}}
 function openHash(){if(V.hd)return;V.hd=1;const m=/^#(a|n|p|s|v)=(.+)$/.exec(location.hash);if(!m)return;const k=m[1],id=m[2];
 if(k=='a')openP(id);else if(k=='p')show('annonces');else if(k=='v')show('services');else if(k=='n'){const a=S.actus.find(x=>x.id==id);if(a&&a.aid)openP(a.aid);else show('actus')}else{const s=S.songs.find(x=>x.id==id);if(s)openP(s.aid)}}
-function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>(p.kind||'').startsWith('DJ')).length,av=P.filter(p=>p.avatar).slice(0,5).map(p=>`<i style="background:url(${PUB('avatars',p.avatar)}) center/cover"></i>`).join('');
-$('stats').innerHTML=`<div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div class="stack">${av}</div><div style="text-align:left;color:#b8c7cf">Ils sont déjà sur<br><b style="font-size:20px;color:#fff">ManiMusic</b></div></div><div class="stats"><div><b style="color:#34d399">${fx(P.length-dj)}</b><small>ARTISTES</small></div><div><b style="color:#19d3f3">${fx(dj)}</b><small>DJ & ING. SON</small></div><div><b style="color:#fbbf24">${fx(ok.length)}</b><small>TITRES EN LIGNE</small></div></div>`}
+function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>/^(DJ|Influenceur)/.test(p.kind||'')).length,av=P.filter(p=>p.avatar).slice(0,5).map(p=>`<i style="background:url(${PUB('avatars',p.avatar)}) center/cover"></i>`).join('');
+$('stats').innerHTML=`<div style="display:flex;align-items:center;gap:14px;margin-top:14px"><div class="stack">${av}</div><div style="text-align:left;color:#b8c7cf">Ils sont déjà sur<br><b style="font-size:20px;color:#fff">ManiMusic</b></div></div><div class="stats"><div><b style="color:#34d399">${fx(P.length-dj)}</b><small>ARTISTES</small></div><div><b style="color:#19d3f3">${fx(dj)}</b><small>DJ, ING. SON & INFLUENCEURS</small></div><div><b style="color:#fbbf24">${fx(ok.length)}</b><small>TITRES EN LIGNE</small></div></div>`}
 
 V.top='all';
 function ic(n,s){const P={up:'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.57.03-.32c0-.41-.17-.79-.44-1.06L14.17 1 7.59 7.59C7.22 7.95 7 8.45 7 9v10c0 1.1.9 2 2 2h9c.83 0 1.54-.5 1.84-1.22l3.02-7.05c.09-.23.14-.47.14-.73v-2z',cm:'M20 2H4c-1.1 0-2 .9-2 2v18l4-4h14c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2zm0 14H5.17L4 17.17V4h16v12z',sh:'M14 9V5l7 7-7 7v-4.1c-5 0-8.5 1.6-11 5.1 1-5 4-10 11-11z',dl:'M5 20h14v-2H5v2zM19 9h-4V3H9v6H5l7 7 7-7z',ct:'M7 18c-1.1 0-1.99.9-1.99 2S5.9 22 7 22s2-.9 2-2-.9-2-2-2zM1 2v2h2l3.6 7.59-1.35 2.45c-.16.28-.25.61-.25.96 0 1.1.9 2 2 2h12v-2H7.42c-.14 0-.25-.11-.25-.25l.03-.12.9-1.63h7.45c.75 0 1.41-.41 1.75-1.03l3.58-6.49c.08-.14.12-.31.12-.48 0-.55-.45-1-1-1H5.21l-.94-2H1zm16 16c-1.1 0-1.99.9-1.99 2s.89 2 1.99 2 2-.9 2-2-.9-2-2-2z',pl:'M8 5v14l11-7z',pa:'M6 19h4V5H6v14zm8-14v14h4V5h-4z',pv:'M6 6h2v12H6zm3.5 6l8.5 6V6z',nx:'M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z',sf:'M10.59 9.17L5.41 4 4 5.41l5.17 5.17 1.42-1.41zM14.5 4l2.04 2.04L4 18.59 5.41 20 17.96 7.46 20 9.5V4h-5.5zm.33 9.41l-1.41 1.41 3.13 3.13L14.5 20H20v-5.5l-2.04 2.04-3.13-3.13z',vl:'M3 9v6h4l5 5V4L7 9H3zm13.5 3c0-1.77-1.02-3.29-2.5-4.03v8.05c1.48-.73 2.5-2.25 2.5-4.02z'},z=s||20;return `<svg viewBox="0 0 24 24" width="${z}" height="${z}" fill="currentColor" aria-hidden="true"><path d="${P[n]||''}"/></svg>`}
@@ -826,7 +826,7 @@ fillIc();
 function carS(d){$('arts').scrollBy({left:d*230,behavior:'smooth'})}
 function renderTop(){const el=$('topm');if(!el)return;const ok=(S.songs||[]).filter(s=>s.st=='ok').sort((a,b)=>(b.p||0)-(a.p||0)).slice(0,5);
 el.innerHTML=ok.map((s,i)=>{const own=s.own||bought(s.id);return `<div class="tp"><div class="tpTop"><span class="rk r${i+1}">${i+1}</span><div class="tpCv" style="background:${s.cv?`url(${s.cv}) center/cover`:cols[s.id%4]}">${s.cv?'':esc(s.t[0])}</div><div class="sgIn"><b class="sgT" style="font-size:18px">${esc(s.t)}</b><u class="sgA" onclick="openArt(${s.id})">${esc(s.a)}${s.ft?' feat. '+esc(s.ft):''}</u>${vfb(s.aid)}<div class="sgTg"><span class="tag">${s.k=='beat'?'Beat':esc(s.g||'Musique')}</span></div></div><div class="tpPr"><b>$${s.u}</b><small>${fx(s.c)} FC</small></div></div><div class="tpBt"><button class="tb" onclick="play(${s.id})">${ic('pl',18)} Écouter</button><button class="tb" onclick="shareIt('song',${s.id})">${ic('sh',18)} Partager</button>${own?`<button class="tb" onclick="dl(${s.id})">${ic('dl',18)} Télécharger</button>`:s.sold?`<span class="tb" style="opacity:.85">🔒 Vendu</span>`:`<button class="tb buy" onclick="buy(${s.id})">${ic('ct',18)} Acheter</button>`}</div></div>`}).join('')||'<p class="mut">Aucune chanson pour le moment.</p>'}
-function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>(p.kind||'').startsWith('DJ')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0);
+function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>/^(DJ|Influenceur)/.test(p.kind||'')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0);
 $('stats').innerHTML=`<div>${ic2('pp',34)}<b>${fx(P.length-dj)}</b><small>Artistes</small></div><div>${ic2('hp',34)}<b>${fx(dj)}</b><small>DJ & Ing. Son</small></div><div>${ic2('mn',34)}<b>${fx(ok.length)}</b><small>Titres en ligne</small></div><div>${ic2('pl',34)}<b>${fx(pl)}</b><small>Lectures</small></div>`;
 const hp=$('heroPh'),a=P.filter(p=>p.avatar);if(hp&&a.length)hp.style.backgroundImage=`url(${PUB('avatars',a[new Date().getDate()%a.length].avatar)})`}
 async function play(id){try{if(!ME){toast('Créez un compte fan gratuit pour écouter.');return openWel()}
@@ -859,9 +859,9 @@ function cmRef(){const d=$('cmDlg');if(d&&d.open&&V.cmS)$('cm-l').innerHTML=soc(
 (function(){const r=render;render=function(){r();renderPosts();watchV();renderVS();renderAdm();renderAcc();renderMine();renderSg();renderProfile()}})();
 render();
 
-function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>(p.kind||'').startsWith('DJ')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0),el=$('stats');
+function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>/^(DJ|Influenceur)/.test(p.kind||'')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0),el=$('stats');
 el.className='sb';
-el.innerHTML=`<div class="st"><b class="c1">${kf(P.length-dj)}</b><small>ARTISTES</small><span>${ic2('pp',36)}</span></div><div class="st"><b class="c2">${kf(dj)}</b><small>DJ & ING. SON</small><span>${ic2('hp',36)}</span></div><div class="st"><b class="c1">${kf(ok.length)}</b><small>TITRES EN LIGNE</small><span>${ic2('mn',36)}</span></div><div class="st"><b class="c3">${kf(pl)}</b><small>LECTURES</small><span>${ic2('pl',36)}</span></div>`;
+el.innerHTML=`<div class="st"><b class="c1">${kf(P.length-dj)}</b><small>ARTISTES</small><span>${ic2('pp',36)}</span></div><div class="st"><b class="c2">${kf(dj)}</b><small>DJ, ING. SON & INFLUENCEURS</small><span>${ic2('hp',36)}</span></div><div class="st"><b class="c1">${kf(ok.length)}</b><small>TITRES EN LIGNE</small><span>${ic2('mn',36)}</span></div><div class="st"><b class="c3">${kf(pl)}</b><small>LECTURES</small><span>${ic2('pl',36)}</span></div>`;
 const hp=$('heroPh'),a=P.filter(p=>p.avatar);if(hp&&a.length)hp.style.backgroundImage=`url(${PUB('avatars',a[new Date().getDate()%a.length].avatar)})`}
 try{IO=new IntersectionObserver(es=>es.forEach(e=>{if(!e.isIntersecting)return;const el=e.target,tt=el.dataset.vt,id=el.dataset.vid,k=tt+':'+id;let seen={};try{seen=JSON.parse(sessionStorage.getItem('mm_seen_s')||'{}')}catch(x){}if(seen[k])return;seen[k]=1;try{sessionStorage.setItem('mm_seen_s',JSON.stringify(seen))}catch(x){}
 SB.rpc('bump',{tt,tid:+id,fld:'views'}).then(r=>{if(r.error&&!V.vw){V.vw=1;toast('Vues non enregistrées : '+r.error.message)}});
@@ -886,9 +886,9 @@ if(!st||st.k!=key||!st.o){st={k:key,o:sh(),i:-1}}
 st.i++;if(st.i>=st.o.length){st.o=sh();st.i=0}
 try{localStorage.setItem('mm_hero',JSON.stringify(st))}catch(e){}
 V.hp=a.find(p=>p.id==st.o[st.i])||a[0];return V.hp}
-function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>(p.kind||'').startsWith('DJ')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0),el=$('stats');
+function renderStats(){const ok=(S.songs||[]).filter(s=>s.st=='ok'),P=S.prof||[],dj=P.filter(p=>/^(DJ|Influenceur)/.test(p.kind||'')).length,pl=ok.reduce((a,s)=>a+(s.p||0),0),el=$('stats');
 el.className='sb';
-el.innerHTML=`<div class="st"><b class="c1">${kf(P.length-dj)}</b><small>ARTISTES</small><span>${ic2('pp',36)}</span></div><div class="st"><b class="c2">${kf(dj)}</b><small>DJ & ING. SON</small><span>${ic2('hp',36)}</span></div><div class="st"><b class="c1">${kf(ok.length)}</b><small>TITRES EN LIGNE</small><span>${ic2('mn',36)}</span></div><div class="st"><b class="c3">${kf(pl)}</b><small>LECTURES</small><span>${ic2('pl',36)}</span></div>`;
+el.innerHTML=`<div class="st"><b class="c1">${kf(P.length-dj)}</b><small>ARTISTES</small><span>${ic2('pp',36)}</span></div><div class="st"><b class="c2">${kf(dj)}</b><small>DJ, ING. SON & INFLUENCEURS</small><span>${ic2('hp',36)}</span></div><div class="st"><b class="c1">${kf(ok.length)}</b><small>TITRES EN LIGNE</small><span>${ic2('mn',36)}</span></div><div class="st"><b class="c3">${kf(pl)}</b><small>LECTURES</small><span>${ic2('pl',36)}</span></div>`;
 const hp=$('heroPh'),a=P.filter(p=>p.avatar);if(hp&&a.length)hp.style.backgroundImage=`url(${PUB('avatars',heroPick(a).avatar)})`}
 render();
 
@@ -1835,5 +1835,66 @@ async function loadV47(){try{const r=await SB.from('boost_orders').select('*').o
 if(S.admin){try{const h=await SB.from('help_requests').select('*').order('created_at',{ascending:false});S.help=h.error?[]:(h.data||[])}catch(e){S.help=[]}}else S.help=[]}
 (function(){const o=load;load=async function(){await o.apply(this,arguments);await loadV47();render()}})();
 (function(){const r=render;render=function(){r();try{const k=(ME?ME.id:'')+(S.admin?'a':'');if(V.b47!==k){V.b47=k;loadV47().then(()=>render())}renderBoostAdm();renderHelpAdm();accPwBtn();badge47()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v48 : compte influenceur (nécessite update-26). Un influenceur = un compte « artiste » de type « Influenceur » : pas de chansons, actualités + solde + messagerie + collaboration (point orange) ===== */
+var INFCAT=['Humoriste','Comédien / Comédienne','Boxeur / Combattant','Sportif / Sportive','Mannequin','Miss / Mister','Slammeur / Slammeuse','Danseur / Danseuse','Créateur de contenu','YouTubeur / TikTokeur','Animateur / Présentateur','Styliste / Designer','Photographe / Vidéaste','Influenceur lifestyle','Personnalité publique','Autre'];
+var INFOPT=INFCAT.map(function(x){return '<option>'+x+'</option>'}).join('');
+var GMUS=$('rg').innerHTML;
+function isInf(p){return !!p&&p.kind=='Influenceur'}
+function infOf(id){return isInf((S.profAll||[]).find(function(x){return x.id==id}))}
+(function(){if(document.getElementById('v48st'))return;var s=document.createElement('style');s.id='v48st';s.textContent=
+'body.inf [onclick="openSong()"],body.inf #mine,body.inf #mineH{display:none!important}'+
+'.fdt.or{background:#ff9f1a;box-shadow:0 0 10px #ff9f1a}.fdn.or{background:#ff9f1a;box-shadow:0 0 8px #ff9f1a}'+
+'.sw.or input:checked+span{background:#f59e0b}.cbT.or{border-color:#f59e0b}.cbO.or{background:linear-gradient(135deg,#f59e0b,#ea580c)}'+
+'.btnInf{background:linear-gradient(135deg,#f59e0b,#ea580c)!important;color:#1a0d00!important}';
+document.head.appendChild(s);
+var m=$('mine');if(m&&m.previousElementSibling&&m.previousElementSibling.tagName=='H2')m.previousElementSibling.id='mineH';
+var k=$('rk');if(k&&!/Influenceur/.test(k.innerHTML)){k.insertAdjacentHTML('beforeend','<option>Influenceur</option>');k.onchange=kindChg}})();
+
+/* --- Inscription : choix « Influenceur » avec ses catégories --- */
+function kindChg(){var inf=$('rk').value=='Influenceur';
+$('rg').innerHTML=inf?INFOPT:GMUS;
+var L=function(f,t){var e=document.querySelector('#inscr label[for="'+f+'"]');if(e)e.textContent=t};
+L('rn',inf?'Nom d’influenceur ou de page':'Nom d’artiste ou de DJ');L('rg',inf?'Catégorie d’influenceur':'Genre de chansons');L('rs',inf?'Style (facultatif)':'Style');
+$('rs').placeholder=inf?'Ex. sketchs comiques, mode, sport':'Ex. rumba lente, afro-fusion';
+var h=document.querySelector('#inscr h2');if(h)h.textContent=inf?'Créer mon compte influenceur':'Créer mon compte artiste'}
+function setKind(v){var k=$('rk');if(k){k.value=v;kindChg()}}
+var _isArtist=isArtist;
+isArtist=function(){_isArtist();setKind('Artiste')};
+function isInfl(){_isArtist();setKind('Influenceur')}
+
+/* --- Un influenceur ne publie pas de chansons et ne commande pas de distribution --- */
+(function(){var o=openSong;openSong=function(){if(isInf(ME))return toast('Les comptes influenceurs ne publient pas de chansons.');return o.apply(this,arguments)}})();
+(function(){var o=openDist;openDist=function(){if(isInf(ME))return toast('La distribution est réservée aux artistes et DJ.');return o.apply(this,arguments)}})();
+(function(){var r=render;render=function(){r();try{document.body.classList.toggle('inf',isInf(ME))}catch(e){}}})();
+
+/* --- Modifier mon profil : catégorie au lieu du genre musical --- */
+(function(){var o=openEdit;openEdit=async function(){await o.apply(this,arguments);if(!ME)return;var inf=isInf(ME),g=(ME.genre||'').split(' · ')[0];
+$('fg').innerHTML=inf?INFOPT:GMUS;$('fg').value=g||(inf?'Autre':'Autre');if(!$('fg').value)$('fg').value='Autre';
+var l=document.querySelector('#editDlg label[for="fg"]');if(l)l.textContent=inf?'Catégorie':'Genre';
+var n=document.querySelector('#editDlg label[for="fn"]');if(n)n.textContent=inf?'Nom d’influenceur':'Nom d’artiste'}})();
+
+/* --- Profil public d'un influenceur : pas d'onglet Chansons --- */
+(function(){var o=renderProfile;renderProfile=function(){var p=V.aid?((S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid})):null,inf=isInf(p);if(inf)V.ptab='posts';o();
+if(inf){var b=document.querySelector('#prof-pg .ptabs button');if(b)b.style.display='none'}}})();
+
+/* --- Collaboration : même bouton que le feat, mais « Disponible pour collaboration » en orange --- */
+(function(){var o=featProfile;featProfile=function(){o();try{
+if(isInf(ME)){var t=document.querySelector('#prof .cbT');if(t){t.classList.add('or');var b=t.querySelector('b');if(b)b.textContent='Disponible pour collaboration';var e=t.querySelector('span[style*="font-size:22px"]');if(e)e.textContent='🤝';var sw=t.querySelector('.sw');if(sw)sw.classList.add('or')}
+var p=document.querySelector('#prof .cbR+p');if(p)p.textContent='Quand c’est activé, un point orange apparaît à côté de votre photo et de votre nom pour les artistes et les autres influenceurs.'}
+var pg=$('prof-pg'),q=V.aid?(S.profAll||[]).find(function(x){return x.id==V.aid}):null;
+if(pg&&q&&isInf(q)){var c=pg.querySelector('.cbO');if(c){c.textContent='🤝 Disponible pour collaboration';c.classList.add('or')}}}catch(e){console.error(e)}}})();
+(function(){var o=featFilter;featFilter=function(){o();var b=$('ffBtn');if(b)b.textContent=b.textContent.replace('Disponibles pour un feat','Disponibles feat / collaboration')}})();
+
+/* --- Points de disponibilité : verts pour les artistes, orange pour les influenceurs --- */
+function dotAv(el,inf){if(!el||el.querySelector(':scope>.fdt'))return;if(getComputedStyle(el).position=='static')el.style.position='relative';var d=document.createElement('span');d.className='fdt'+(el.classList.contains('mqA')?' tr':'')+(inf?' or':'');d.dataset.a='1';el.appendChild(d)}
+function dotNm(el,inf){if(!el||(el.nextElementSibling&&el.nextElementSibling.classList.contains('fdn')))return;var d=document.createElement('span');d.className='fdn'+(inf?' or':'');d.dataset.a='1';el.insertAdjacentElement('afterend',d)}
+function featDots(){document.querySelectorAll('.fdt[data-a],.fdn[data-a]').forEach(function(e){e.remove()});if(!isArt())return;var F=S.of||{};if(!Object.keys(F).length)return;
+document.querySelectorAll('[onclick*="openP(\'"]').forEach(function(el){var m=/openP\('([^']+)'\)/.exec(el.getAttribute('onclick')||'');if(!m||!F[m[1]])return;
+var AV='.av,.lbA,.cov,.mqA',a=el.matches(AV)?el:el.querySelector(AV),i=infOf(m[1]);if(a)dotAv(a,i);else if(el.classList.contains('aln'))dotNm(el,i)});
+document.querySelectorAll('.sgA').forEach(function(u){var m=/openArt\((\d+)\)/.exec(u.getAttribute('onclick')||'');if(!m)return;var s=(S.songs||[]).find(function(x){return x.id==m[1]});if(s&&F[s.aid])dotNm(u,infOf(s.aid))});
+if(V.aid&&F[V.aid]){var a2=document.querySelector('#prof-pg .pfAv');if(a2)dotAv(a2,infOf(V.aid))}
+if(ME&&F[ME.id]){var a3=document.querySelector('#prof .pfAv');if(a3)dotAv(a3,isInf(ME))}}
 render();
 </script></body></html>
