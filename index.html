@@ -2010,4 +2010,88 @@ var pf=document.querySelector('#prof .pf');if(pf&&ME&&!pf.querySelector('.shMe')
 var e=$('rref');if(e&&document.activeElement!==e&&!e.value)e.value=refGet();
 renderRefAdm()}catch(x){console.error(x)}}})();
 render();
+
+/* ===== v51 : portefeuille ManiMusic (dépôt validé par le propriétaire, achat avec le solde, retrait). Nécessite update-28 ===== */
+S.dep=S.dep||[];S.wtx=S.wtx||[];V.walOk=false;
+(function(){if($('v51st'))return;var s=document.createElement('style');s.id='v51st';
+s.textContent='.walTx{display:flex;justify-content:space-between;gap:8px;padding:6px 0;border-bottom:1px dashed var(--line);font-size:14px}.walTx b.p{color:#2ee66b;white-space:nowrap}.walTx b.m{color:#ff9a9a;white-space:nowrap}';
+document.head.appendChild(s);
+document.body.insertAdjacentHTML('beforeend','<dialog id="depDlg"><div id="dep-l"></div></dialog><dialog id="byDlg"><div id="by-l"></div></dialog>');
+var r=$('refBox');if(r&&!$('walBoxA'))r.insertAdjacentHTML('beforebegin','<div id="walBoxA"></div>');
+var l=$('lib');if(l&&!$('walBoxF'))l.insertAdjacentHTML('beforebegin','<div id="walBoxF"></div>')})();
+
+async function loadW(){S.dep=[];S.wtx=[];if(!ME){V.walOk=false;return}
+try{var d=await SB.from('deposits').select('*').order('created_at',{ascending:false});S.dep=d.error?[]:(d.data||[]);
+if(S.admin){V.walOk=!d.error;return}
+var b=await SB.rpc('my_wallet');if(!b.error&&b.data){var x=Array.isArray(b.data)?b.data[0]:b.data;if(x){S.bal={USD:+x.usd||0,CDF:+x.cdf||0};V.walOk=true}}else V.walOk=false;
+var t=await SB.from('wallet_tx').select('*').order('created_at',{ascending:false}).limit(30);S.wtx=t.error?[]:(t.data||[])}catch(e){V.walOk=false}}
+
+/* --- Carte « Mon portefeuille » --- */
+function walHtml(){if(!ME||S.admin)return '';var b=S.bal||{USD:0,CDF:0},art=ME.role=='artist';
+var h='<div class="card"><b>💳 Mon portefeuille ManiMusic</b>';
+if(!V.walOk)return h+'<p class="mut">Le portefeuille sera disponible dès que le script update-28 sera exécuté.</p></div>';
+h+='<div class="ownT"><div>Solde USD<strong>'+ownFmt('USD',b.USD)+'</strong></div><div>Solde CDF<strong>'+ownFmt('CDF',b.CDF)+'</strong></div></div><div class="row"><button style="flex:1" onclick="depOpen()">＋ Faire un dépôt</button>'+(art?'<button class="alt" style="flex:1" onclick="walW()">Retirer</button>':'')+'</div>';
+var P=(S.dep||[]).filter(function(x){return x.user_id==ME.id&&x.status!='ok'}).slice(0,3);
+h+=P.map(function(x){return '<p class="mut" style="margin:6px 0 0">Dépôt de '+ownFmt(x.currency,x.amount)+' : '+(x.status=='wait'?'en vérification…':'refusé'+(x.why?' ('+esc(x.why)+')':''))+'</p>'}).join('');
+var T=(S.wtx||[]).slice(0,5);
+if(T.length)h+='<p class="mut" style="margin:10px 0 4px"><b>Derniers mouvements</b></p>'+T.map(function(t){var p=+t.amount>0;return '<div class="walTx"><span>'+esc(t.label||t.kind)+'<br><small class="mut">'+dtl(t.created_at)+'</small></span><b class="'+(p?'p':'m')+'">'+(p?'+':'−')+ownFmt(t.currency,Math.abs(t.amount))+'</b></div>'}).join('');
+if(!art)h+='<p class="mut"><small>Déposez de l’argent pour acheter des chansons, soutenir des artistes ou commander des services.</small></p>';
+return h+'</div>'}
+function walW(){var e=$('wc');if(e&&e.closest){var c=e.closest('.card');if(c)c.scrollIntoView({behavior:'smooth',block:'center'})}}
+
+/* --- Dépôt (le fan envoie l'argent à ManiMusic avec la capture ; le propriétaire valide) --- */
+function depOpen(){if(!ME||S.admin)return;if(!V.walOk)return toast('Portefeuille non activé (update-28 à exécuter).');
+$('dep-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Faire un dépôt</h2><p class="mut">Choisissez la monnaie, votre réseau mobile money et le montant.</p>'+
+'<label for="wpc">Monnaie</label><select id="wpc" onchange="depUp()"><option value="CDF">Francs congolais (FC)</option><option value="USD">Dollars ($)</option></select>'+
+'<label for="wpo">Réseau mobile money</label><select id="wpo" onchange="depUp()">'+Object.keys(NUM).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select>'+
+'<label for="wpa">Montant à déposer</label><input id="wpa" type="number" inputmode="decimal" oninput="depUp()"><p class="mut" id="wpl"></p>'+
+'<div class="card" id="wpn" style="margin-top:6px"></div>'+
+'<label for="wpp">Numéro mobile money avec lequel vous payez</label><input id="wpp" inputmode="tel" placeholder="+243 …">'+
+'<label for="wpr">Référence du SMS (facultatif)</label><input id="wpr">'+
+'<label for="wpf">Capture du transfert (obligatoire)</label><input id="wpf" type="file" accept="image/*">'+
+'<div class="row"><button onclick="depSend()">Envoyer mon dépôt</button><button class="ghost" onclick="$(\'depDlg\').close()">Annuler</button></div>';depUp();$('depDlg').showModal()}
+function depUp(){var c=$('wpc').value,o=$('wpo').value,a=+$('wpa').value;
+$('wpl').textContent=c=='CDF'?'Minimum 500 FC · maximum 1 000 000 FC':'Minimum 1 $ · maximum 1 500 $';
+$('wpn').innerHTML=a>0?'Envoyez <b>'+ownFmt(c,a)+'</b> au numéro '+esc(o)+' :<br><b style="font-size:18px">'+NUM[o]+'</b>':'Entrez le montant pour voir le numéro où envoyer l’argent.'}
+function depSend(){var c=$('wpc').value,a=+$('wpa').value,ph=$('wpp').value.trim(),f=$('wpf').files[0];
+if(c=='CDF'?!(a>=500&&a<=1000000):!(a>=1&&a<=1500))return toast(c=='CDF'?'Montant : de 500 à 1 000 000 FC.':'Montant : de 1 à 1 500 $.');
+if(!ph)return toast('Saisissez le numéro avec lequel vous payez.');if(!f)return toast('Ajoutez la capture du transfert.');
+return busy(async function(){var pr=await up('docs',f,ME.id),r=await SB.from('deposits').insert({user_id:ME.id,user_name:ME.name,currency:c,amount:a,operator:$('wpo').value,phone:ph,reference:$('wpr').value.trim(),proof_path:pr});
+if(r.error)throw r.error;$('depDlg').close();await loadW();render();toast('Dépôt envoyé ✓ Il sera ajouté à votre solde après vérification.')})}
+
+/* --- Achat avec le solde --- */
+var _buy0=buy;
+buy=function(id){if(!ME){toast('Créez un compte pour acheter.');return openWel()}if(S.admin)return toast('Le propriétaire ne peut pas acheter.');
+if(!V.walOk)return _buy0.apply(this,arguments);
+var s=(S.songs||[]).find(function(x){return x.id==id});if(!s)return;if(s.own)return toast('C’est votre propre chanson.');if(bought(id))return toast('Vous avez déjà acheté cette chanson.');if(s.sold)return toast('Ce beat est déjà vendu.');
+var b=S.bal||{USD:0,CDF:0},okC=b.CDF>=s.c-1e-9,okU=b.USD>=s.u-1e-9;
+$('by-l').innerHTML='<h2 style="font-size:20px;margin:0 0 4px">'+esc(s.t)+'</h2><p class="mut" style="margin:0 0 10px">'+esc(s.a)+' · '+(s.k=='beat'?'Beat':'Chanson')+'</p>'+
+'<div class="ownT"><div>Solde FC<strong>'+ownFmt('CDF',b.CDF)+'</strong></div><div>Solde $<strong>'+ownFmt('USD',b.USD)+'</strong></div></div>'+
+'<div class="smB"><button '+(okC?'':'disabled style="opacity:.45"')+' onclick="walPay('+id+',\'CDF\')">Payer '+fx(s.c)+' FC</button><button '+(okU?'':'disabled style="opacity:.45"')+' onclick="walPay('+id+',\'USD\')">Payer '+String(s.u).replace('.',',')+' $</button></div>'+
+((okC||okU)?'':'<p class="mut">Solde insuffisant. Faites un dépôt pour acheter.</p><div class="row"><button class="alt" onclick="$(\'byDlg\').close();depOpen()">＋ Faire un dépôt</button></div>')+
+'<div class="row"><button class="ghost" onclick="$(\'byDlg\').close()">Annuler</button></div>';$('byDlg').showModal()};
+var WMSG={login:'Connectez-vous pour acheter.',nosong:'Cette chanson n’est plus disponible.',own:'C’est votre propre chanson.',already:'Vous avez déjà acheté cette chanson.',sold:'Ce beat est déjà vendu.',funds:'Solde insuffisant. Faites un dépôt.'};
+function walPay(id,cur){return busy(async function(){var r=await SB.rpc('buy_song',{sid:id,cur:cur});if(r.error)throw r.error;var m=String(r.data||'');
+if(m!='ok'){toast(WMSG[m]||m);return}$('byDlg').close();await load();toast('Achat réussi ✓ Vous pouvez maintenant télécharger la chanson.')})}
+
+/* --- Propriétaire : dépôts à valider --- */
+function renderDepAdm(){var c=$('depAdm');if(!S.admin){if(c)c.style.display='none';return}
+if(!c){var o=$('ownCard');if(!o)return;o.insertAdjacentHTML('beforebegin','<div class="card" id="depAdm"><b>💳 Dépôts à valider</b><div id="depAdmB" style="margin-top:8px"></div></div>');c=$('depAdm')}
+c.style.display='';var el=$('depAdmB'),A=S.dep||[],W=A.filter(function(x){return x.status=='wait'}),u=0,f=0;
+A.filter(function(x){return x.status=='ok'}).forEach(function(x){if(x.currency=='USD')u+=+x.amount;else f+=+x.amount});
+el.innerHTML='<p class="mut">Total des dépôts validés : <b>'+ownFmt('USD',u)+'</b> et <b>'+ownFmt('CDF',f)+'</b> (argent des clients : vous leur devez ce qui reste dans leurs portefeuilles).</p>'+
+(W.map(function(x){return '<div class="card"><b>'+esc(x.user_name||'')+'</b> · '+ownFmt(x.currency,x.amount)+'<p class="mut">'+esc(x.operator||'')+' · '+esc(x.phone||'')+(x.reference?' · Réf. '+esc(x.reference):'')+' · '+dtl(x.created_at)+'</p><div class="row">'+(x.proof_path?'<button class="ghost" onclick="viewPf(\''+x.proof_path+'\')">Capture</button>':'')+'<button onclick="depSet('+x.id+',true)">✓ Argent reçu</button><button class="no" onclick="depSet('+x.id+',false)">Refuser</button></div></div>'}).join('')||'<p class="mut">Aucun dépôt en attente.</p>')}
+function depSet(id,ok){var d=(S.dep||[]).find(function(x){return x.id==id});if(!d)return;var why=null;
+if(ok){if(!confirm('Confirmer : vous avez bien reçu '+ownFmt(d.currency,d.amount)+' de '+(d.user_name||'ce client')+' ?'))return}
+else{why=prompt('Motif du refus ?','Paiement non reçu');if(why===null)return}
+return busy(async function(){var r=await SB.rpc('dep_review',{did:id,approve:ok,why:why});if(r.error)throw r.error;if(r.data!='ok'&&r.data!='deja')throw new Error('Refusé : '+r.data);await loadW();render();toast(ok?'Dépôt validé : le solde du client est crédité ✓':'Dépôt refusé.')})}
+function badge51(){if(!S.admin)return;var ab=document.querySelector('nav button[data-t="admin"]');if(!ab)return;var n=(S.dep||[]).filter(function(x){return x.status=='wait'}).length;if(!n)return;
+var m=/\((\d+)\)/.exec(ab.textContent);ab.innerHTML='<i>'+ic('sd',24)+'</i>Admin <b style="color:#ff6b6b">('+((m?+m[1]:0)+n)+')</b>'}
+
+/* --- Branchement --- */
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadW();render()}})();
+(function(){var r=render;render=function(){r();try{var k=(ME?ME.id:'x')+(S.admin?'a':'');if(V.wk!==k){V.wk=k;loadW().then(function(){render()})}
+var a=$('walBoxA');if(a)a.innerHTML=(ME&&ME.role=='artist')?walHtml():'';var f=$('walBoxF');if(f)f.innerHTML=(ME&&ME.role=='fan')?walHtml():'';
+renderDepAdm();badge51()}catch(e){console.error(e)}}})();
+render();
 </script></body></html>
