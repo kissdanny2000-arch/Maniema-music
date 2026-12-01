@@ -2094,4 +2094,65 @@ var m=/\((\d+)\)/.exec(ab.textContent);ab.innerHTML='<i>'+ic('sd',24)+'</i>Admin
 var a=$('walBoxA');if(a)a.innerHTML=(ME&&ME.role=='artist')?walHtml():'';var f=$('walBoxF');if(f)f.innerHTML=(ME&&ME.role=='fan')?walHtml():'';
 renderDepAdm();badge51()}catch(e){console.error(e)}}})();
 render();
+
+/* ===== v52 : solde propriétaire (Retirer / Dépôt, dernière entrée + « Voir toute la liste »), artistes par ville (3 + « Voir la liste »), sexe F / M / Autre, notifications avec bouton Retour en haut. Nécessite update-29 ===== */
+S.om=S.om||[];
+(function(){if($('v52st'))return;var s=document.createElement('style');s.id='v52st';
+s.textContent='.ntTop{position:sticky;top:-12px;margin:-12px -12px 10px;padding:10px 12px;background:#07153f;border-bottom:1px solid #1b6bff66;z-index:5}.ntTop button{display:inline-flex;align-items:center;gap:6px}#notifDlg>.row{display:none}';
+document.head.appendChild(s);
+document.body.insertAdjacentHTML('beforeend','<dialog id="omDlg"><div id="om-l"></div></dialog>');
+var d=$('inscr')&&$('inscr').querySelector('label[for="rd"]');
+if(d&&!$('rsx'))d.insertAdjacentHTML('beforebegin','<label for="rsx">Sexe</label><select id="rsx"><option value="">Choisir…</option><option value="F">F : Féminin</option><option value="M">M : Masculin</option><option value="A">Autre</option></select>');
+var e=$('editDlg')&&$('editDlg').querySelector('label[for="fd"]');
+if(e&&!$('fsx'))e.insertAdjacentHTML('beforebegin','<label for="fsx">Sexe</label><select id="fsx"><option value="">Non indiqué</option><option value="F">F : Féminin</option><option value="M">M : Masculin</option><option value="A">Autre</option></select>')})();
+
+/* --- Sexe à l'inscription (artiste, DJ, influenceur) --- */
+(function(){var o=register;register=async function(){var sx=$('rsx')?$('rsx').value:'';if(!sx)return toast('Choisissez le sexe : F, M ou Autre.');
+var r=await o.apply(this,arguments);
+try{if(ME&&ME.role=='artist'&&!ME.sex){var u=await SB.from('profiles').update({sex:sx}).eq('id',ME.id);if(u.error)toast('Sexe non enregistré : '+u.error.message+' (update-29 exécuté ?)');else ME.sex=sx}}catch(e){}
+return r}})();
+/* --- Sexe dans « Modifier mon profil » --- */
+(function(){var o=openEdit;openEdit=async function(){await o.apply(this,arguments);var e=$('fsx');if(e&&ME)e.value=ME.sex||''}})();
+(function(){var o=saveEdit;saveEdit=async function(){var v=$('fsx')?$('fsx').value:'';var r=await o.apply(this,arguments);
+try{if(v&&ME&&v!=ME.sex&&!$('editDlg').open){var u=await SB.from('profiles').update({sex:v}).eq('id',ME.id);if(!u.error){ME.sex=v}else toast('Sexe non enregistré (update-29 exécuté ?)')}}catch(e){}return r}})();
+
+/* --- Propriétaire : retraits et dépôts personnels --- */
+async function loadOM(){if(!S.admin){S.om=[];return}try{var r=await SB.from('owner_moves').select('*').order('created_at',{ascending:false});S.om=r.error?[]:(r.data||[]);V.omOk=!r.error}catch(e){S.om=[];V.omOk=false}}
+(function(){var o=ownLedger;ownLedger=function(){var E=o();(S.om||[]).forEach(function(x){var out=x.kind=='out';E.push({t:x.created_at,c:x.currency,a:out?-(+x.amount):+x.amount,k:out?'Retraits':'Dépôts',r:(out?'Retrait du propriétaire':'Dépôt du propriétaire')+(x.note?' : '+x.note:''),neg:out})});return E.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t)})}})();
+function omBal(c){var t=0;ownLedger().forEach(function(e){if(e.c==c)t+=e.a});return t}
+function omOpen(k){if(!S.admin)return;if(!V.omOk)return toast('Exécutez d’abord le script update-29 dans Supabase.');V.omK=k;var out=k=='out';
+$('om-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+(out?'Retirer de mon solde':'Faire un dépôt sur mon solde')+'</h2><p class="mut">'+(out?'Notez ici l’argent que vous avez pris pour vous. Il est soustrait de votre solde.':'Notez ici l’argent que vous ajoutez à votre solde.')+'</p><label for="omc">Monnaie</label><select id="omc"><option value="CDF">Francs congolais (FC)</option><option value="USD">Dollars ($)</option></select><label for="oma">Montant</label><input id="oma" type="number" inputmode="decimal"><label for="omn">Note (facultatif)</label><input id="omn" maxlength="120" placeholder="Ex. frais, transport…"><div class="row"><button onclick="omSave()">'+(out?'Retirer':'Déposer')+'</button><button class="ghost" onclick="$(\'omDlg\').close()">Annuler</button></div>';$('omDlg').showModal()}
+function omSave(){var k=V.omK,c=$('omc').value,a=Math.round(parseFloat($('oma').value)*100)/100,n=$('omn').value.trim();
+if(!(a>0))return toast('Entrez un montant valide.');
+if(k=='out'&&a>omBal(c)+1e-9)return toast('Solde insuffisant : vous avez '+ownFmt(c,omBal(c))+'.');
+if(!confirm((k=='out'?'Retirer ':'Déposer ')+ownFmt(c,a)+' ?'))return;
+return busy(async function(){var r=await SB.from('owner_moves').insert({kind:k,currency:c,amount:a,note:n||null});if(r.error)throw r.error;$('omDlg').close();await loadOM();render();toast(k=='out'?'Retrait enregistré ✓':'Dépôt enregistré ✓')})}
+
+/* --- Carte « Mon solde de propriétaire » : dernière entrée + « Voir toute la liste » --- */
+renderOwn=function(){var c=$('ownCard'),el=$('ownBody');if(!c||!el)return;if(!S.admin){c.style.display='none';return}c.style.display='';
+var E=ownLedger(),u=0,f=0,by={};E.forEach(function(e){if(e.c=='USD')u+=e.a;else f+=e.a;var b=by[e.k]=by[e.k]||{U:0,F:0};if(e.c=='USD')b.U+=e.a;else b.F+=e.a});
+var h='<div class="ownT"><div>Solde USD<strong>'+ownFmt('USD',u)+'</strong></div><div>Solde CDF<strong>'+ownFmt('CDF',f)+'</strong></div></div><div class="row"><button style="flex:1" onclick="omOpen(\'out\')">Retirer</button><button class="alt" style="flex:1" onclick="omOpen(\'in\')">＋ Faire un dépôt</button></div>';
+h+=Object.keys(by).map(function(k){var b=by[k];return '<div class="ownB"><span>'+k+'</span><b>'+(b.U?ownFmt('USD',b.U):'')+(b.U&&b.F?' + ':'')+(b.F?ownFmt('CDF',b.F):'')+'</b></div>'}).join('');
+var all=!!V.owAll,L=all?E:E.slice(0,1);
+h+='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px;margin:12px 0 6px"><b>'+(all?'Toutes les entrées ('+E.length+')':'Dernière entrée')+'</b>'+(E.length>1||all?'<button class="ghost" style="padding:6px 12px;font-size:13px" onclick="V.owAll=!V.owAll;renderOwn()">'+(all?'▲ Réduire':'Voir toute la liste ('+E.length+')')+'</button>':'')+'</div>';
+h+='<div style="'+(all?'max-height:65vh;overflow-y:auto':'')+'">'+(L.map(function(e){var k=NTK.mon,ng=e.a<0;return '<div class="ntC" style="--c:'+(ng?'#ef4444':k.c)+'"><div class="ntI">'+k.i()+'</div><div class="ntB"><p>'+esc(e.r)+'</p><small>🕒 '+ntDate(e.t)+'</small><span class="ntP">'+e.k+'</span></div><div class="ntA">'+(ng?'−':'+')+ownFmt(e.c,Math.abs(e.a))+'</div></div>'}).join('')||'<p class="mut">Aucune entrée pour l’instant. Elles apparaissent dès que vous validez un paiement.</p>')+'</div>';
+h+='<p class="mut"><small>Date affichée = date de la demande du client. Les 70 % des artistes ne sont pas comptés ici.</small></p>';
+el.innerHTML=h};
+
+/* --- Artistes par ville : 3 premières villes + « Voir la liste » --- */
+renderCity=function(){var el=$('a-city');if(!el||!S.admin)return;var P=S.profAll||[],m={};
+P.forEach(function(p){var c=(p.city||'').trim()||'Ville non indiquée',k=c.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');(m[k]=m[k]||{n:c,L:[]}).L.push(p)});
+var A=Object.values(m).sort(function(a,b){return b.L.length-a.L.length||a.n.localeCompare(b.n)}),full=!!V.cityAll,S3=full?A:A.slice(0,3);
+el.innerHTML='<div style="display:flex;justify-content:space-between;align-items:center;gap:8px"><p class="mut" style="margin:0">'+P.length+' compte'+(P.length>1?'s':'')+' · '+A.length+' ville'+(A.length>1?'s':'')+'</p>'+(A.length>3?'<button class="ghost" style="padding:6px 12px;font-size:13px" onclick="V.cityAll=!V.cityAll;renderCity()">'+(full?'▲ Réduire':'Voir la liste')+'</button>':'')+'</div><div style="'+(full?'max-height:65vh;overflow-y:auto;':'')+'margin-top:8px">'+
+S3.map(function(v){var i=A.indexOf(v),o=V.cityO===i;
+return '<div class="pay" style="cursor:pointer" onclick="V.cityO='+(o?'null':i)+';renderCity()"><span><b>'+esc(v.n)+'</b></span><span><b>'+v.L.length+'</b> artiste'+(v.L.length>1?'s':'')+' '+(o?'▲':'▼')+'</span></div>'+(o?v.L.map(function(p){return '<div class="card song" style="cursor:pointer;margin:6px 0" onclick="openP(\''+p.id+'\')"><div class="cov" style="border-radius:50%;background:'+avt(p)+'">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>@'+esc(p.username||'')+' · '+esc(p.kind||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small></div></div>'}).join(''):'')}).join('')+'</div>'};
+
+/* --- Notifications : bouton Retour tout en haut, plus récente juste en dessous --- */
+(function(){var o=ntRender;ntRender=function(){o();var el=$('nt-l');if(el&&!el.querySelector('.ntTop'))el.insertAdjacentHTML('afterbegin','<div class="ntTop"><button class="ghost" id="ntBack" onclick="$(\'notifDlg\').close()">← Retour</button></div>')}})();
+(function(){var o=openNotif;openNotif=function(){o.apply(this,arguments);var d=$('notifDlg'),t=function(){d.scrollTop=0;var b=$('ntBack');if(b)b.focus({preventScroll:true})};t();requestAnimationFrame(t);setTimeout(t,80);setTimeout(t,300)}})();
+
+/* --- Branchement --- */
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadOM();render()}})();
+(function(){var r=render;render=function(){r();try{if(S.admin&&!V.omk){V.omk=1;loadOM().then(function(){render()})}}catch(e){console.error(e)}}})();
+render();
 </script></body></html>
