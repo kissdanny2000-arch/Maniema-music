@@ -637,6 +637,10 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .stRt small{color:var(--mut);font-size:12.5px}
 .stTop{display:inline-block;background:rgba(22,199,176,.18);color:var(--g);font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 10px;margin-left:6px}
 .stNote{font-size:12px;color:var(--mut);margin:10px 0 0}
+.stBars.dn{gap:1px}.stBars.dn i{border-radius:2px 2px 0 0}
+.stRg{display:flex;gap:8px;margin:8px 0 0}.stRg .pill{padding:6px 14px;font-size:13px}
+#cityTop .sr{margin-bottom:8px}#cityTop .rk{flex:none}
+.ctSub{color:var(--mut);font-size:12.5px;margin:-4px 0 10px}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -2578,12 +2582,18 @@ function stDate(off){return new Date(Date.now()-off*864e5).toLocaleDateString('f
 function stSum(id,from,to){var o=S.pd[id]||{},t=0;for(var i=from;i<=to;i++)t+=o[stKey(i)]||0;return t}
 function stAll(L,from,to){var t=0;L.forEach(function(s){t+=stSum(s.id,from,to)});return t}
 async function loadStats(){if(!ME||ME.role!='artist'||isInf(ME)){V.stOk=null;return}
-try{var r=await SB.rpc('my_play_days');if(r.error){V.stOk=false;return}var d={};(r.data||[]).forEach(function(x){(d[x.song_id]=d[x.song_id]||{})[x.day]=+x.n});S.pd=d;V.stOk=true}catch(e){V.stOk=false}}
+try{var r=await SB.rpc('my_play_days');if(r.error){V.stOk=false;return}var d={};(r.data||[]).forEach(function(x){(d[x.song_id]=d[x.song_id]||{})[x.day]=+x.n});S.pd=d;V.stOk=true}catch(e){V.stOk=false}
+try{var r2=await SB.rpc('my_play_daily');if(r2.error){V.stDok=false}else{var t={};(r2.data||[]).forEach(function(x){t[x.day]=+x.n});S.pt=t;V.stDok=true}}catch(e){V.stDok=false}}
 function stTrend(w,pw){if(!w&&!pw)return '<span class="stTr stFl">Pas encore d’écoute</span>';if(!pw)return '<span class="stTr stUp">▲ Nouveau cette semaine</span>';
 var p=Math.round((w-pw)/pw*100);return p>=0?'<span class="stTr stUp">▲ +'+p+' % cette semaine</span>':'<span class="stTr stDn">▼ '+p+' % cette semaine</span>'}
 function stBars(fn,days,lab){var v=[],i,mx=1;for(i=days-1;i>=0;i--){var n=fn(i);v.push([i,n]);if(n>mx)mx=n}
-var b='<div class="stBars">'+v.map(function(x){return '<i class="'+(x[1]?'':'z')+'" style="height:'+(x[1]?Math.max(8,Math.round(x[1]/mx*100)):4)+'%" title="'+stDate(x[0])+' : '+x[1]+' écoute'+(x[1]>1?'s':'')+'"></i>'}).join('')+'</div>';
+var b='<div class="stBars'+(days>30?' dn':'')+'">'+v.map(function(x){return '<i class="'+(x[1]?'':'z')+'" style="height:'+(x[1]?Math.max(8,Math.round(x[1]/mx*100)):4)+'%" title="'+stDate(x[0])+' : '+x[1]+' écoute'+(x[1]>1?'s':'')+'"></i>'}).join('')+'</div>';
 return b+(lab=='ed'?'<div class="stLb ed"><span>'+stDate(days-1)+'</span><span>Aujourd’hui</span></div>':'<div class="stLb">'+v.map(function(x){return '<span>'+stDay(x[0])+'</span>'}).join('')+'</div>')}
+function stChart(L){var rg=V.stRg||14;if(rg==90&&!V.stDok)rg=14;
+var f=function(i){return V.stDok?((S.pt||{})[stKey(i)]||0):stAll(L,i,i)},tr=0,best=0,bi=0,i;
+for(i=rg-1;i>=0;i--){var n=f(i);tr+=n;if(n>best){best=n;bi=i}}
+var pl=[14,30].concat(V.stDok?[90]:[]);
+return '<p class="mut" style="margin:12px 0 0;font-size:13px"><b>Évolution</b> (toutes vos chansons)</p><div class="stRg">'+pl.map(function(d){return '<button class="pill'+(d==rg?' on':'')+'" onclick="V.stRg='+d+';renderPlayStats()">'+d+' jours</button>'}).join('')+'</div>'+stBars(f,rg,'ed')+'<p class="mut" style="margin:4px 0 0;font-size:12.5px">'+fx(tr)+' écoute'+(tr>1?'s':'')+' sur '+rg+' jours'+(best?' · meilleur jour : '+fx(best)+' le '+stDate(bi):'')+'</p>'}
 function stRow(s,top){var a=stSum(s.id,0,0),w=stSum(s.id,0,6),m=stSum(s.id,0,29),pw=stSum(s.id,7,13),q=lk('song',s.id),cm=(S.cm||[]).filter(function(x){return x.target_type=='song'&&x.target_id==s.id}).length;
 return '<div class="stR"><div class="stRt"><div class="stCv" style="'+(s.cv?'background-image:url('+s.cv+')':'')+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><div><b>'+esc(s.t)+(top?'<span class="stTop">Meilleure</span>':'')+'</b><small>'+fx(s.p||0)+' écoute'+((s.p||0)>1?'s':'')+' au total</small></div></div>'+
 '<div class="stK sm"><div><strong>'+fx(a)+'</strong><small>Aujourd’hui</small></div><div><strong>'+fx(w)+'</strong><small>7 jours</small></div><div><strong>'+fx(m)+'</strong><small>30 jours</small></div></div>'+
@@ -2600,7 +2610,7 @@ L=L.slice().sort(function(x,y){return stSum(y.id,0,29)-stSum(x.id,0,29)||(y.p||0
 var vis=V.stAll?L:L.slice(0,3);
 h+='<div class="stK"><div><strong>'+fx(a)+'</strong><small>Aujourd’hui</small></div><div><strong>'+fx(w)+'</strong><small>7 derniers jours</small></div><div><strong>'+fx(m)+'</strong><small>30 derniers jours</small></div></div>'+
 '<p style="margin:0">'+stTrend(w,pw)+' <span class="mut" style="font-size:12.5px">· '+fx(tot)+' écoute'+(tot>1?'s':'')+' depuis le début</span></p>'+
-'<p class="mut" style="margin:12px 0 0;font-size:13px"><b>Évolution des 14 derniers jours</b> (toutes vos chansons)</p>'+stBars(function(i){return stAll(L,i,i)},14,'ed')+
+stChart(L)+
 '<p class="mut" style="margin:14px 0 0;font-size:13px"><b>Vos chansons</b> (les plus écoutées ce mois en premier)</p>'+
 vis.map(function(s,i){return stRow(s,i==0&&m>0)}).join('');
 if(L.length>3)h+='<div class="row"><button class="ghost" style="width:100%" onclick="V.stAll=!V.stAll;renderPlayStats()">'+(V.stAll?'Voir moins':'Voir la suite ('+(L.length-3)+' autre'+(L.length-3>1?'s':'')+')')+'</button></div>';
@@ -2609,6 +2619,22 @@ el.innerHTML=h}
 function stRefresh(){if(!ME||ME.role!='artist'||isInf(ME)||V.stL)return;var stale=Date.now()-V.stT>60000;if(V.stK===ME.id&&!(curPg()=='compte'&&stale))return;V.stK=ME.id;V.stL=1;V.stT=Date.now();loadStats().then(function(){V.stL=0;renderPlayStats()})}
 (function(){var o=show;show=function(t){o(t);try{stRefresh()}catch(e){}}})();
 (function(){var r=render;render=function(){r();try{stRefresh();renderPlayStats()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v59 : Top des chansons par ville (Accueil) ===== */
+function ctNorm(c){return String(c||'').trim().toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'')}
+function renderCityTop(){var el=$('cityTop');if(!el){var t=$('topm');if(!t)return;t.insertAdjacentHTML('afterend','<div id="cityTop"></div>');el=$('cityTop')}
+var P=S.prof||[],m={};
+(S.songs||[]).filter(function(s){return s.st=='ok'}).forEach(function(s){var p=P.find(function(x){return x.id==s.aid});if(!p)return;var c=(p.city||'').trim();if(!c)return;var k=ctNorm(c),o=m[k]=m[k]||{n:c,L:[],pl:0};o.L.push(s);o.pl+=(s.p||0)});
+var C=Object.keys(m).sort(function(a,b){return m[b].pl-m[a].pl||m[a].n.localeCompare(m[b].n)});
+if(!C.length){el.innerHTML='';return}
+if(!V.ctk||!m[V.ctk])V.ctk=C[0];
+var o=m[V.ctk],all=o.L.slice().sort(function(a,b){return (b.p||0)-(a.p||0)}),T=all.slice(0,V.ctAll?10:5);
+el.innerHTML='<div class="secH"><b>Top par ville</b></div><p class="ctSub">Les chansons les plus écoutées des artistes de chaque ville.</p>'+
+'<div class="pills">'+C.map(function(k){return '<button class="pill'+(k==V.ctk?' on':'')+'" onclick="V.ctk=\''+k+'\';V.ctAll=false;renderCityTop()">'+esc(m[k].n)+'</button>'}).join('')+'</div>'+
+T.map(function(s,i){return '<div class="sr"><span class="rk r'+Math.min(i+1,5)+'">'+(i+1)+'</span><div class="srCv" style="'+(s.cv?'background:url('+s.cv+') center/cover':'background:'+cols[s.id%4])+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><div class="srI"><b>'+esc(s.t)+'</b><small>'+esc(s.a)+' · '+fx(s.p||0)+' écoute'+((s.p||0)>1?'s':'')+'</small></div><button class="srP" onclick="play('+s.id+')" aria-label="Écouter">'+ic('pl',24)+'</button></div>'}).join('')+
+(all.length>5?'<div class="row"><button class="ghost" style="width:100%" onclick="V.ctAll=!V.ctAll;renderCityTop()">'+(V.ctAll?'Voir moins':'Voir le top 10')+'</button></div>':'')}
+(function(){var r=render;render=function(){r();try{renderCityTop()}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
