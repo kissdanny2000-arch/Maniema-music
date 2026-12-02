@@ -393,6 +393,33 @@ dialog::backdrop{background:rgba(0,0,0,.62)}
 .bb.me{background:var(--g);color:var(--on-g)}.bb.th{background:var(--card2);border-color:var(--line)}
 .refCode{background:var(--bg);border-color:var(--g)}
 .rtp.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+/* ===== v54-A : connexion, inscription, fenêtres de compte ===== */
+#wel,#logDlg,#fgDlg,#rsDlg,#depDlg,#hpDlg{width:min(92vw,400px);padding:26px 22px 22px}
+#wel .logobox{width:min(70%,230px);margin:0 auto 18px;border-radius:0;background-color:var(--bg)}
+#wel h2,#logDlg h2,#fgDlg h2,#rsDlg h2,#inscr>h2{font:700 22px Poppins,sans-serif;text-align:center;margin:0 0 6px;letter-spacing:-.2px}
+#wel>p,#logDlg p,#fgDlg p,#rsDlg p{text-align:center;font-size:14px;line-height:1.45}
+#wel .row,#logDlg .row,#fgDlg .row,#rsDlg .row,#hpDlg .row{flex-direction:column;gap:10px;margin-top:14px}
+#wel .row button,#logDlg .row button,#fgDlg .row button,#rsDlg .row button,#hpDlg .row button{width:100%;padding:14px 16px;font-size:15px}
+#wel button.btnInf{background:var(--line)!important;color:#fff!important;border:1px solid #3a4d51}
+#wel label,#logDlg label,#fgDlg label,#rsDlg label{text-align:left}
+#wel>p.mut{margin:14px 0 0}
+#wel .card,#wel+* .card{background:var(--card2)}
+#logDlg a,#fgDlg a,#inscr a,#wel a{color:var(--g)!important;font-weight:600;text-decoration:none}
+#wel a[style*="mut"]{color:var(--mut)!important;font-weight:500}
+#logDlg form>p{margin:16px 0 0}
+dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14px 0 6px}
+#inscr label[style*="flex"]{color:var(--ink);font-size:14px;font-weight:400}
+#inscr>h2{text-align:left;font-size:24px;margin:4px 0 14px}
+#inscr>.card{padding:18px 16px 20px;border-radius:18px}
+#inscr input[type=file]{padding:9px;font-size:13px;color:var(--mut)}
+#inscr input[type=file]::file-selector-button,dialog input[type=file]::file-selector-button{background:var(--line);color:#fff;border:0;border-radius:8px;padding:7px 12px;margin-right:10px;font:inherit;font-size:13px}
+#inscr input,#inscr select,#inscr textarea,dialog input,dialog select,dialog textarea{padding:12px;font-size:15px}
+#inscr details{background:var(--card2);border-radius:12px;padding:12px 14px}
+#inscr details summary{cursor:pointer}
+#inscr details ol{padding-left:18px;font-size:14px;color:#d5e1e3;line-height:1.5}
+#inscr .row{margin-top:18px}
+#inscr .row button{width:100%;padding:14px;font-size:16px}
+.okm{color:var(--g)!important;font-size:12.5px}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>

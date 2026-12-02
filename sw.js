@@ -1,6 +1,6 @@
-// ManiMusic : service worker v53 (démarrage rapide + page de secours hors connexion)
+// ManiMusic : service worker v54 (démarrage rapide + page de secours hors connexion)
 // La page est toujours redemandée au réseau (jamais l'ancienne version) ; seules les réponses réussies sont gardées.
-const V = 'maniMusic-v53';
+const V = 'maniMusic-v54';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-icon.png', './logo-partage.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
