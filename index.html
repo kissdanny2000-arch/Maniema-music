@@ -2,7 +2,7 @@
 <html lang="fr"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>ManiMusic — La musique urbaine du Maniema</title>
-<meta name="description" content="Découvrez, écoutez et soutenez les artistes du Maniema."><link rel="icon" type="image/png" href="logo-icon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#040a1c"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ManiMusic"><meta name="apple-mobile-web-app-status-bar-style" content="black">
+<meta name="description" content="Découvrez, écoutez et soutenez les artistes du Maniema."><link rel="icon" type="image/png" href="logo-icon.png"><link rel="apple-touch-icon" href="icon-192.png"><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#101719"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="ManiMusic"><meta name="apple-mobile-web-app-status-bar-style" content="black">
 <meta property="og:type" content="website"><meta property="og:site_name" content="ManiMusic"><meta property="og:title" content="ManiMusic — La musique urbaine du Maniema"><meta property="og:description" content="Découvrez, écoutez et soutenez les artistes du Maniema."><meta property="og:image" content="https://manimusic.store/logo-partage.png"><meta property="og:image:width" content="1000"><meta property="og:image:height" content="525"><meta property="og:url" content="https://manimusic.store/"><meta name="twitter:card" content="summary_large_image"><meta name="twitter:image" content="https://manimusic.store/logo-partage.png">
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Poppins:wght@600;700;800&display=swap" rel="stylesheet">
 <style>
@@ -236,17 +236,175 @@ nav button{position:relative}
 .ntG{color:#fff;font-size:26px;flex:none}
 .ntM{width:100%;margin:4px 0 10px;background:transparent;border:1.5px solid #19d3f3;color:#fff;border-radius:99px}
 </style>
+<style id="ds53">
+/* ===== v53 : DESIGN SYSTEM ManiMusic (noir #101719, turquoise #16C7B0, blanc, ardoise #263538) ===== */
+:root:root:root{--bg:#101719;--card:#162124;--card2:#1c2b2e;--ink:#fff;--mut:#9db0b3;--line:#263538;--g:#16C7B0;--gold:#5EE6D3;--red:#E5484D;--on-g:#06201c;--r-s:10px;--r-m:14px;--r-l:20px;color-scheme:dark}
+body{background:var(--bg);font-size:15px}body::before{background:var(--bg)}
+h2{font-size:20px;letter-spacing:-.2px}
+/* Boutons */
+button{background:var(--g);color:var(--on-g);border-radius:12px;font-weight:600;padding:10px 16px}
+button:disabled{opacity:.5}
+button.ghost{background:transparent;color:var(--ink);border:1px solid #3a4d51}
+button.alt{background:var(--line);color:var(--ink)}
+button.no{background:var(--red);color:#fff}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:2px solid var(--g);outline-offset:2px}
+/* Champs */
+input,select,textarea{background:#0d1315;border:1px solid var(--line);border-radius:10px;color:var(--ink)}
+input:focus,select:focus,textarea:focus{border-color:var(--g)}
+/* Cartes */
+.card,.sg,.tp,.sr,.lbR,.sgc,.mq,.svC,.svDC,.svSec,.pc,.pf,.ntC{background:var(--card);border:1px solid var(--line);box-shadow:none}
+.card,.sg,.tp,.sr,.lbR,.sgc,.ntC{border-radius:14px}
+.sg{background:var(--card)!important;border-color:var(--line)!important}
+.pc,.pf,.svC,.svDC,.svSec,.mq{border-radius:18px}
+.trk{background:var(--bg)}
+.ntC.nu{box-shadow:0 0 0 1px var(--c)}
+.tag{background:var(--line);color:#d5e1e3;border:0}
+.pay{border-bottom-color:var(--line)}
+.bal div,.ownT div{background:var(--card2);border:1px solid var(--line);color:#fff}
+.ownT strong{color:#fff}
+/* En-tête */
+header{background:var(--bg)!important;border-bottom:1px solid var(--line);box-shadow:none!important;padding:10px 14px!important}
+.hsr{display:none}
+.ico{width:46px;height:46px;mix-blend-mode:lighten}.logobox{mix-blend-mode:lighten}
+.brand h1{font:800 italic 28px Poppins,sans-serif;text-shadow:none;letter-spacing:-.5px}
+.brand h1 span{color:var(--g)}
+.brand small{font-size:11.5px;font-style:italic;color:#d6e2e3;max-width:100%}
+.brand small b{color:inherit}
+.hbtn,#bell.hbtn,#msgBtn{background:transparent!important;border:0!important;box-shadow:none!important;width:42px;height:42px;border-radius:12px!important;padding:0;color:#fff}
+.hbtn svg,#bell svg,#msgBtn svg,.hmn svg{width:26px;height:26px;color:#fff}
+.bdg{background:var(--red);border:2px solid var(--bg)}
+.hmenu{background:var(--card);border:1px solid var(--line);box-shadow:0 12px 30px rgba(0,0,0,.5)}
+.hact{gap:2px}
+@media(max-width:420px){.brand h1{font-size:24px}.hbtn,#bell.hbtn,#msgBtn{width:38px;height:38px}.ico{width:40px;height:40px}}
+@media(max-width:380px){.brand small{display:block;font-size:10px;white-space:normal;line-height:1.15}}
+/* Hero */
+.hero2{border:0;border-radius:18px;min-height:300px;background:#0d1315;box-shadow:none;margin-bottom:14px}
+.hbg{background:radial-gradient(circle at 12% 0,rgba(22,199,176,.16),transparent 55%)}
+.heroPh{width:72%;-webkit-mask-image:none;mask-image:none;opacity:1;background-position:center 20%}
+.hero2::after{content:"";position:absolute;inset:0;z-index:1;pointer-events:none;background:linear-gradient(90deg,#0d1315 26%,rgba(13,19,21,.6) 55%,rgba(13,19,21,.05))}
+.hc{z-index:2;padding:22px 16px 18px}
+.hw{font:800 italic 42px Poppins,sans-serif;text-shadow:none}.hw span{color:var(--g)}
+.hs{font:italic 700 20px Poppins,sans-serif;border:0;padding:0;margin-top:2px}
+.hp{border-left:3px solid var(--g);padding-left:12px;font-size:15px;max-width:58%;margin:14px 0 18px}
+.hplay{background:var(--g);color:var(--on-g);box-shadow:none;border-radius:99px;padding:11px 16px;font-size:14px}
+.hshare{background:rgba(13,19,21,.55);border:1.5px solid var(--g);color:#fff;border-radius:99px;padding:10px 14px;margin:0;font-size:14px}
+.hlinks{display:flex;gap:16px;flex-wrap:wrap;margin-top:6px}
+.hlink{background:none;color:#cfdcde;font-size:13px;padding:6px 0;font-weight:500;text-decoration:underline;border-radius:0}
+.svHt span,.svDT span{color:inherit}
+@media(min-width:760px){.hrow,.hsr{max-width:880px;margin-left:auto;margin-right:auto}nav{justify-content:center;gap:6px}nav button{flex:0 1 150px}}
+/* Statistiques */
+#stats.sb{display:grid;grid-template-columns:repeat(4,1fr);gap:0;padding:0;margin:0 0 6px;border:1px solid var(--line);border-radius:16px;background:var(--card);box-shadow:none;overflow:hidden}
+#stats.sb .st{display:flex;flex-direction:column;align-items:center;justify-content:flex-start;gap:2px;padding:14px 2px 12px;border:0;border-left:1px solid var(--line);border-radius:0;background:none;box-shadow:none}
+#stats.sb .st:first-child{border-left:0}
+#stats.sb .st span{order:-1;color:var(--g);filter:none;margin:0 0 4px}
+#stats.sb .st span svg{width:24px;height:24px}
+#stats.sb .st b{font:700 clamp(18px,5.4vw,22px) Poppins,sans-serif;background:none;-webkit-text-fill-color:#fff;color:#fff}
+#stats.sb .st small{order:1;font-size:11px;color:var(--mut);margin:0;letter-spacing:0;font-weight:500;text-align:center;line-height:1.2}
+.sb.two{gap:10px;padding:0;border:0;background:none;box-shadow:none}
+.sb.two .st{border:1px solid var(--line);border-radius:14px;background:var(--card);box-shadow:none;padding:14px 8px}
+.sb.two .st b{font:700 24px Poppins,sans-serif;background:none;-webkit-text-fill-color:#fff;color:#fff}
+.sb.two .st small{color:var(--mut);font-size:12px;letter-spacing:0}
+/* Titres de section */
+.secH,.topH,.sortH{border-left:3px solid var(--g);padding-left:10px;margin:24px 0 12px;gap:8px}
+.secH .star,.topH .bars,.sortI{display:none}
+.secH b,.topH h2,.sortH h2{font:700 19px Poppins,sans-serif;font-style:normal}
+.sortH h2{font-size:19px!important}
+.topH small,.sortH small{font-size:12.5px}
+.allb{background:none;border:0;color:var(--g);padding:6px 0;font-size:14px;font-weight:600;display:inline-flex;gap:4px;align-items:center;border-radius:0}
+.car{background:var(--card);border:1px solid var(--line);color:#fff}
+.art .av,.sgc .av,.lbA,.mqA{border-color:var(--g);box-shadow:none}
+.art .av{border-width:2px}
+/* Nouveautés */
+.nvRow{display:flex;gap:12px;overflow-x:auto;padding-bottom:4px;scrollbar-width:none}.nvRow::-webkit-scrollbar{display:none}
+.nvC{flex:none;width:136px;cursor:pointer}
+.nvI{width:136px;height:136px;border-radius:14px;display:grid;place-items:center;font:700 32px Poppins,sans-serif;color:#fff;background-color:var(--line)}
+.nvC b{display:block;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.nvC small{display:block;color:var(--mut);font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* Chansons */
+.sgT{font:600 17px Poppins,sans-serif}
+.sgCv{border:0;border-radius:12px}
+.sgA{color:var(--g)}.sgSt{color:var(--mut)}
+.sgPlay,.srP{background:var(--g);color:var(--on-g);box-shadow:none;border:0}.sgPlay{width:46px;height:46px}
+.sgBuy{background:var(--g);color:var(--on-g)}
+.sgBuy.dl{background:transparent;color:#fff;border:1px solid #3a4d51}
+.srM{background:var(--line)}
+.rk,.rk.r2,.rk.r3,.rk.r4,.rk.r5{background:var(--line);color:#fff;box-shadow:none}.rk.r1{background:var(--g);color:var(--on-g)}
+.tpPr b{color:var(--g)}.tpPr small{color:var(--mut)}
+.tb{background:var(--line);border:0;color:#fff;border-radius:10px}.tb.buy{background:var(--g);color:var(--on-g)}
+.pill{background:var(--card);border:1px solid var(--line);color:#d5e1e3;padding:8px 14px;font-weight:500;font-size:14px}
+.pill.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.sbn{background:var(--g);color:var(--on-g)}
+.sbn.on{background:var(--line);border-color:#3a4d51;color:#d5e1e3}
+.sbn.pl{background:transparent;color:#fff;border-color:#ffffff66}.sbn.pl.on{background:var(--line)}
+/* Navigation du bas */
+nav{background:var(--bg)!important;border-top:1px solid var(--line)!important;box-shadow:none!important;border-radius:0!important;padding:8px 6px calc(8px + env(safe-area-inset-bottom,0px))!important}
+nav button{color:#b4c4c6!important;border-radius:14px!important;background:none;font-size:11.5px!important;font-weight:500;padding:8px 2px!important;transform:none}
+nav button.on{color:#fff!important;background:rgba(22,199,176,.18)!important;box-shadow:inset 0 0 0 1px rgba(22,199,176,.55)!important;transform:none!important;padding:8px 2px!important}
+nav button.on i{color:var(--g)}
+.nb{box-shadow:0 0 0 2px var(--bg)}
+/* Lecteur */
+.plF{background:var(--card);border:1px solid var(--line);box-shadow:0 12px 40px rgba(0,0,0,.55);border-radius:20px}
+.plM{background:var(--card);border:1px solid var(--line);box-shadow:0 8px 24px rgba(0,0,0,.5);border-radius:16px}
+.plBadge{background:rgba(22,199,176,.18);color:var(--g)}
+.plCv{border:0}.plTit{font-size:22px}
+.plPP,.plPP2{background:var(--g)!important;color:var(--on-g)!important;box-shadow:none!important}
+.plBar input{background:linear-gradient(90deg,var(--g) var(--p,0%),#34484c var(--p,0%))}
+.plBar input::-webkit-slider-thumb{border-color:var(--g)}.vol input{background:var(--g)}
+.plAct button{border-color:#3a4d51}
+.plAct button.on,.plAct .plBuy{background:var(--g);border-color:var(--g);color:var(--on-g)}
+/* Fenêtres */
+dialog{background:var(--bg)!important;border:1px solid var(--line)!important;border-radius:18px;box-shadow:0 24px 60px rgba(0,0,0,.6)!important}
+dialog::backdrop{background:rgba(0,0,0,.62)}
+#wel .row button{box-shadow:none}
+.lbx{background:var(--card);border:1px solid var(--line)}
+/* Chargement */
+#splash{background:var(--bg)}.logobox{background-color:var(--bg)}
+.spin{border:4px solid rgba(255,255,255,.15);border-top-color:var(--g)}
+#splash.soft .spBox{background:var(--card);border-color:var(--line);box-shadow:none}
+#topbar{background:var(--g);box-shadow:none}
+/* En-têtes de page, publications */
+.pgH{border:0;border-bottom:1px solid var(--line);border-radius:0;background:none;box-shadow:none;padding:6px 0 14px}
+.pgH h2{font:800 28px Poppins,sans-serif;font-style:normal}.pgI{color:var(--g);filter:none}
+.pc{border-radius:18px}.pcMedia{background:var(--bg)}.pcPh{background:var(--card2);color:var(--g)}
+.pcB,.pcMore{background:var(--g);color:var(--on-g);box-shadow:none}.pcB{font-size:12px;padding:6px 12px}
+.pcD{background:rgba(16,23,25,.85);border-color:var(--line)}.pcA,.pcLink{color:var(--g)}
+.pbar{border-top-color:var(--line)}.pbar i{background:var(--line)}.pbar svg,.pbar button.on{color:var(--g)}
+/* Profils, bibliothèque */
+.pfAv{border:3px solid var(--g);box-shadow:none}
+.pfG .tag{background:var(--line);border:0;color:#d5e1e3}
+.pst i,.pfBd i{background:var(--line)}.pfBd{border-top-color:var(--line)}.pst svg{color:var(--g)}
+.fbSub{background:var(--g);color:var(--on-g);box-shadow:none}
+.fbBlk{background:var(--line);border-color:var(--line)}
+.fbRed{background:transparent;color:var(--g);border:1.5px solid var(--g);box-shadow:none}
+.ptabs{border:1px solid var(--line)}.ptabs button{color:#d5e1e3}.ptabs button.on{background:var(--g);color:var(--on-g);box-shadow:none}
+.lbP,.lbG{background:var(--card2);border-color:var(--line)}.lbM{border-color:var(--g)}.lbI{color:var(--g)}
+.mqH{background:var(--g);color:var(--on-g);border-color:var(--bg)}
+/* Services */
+.svI,.svBig{background:var(--card2);border:1px solid var(--line);box-shadow:none;color:var(--g)}
+.svTg,.svGo{background:var(--g);color:var(--on-g)}
+.svG,.svPr{background:var(--card2);border:1px solid var(--line)}
+.svFam{border:1px solid var(--line);background:var(--card);font-style:normal}.svFam span,.svDT span,.svHt span{color:var(--g);text-shadow:none}
+.svHt{font-style:normal;font-size:32px}.svBack{background:var(--card);border-color:var(--line)}.svBuy{border-top-color:var(--line)}
+/* Notifications, messagerie, portefeuille */
+.ntBell{color:var(--g);filter:none}.ntAll{border-color:var(--g);box-shadow:none}.ntTop{background:var(--bg)}.ntM{border-color:var(--g)}
+.cbM{background:var(--g);color:var(--on-g);box-shadow:none}
+.cbO{background:var(--card2);border:1px solid var(--g);color:#fff}.cbT{background:var(--card);border-color:var(--line)}
+.sw input:checked+span{background:var(--g)}
+.bb.me{background:var(--g);color:var(--on-g)}.bb.th{background:var(--card2);border-color:var(--line)}
+.refCode{background:var(--bg);border-color:var(--g)}
+.rtp.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+</style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
 <script>try{if(sessionStorage.mm_wb)document.getElementById("splash").className="soft"}catch(e){}</script>
-<header><div class="hrow"><div class="brand" onclick="show('sorties')"><div class="ico" role="img" aria-label="Logo ManiMusic"></div><div><h1>Mani<span>Music</span></h1><small>Découvrez la musique urbaine du <b>Maniema</b></small></div></div><div class="hact"><button id="role" class="role" onclick="openWel()">Compte</button><button id="bell" class="hbtn" style="display:none" onclick="openNotif()" aria-label="Notifications"><span data-ic="bl"></span><span id="bn" class="bdg" style="display:none"></span></button></div></div>
+<header><div class="hrow"><div class="brand" onclick="show('sorties')"><div class="ico" role="img" aria-label="Logo ManiMusic"></div><div><h1>Mani<span>Music</span></h1><small>Découvrez la musique urbaine du <b>Maniema</b></small></div></div><div class="hact"><button id="role" class="role" onclick="openWel()">Compte</button><button id="srBtn" class="hbtn" onclick="openSearch()" aria-label="Rechercher"><span data-ic="sr"></span></button><button id="bell" class="hbtn" style="display:none" onclick="openNotif()" aria-label="Notifications"><span data-ic="bl"></span><span id="bn" class="bdg" style="display:none"></span></button></div></div>
 <div class="hsr"><div class="hsi" onclick="openSearch()"><span data-ic="sr"></span><span>Chercher un artiste, une chanson…</span></div><button class="hgo" onclick="openSearch()">Rechercher</button></div></header>
 <main>
-<section class="sec on" id="sorties"><div id="artBar"></div><div class="hero2"><div class="hbg"></div><div id="heroPh" class="heroPh"></div><div class="hc"><div class="hw">Mani<span>Music</span></div><div class="hs">La musique du Maniema</div><p class="hp">Ensemble, faisons vivre notre musique !</p><button class="hplay" onclick="playAll()"><span data-ic="pl"></span> Écouter maintenant</button> <button class="hshare" onclick="shareSite()">↗ Partager le site</button> <button class="hshare" id="instBtn" style="display:none" onclick="installApp()">📲 Installer l’application</button></div></div><div id="stats"></div><div class="secH"><span class="star"><span data-ic="st"></span></span><b>Artistes du Maniema</b><button class="allb" onclick="pgGo('artistes')">Voir toute la liste <span data-ic="ar"></span></button></div>
+<section class="sec on" id="sorties"><div id="artBar"></div><div class="hero2"><div class="hbg"></div><div id="heroPh" class="heroPh"></div><div class="hc"><div class="hw">Mani<span>Music</span></div><div class="hs">La musique du Maniema</div><p class="hp">Ensemble, faisons vivre notre musique !</p><button class="hplay" onclick="playAll()"><span data-ic="pl"></span> Écouter maintenant</button> <button class="hshare" onclick="pgGo('artistes')">Découvrir plus</button><div class="hlinks"><button class="hlink" onclick="shareSite()">Partager le site</button><button class="hlink" id="instBtn" style="display:none" onclick="installApp()">Installer l’application</button></div></div></div><div id="stats"></div><div class="secH"><span class="star"><span data-ic="st"></span></span><b>Artistes du Maniema</b><button class="allb" onclick="pgGo('artistes')">Voir toute la liste <span data-ic="ar"></span></button></div>
 <div class="carw"><button class="car l" onclick="carS(-1)" aria-label="Précédent"><span data-ic="cl"></span></button><div id="arts" class="arts"></div><button class="car r" onclick="carS(1)" aria-label="Suivant"><span data-ic="cr"></span></button></div>
-<div class="topH"><span class="bars"><span data-ic="ch"></span></span><div><h2>Top <span style="color:var(--gold)">Music</span></h2><small class="mut">Les chansons les plus écoutées</small></div></div><div id="topm"></div><input id="q" type="hidden"><div class="row" style="margin-bottom:12px"><button class="alt" onclick="openRank()">🏆 Classement</button><button class="alt" onclick="openSup()">💙 Soutien</button><button class="ghost" onclick="show('achats')">Mes achats</button></div><div class="sortH"><div class="sortI">♫</div><div><h2 style="margin:0;font-size:30px">Nos <span style="color:var(--gold)">Sorties</span></h2><small class="mut">Découvrez et écoutez toutes nos chansons</small></div></div>
-<div class="pills"><button class="pill" data-k="all" onclick="V.top='all';render()">♫ Toutes</button><button class="pill" data-k="pop" onclick="V.top='pop';render()">🔥 Populaires</button><button class="pill" data-k="rec" onclick="V.top='rec';render()">★ Recommandées</button><button class="pill" data-k="new" onclick="V.top='new';render()">📅 Récentes</button></div>
-<div class="row" style="margin:0 0 10px"><button class="ghost" onclick="playAll()">▶ Tout écouter</button></div><div id="sorties-l"></div></section>
+<div class="topH"><span class="bars"><span data-ic="ch"></span></span><div><h2>Top Music</h2><small class="mut">Les chansons les plus écoutées</small></div></div><div id="topm"></div><input id="q" type="hidden"><div class="row" style="margin-bottom:12px"><button class="alt" onclick="openRank()">Classement</button><button class="alt" onclick="openSup()">Soutien</button><button class="ghost" onclick="show('achats')">Mes achats</button></div><div class="sortH"><div class="sortI">♫</div><div><h2 style="margin:0">Nos Sorties</h2><small class="mut">Découvrez et écoutez toutes nos chansons</small></div></div>
+<div class="pills"><button class="pill" data-k="all" onclick="V.top='all';render()">Toutes</button><button class="pill" data-k="pop" onclick="V.top='pop';render()">Populaires</button><button class="pill" data-k="rec" onclick="V.top='rec';render()">Recommandées</button><button class="pill" data-k="new" onclick="V.top='new';render()">Récentes</button></div>
+<div class="row" style="margin:0 0 10px"><button class="ghost" onclick="playAll()">Tout écouter</button></div><div id="sorties-l"></div></section>
 <section class="sec" id="actus"><div class="pgH"><div class="pgI"><span data-ic="nw"></span></div><div><h2>Actualités</h2><small>Suivez la vie des artistes du Maniema</small></div></div><div id="actBtn"></div><div id="actus-l"></div>
 </section>
 <section class="sec" id="annonces"><div class="pgH"><div class="pgI"><span data-ic="cp"></span></div><div><h2>Annonces</h2><small>Restez informé des dernières actualités de ManiMusic</small></div></div><div id="ann-l"></div></section>
@@ -2154,5 +2312,20 @@ return '<div class="pay" style="cursor:pointer" onclick="V.cityO='+(o?'null':i)+
 /* --- Branchement --- */
 (function(){var o=load;load=async function(){await o.apply(this,arguments);await loadOM();render()}})();
 (function(){var r=render;render=function(){r();try{if(S.admin&&!V.omk){V.omk=1;loadOM().then(function(){render()})}}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v53 : Design System, navigation, Accueil (Nouveautés avec les vraies pochettes) ===== */
+function newAll(){V.top='new';render();var e=document.querySelector('.sortH');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})}
+function renderNewHome(){var el=$('newHome');if(!el){var s=$('stats');if(!s)return;s.insertAdjacentHTML('afterend','<div id="newHome"></div>');el=$('newHome')}
+var L=(S.songs||[]).filter(function(s){return s.st=='ok'}).slice(0,8);
+if(!L.length){el.innerHTML='';return}
+el.innerHTML='<div class="secH"><b>Nouveautés</b><button class="allb" onclick="newAll()">Voir tout '+ic2('ar',18)+'</button></div><div class="nvRow">'+L.map(function(s){return '<div class="nvC" onclick="play('+s.id+')"><div class="nvI" style="'+(s.cv?'background:url('+s.cv+') center/cover':'')+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><b>'+esc(s.t)+'</b><small>'+esc(s.a)+'</small></div>'}).join('')+'</div>'}
+(function(){var r=render;render=function(){r();try{renderNewHome()}catch(e){console.error(e)}}})();
+function renderStats(){var ok=(S.songs||[]).filter(function(s){return s.st=='ok'}),P=S.prof||[],dj=P.filter(function(p){return /^DJ/.test(p.kind||'')}).length,inf=P.filter(isInf).length,pl=ok.reduce(function(a,s){return a+(s.p||0)},0),el=$('stats');
+el.className='sb';
+el.innerHTML='<div class="st"><b>'+kf(P.length-dj-inf)+'</b><small>Artistes</small><span>'+ic2('pp',36)+'</span></div><div class="st"><b>'+kf(dj)+'</b><small>DJ & ing. son</small><span>'+ic2('hp',36)+'</span></div><div class="st"><b>'+kf(ok.length)+'</b><small>Titres</small><span>'+ic2('mn',36)+'</span></div><div class="st"><b>'+kf(pl)+'</b><small>Écoutes</small><span>'+ic2('pl',36)+'</span></div>';
+var hp=$('heroPh'),a=P.filter(function(p){return p.avatar});if(hp&&a.length)hp.style.backgroundImage='url('+PUB('avatars',heroPick(a).avatar)+')'}
+/* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
+try{document.head.appendChild($('ds53'))}catch(e){}
 render();
 </script></body></html>

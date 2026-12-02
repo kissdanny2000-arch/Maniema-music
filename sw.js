@@ -1,5 +1,6 @@
-// ManiMusic : service worker (démarrage rapide + page de secours hors connexion)
-const V = 'maniMusic-v1';
+// ManiMusic : service worker v53 (démarrage rapide + page de secours hors connexion)
+// La page est toujours redemandée au réseau (jamais l'ancienne version) ; seules les réponses réussies sont gardées.
+const V = 'maniMusic-v53';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-icon.png', './logo-partage.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -11,9 +12,16 @@ self.addEventListener('fetch', e => {
   const r = e.request;
   if (r.method !== 'GET') return;
   const u = new URL(r.url);
-  if (u.origin !== location.origin) return; // Supabase, polices : jamais mis en cache ici
+  if (u.origin !== location.origin) return; // Supabase, Workers, Tigris, polices : jamais touchés
+  const page = r.mode === 'navigate';
+  const req = page ? new Request(r, { cache: 'no-cache' }) : r;
   e.respondWith(
-    fetch(r).then(res => { const cp = res.clone(); caches.open(V).then(c => c.put(r, cp)); return res; })
-      .catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
+    fetch(req).then(res => {
+      if (res.ok && (page || ASSETS.includes('.' + u.pathname))) {
+        const cp = res.clone();
+        caches.open(V).then(c => c.put(page ? './index.html' : r, cp));
+      }
+      return res;
+    }).catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
   );
 });
