@@ -476,6 +476,31 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .rxS{background:var(--line)}
 .rxL small{background:var(--line);color:var(--mut);font-weight:500}
 .rxL small.on{background:var(--g);color:var(--on-g)}
+/* ===== v54-C : recherche, classement, listes d'artistes, soutien ===== */
+#recherche>.row{gap:10px;align-items:center}
+#recherche>.row button{width:44px;height:44px;padding:0;border-radius:12px;font-size:18px;flex:none}
+#q2{border-radius:99px;padding:12px 16px;font-size:15px;background:var(--card)}
+#recherche h2,#srch-l h2{font:600 16px Poppins,sans-serif!important;border-left:3px solid var(--g);padding-left:10px;margin:18px 0 10px}
+#srch-l>p.mut{text-align:center;padding:30px 10px}
+#classement>h2,#soutien>h2,#artistes>h2,#influenceurs>h2{font:700 22px/1.25 Poppins,sans-serif;letter-spacing:-.2px;margin:14px 0 12px!important}
+#classement>button.ghost,#soutien>button.ghost,#artistes>button.ghost,#influenceurs>button.ghost,#profil button.ghost[onclick*="backP"]{padding:8px 16px;font-size:14px}
+#rank-l>.row{gap:8px;margin:0 0 12px;scrollbar-width:none}
+#rank-l>.row::-webkit-scrollbar{display:none}
+#rank-l>.row button{border-radius:99px;padding:8px 16px;font-size:14px;font-weight:500;border:1px solid var(--line)}
+#rank-l>.row button.ghost{background:var(--card);color:#d5e1e3}
+#rank-l>.row button:not(.ghost){background:var(--g);color:var(--on-g);border-color:var(--g)}
+.card.song{padding:12px;gap:12px;border-radius:14px;align-items:center;margin-bottom:8px}
+.card.song .cov{width:52px;height:52px;border-radius:12px;font-size:20px}
+.card.song b{font-size:15px}
+.card.song small{color:var(--mut);font-size:13px}
+#rank-l .card.song>b:first-child{width:26px!important;font:700 15px Poppins,sans-serif!important;color:var(--mut);text-align:center;flex:none}
+#rank-l .card.song:nth-of-type(1)>b:first-child{color:var(--g)}
+#rank-l .card.song .cov{border-radius:50%}
+#rank-l .card.song .r b{font:700 15px Poppins,sans-serif;color:var(--g)}
+#rank-l>p.mut{padding:6px 2px}
+#sup-l .r button,#art-all .r .sbn,#inf-all .r .sbn{white-space:nowrap}
+#sup-l .r button{border-radius:99px;padding:8px 14px;font-size:13px}
+#qs{border-radius:99px;padding:12px 16px}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
