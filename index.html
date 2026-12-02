@@ -547,6 +547,31 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .mq{background:var(--card);border-radius:14px}
 .mqA{width:64px;height:64px;border-width:2px;box-shadow:none}
 .mqI{width:76px;font-size:12.5px}
+/* ===== v56 : portefeuille, dépôts, retraits, historique ===== */
+.walC{padding:16px;border-radius:18px;background:var(--card)}
+.walT{display:block;font:600 15px Poppins,sans-serif;color:var(--mut)}
+.ownT div{font-size:12.5px;color:var(--mut);font-weight:500}
+.ownT strong{font:700 21px Poppins,sans-serif;color:#fff;letter-spacing:-.3px;margin-top:3px}
+.walC .ownT{gap:0;margin:12px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+.walC .ownT div{background:none;border:0;border-radius:0;padding:14px}
+.walC .ownT div+div{border-left:1px solid var(--line)}
+.walC>.row{margin-top:0;gap:10px}
+.walC>.row button{padding:12px;font-size:15px;border-radius:12px}
+.walC>p.mut{font-size:13px}
+.walC>p.mut b{color:#d5e1e3}
+.walTx{padding:11px 0;font-size:14px}
+.walTx small{font-size:12px}
+.walTx b.p{color:var(--g)}
+#byDlg,#omDlg{width:min(92vw,400px);padding:24px 20px 20px}
+#by-l h2,#dep-l h2,#om-l h2{font:700 20px Poppins,sans-serif!important}
+#byDlg .smB button{justify-content:center;font-size:16px;padding:14px}
+#byDlg .smB button:disabled{opacity:.4}
+#omDlg .row,#byDlg>div>.row{gap:10px}
+#compte>h2{font:700 18px Poppins,sans-serif;margin:22px 0 10px}
+#compte>h2:first-child{font-size:24px;margin:4px 0 14px}
+#compte>.card>b:first-child{font:600 16px Poppins,sans-serif}
+#hist .pay{padding:12px 0;font-size:14px}
+#hist .pay b{font-weight:600}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -2340,7 +2365,7 @@ var t=await SB.from('wallet_tx').select('*').order('created_at',{ascending:false
 
 /* --- Carte « Mon portefeuille » --- */
 function walHtml(){if(!ME||S.admin)return '';var b=S.bal||{USD:0,CDF:0},art=ME.role=='artist';
-var h='<div class="card"><b>💳 Mon portefeuille ManiMusic</b>';
+var h='<div class="card walC"><b class="walT">Mon portefeuille</b>';
 if(!V.walOk)return h+'<p class="mut">Le portefeuille sera disponible dès que le script update-28 sera exécuté.</p></div>';
 h+='<div class="ownT"><div>Solde USD<strong>'+ownFmt('USD',b.USD)+'</strong></div><div>Solde CDF<strong>'+ownFmt('CDF',b.CDF)+'</strong></div></div><div class="row"><button style="flex:1" onclick="depOpen()">＋ Faire un dépôt</button>'+(art?'<button class="alt" style="flex:1" onclick="walW()">Retirer</button>':'')+'</div>';
 var P=(S.dep||[]).filter(function(x){return x.user_id==ME.id&&x.status!='ok'}).slice(0,3);
