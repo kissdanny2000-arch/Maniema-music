@@ -613,6 +613,30 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .bb.me{border-bottom-right-radius:4px}.bb.th{border-bottom-left-radius:4px}
 .chIn textarea{border-radius:12px}
 .msU{background:var(--red)}
+/* ===== v58 : tableau de bord des statistiques de l'artiste ===== */
+.stC{padding:16px;border-radius:18px;margin:14px 0}
+.stH{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.stH b{font:600 16px Poppins,sans-serif}.stH small{color:var(--mut);font-size:12px}
+.stK{display:grid;grid-template-columns:repeat(3,1fr);margin:12px 0 8px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+.stK>div{padding:12px 4px;text-align:center;min-width:0}.stK>div+div{border-left:1px solid var(--line)}
+.stK strong{display:block;font:700 20px Poppins,sans-serif;line-height:1.2}
+.stK small{display:block;color:var(--mut);font-size:12px}
+.stK.sm{margin:8px 0 6px}.stK.sm>div{padding:8px 2px}.stK.sm strong{font-size:16px}.stK.sm small{font-size:11.5px}
+.stUp{color:var(--g)}.stDn{color:#ff9a9a}.stFl{color:var(--mut)}
+.stTr{font-size:12.5px;font-weight:600}
+.stBars{display:flex;align-items:flex-end;gap:4px;height:64px;margin:8px 0 2px}
+.stBars i{flex:1;min-height:3px;border-radius:4px 4px 0 0;background:var(--g)}
+.stBars i.z{background:var(--line)}
+.stLb{display:flex;gap:4px;font-size:10.5px;color:var(--mut)}.stLb span{flex:1;text-align:center}
+.stLb.ed{justify-content:space-between}.stLb.ed span{flex:none}
+.stR{padding:14px 0 4px;border-top:1px solid var(--line)}
+.stRt{display:flex;gap:10px;align-items:center}
+.stCv{width:44px;height:44px;border-radius:10px;flex:none;background-color:var(--line);background-size:cover;display:grid;place-items:center;font:700 16px Poppins,sans-serif;color:#fff}
+.stRt>div:nth-child(2){flex:1;min-width:0}
+.stRt b{display:block;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.stRt small{color:var(--mut);font-size:12.5px}
+.stTop{display:inline-block;background:rgba(22,199,176,.18);color:var(--g);font-size:11.5px;font-weight:600;border-radius:99px;padding:2px 10px;margin-left:6px}
+.stNote{font-size:12px;color:var(--mut);margin:10px 0 0}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -2545,6 +2569,48 @@ function renderStats(){var ok=(S.songs||[]).filter(function(s){return s.st=='ok'
 el.className='sb';
 el.innerHTML='<div class="st"><b>'+kf(P.length-dj-inf)+'</b><small>Artistes</small><span>'+ic2('pp',36)+'</span></div><div class="st"><b>'+kf(dj)+'</b><small>DJ & ing. son</small><span>'+ic2('hp',36)+'</span></div><div class="st"><b>'+kf(ok.length)+'</b><small>Titres</small><span>'+ic2('mn',36)+'</span></div><div class="st"><b>'+kf(pl)+'</b><small>Écoutes</small><span>'+ic2('pl',36)+'</span></div>';
 var hp=$('heroPh'),a=P.filter(function(p){return p.avatar});if(hp&&a.length)hp.style.backgroundImage='url('+PUB('avatars',heroPick(a).avatar)+')'}
+/* ===== v58 : tableau de bord des statistiques de l'artiste (écoutes aujourd'hui / 7 jours / 30 jours). Nécessite update-30 ===== */
+S.pd=S.pd||{};V.stAll=false;V.stOk=null;V.stT=0;V.stK=null;V.stL=0;
+(function(){var h=$('mineH');if(h&&!$('statBox'))h.insertAdjacentHTML('beforebegin','<div id="statBox"></div>')})();
+function stKey(off){return new Date(Date.now()-off*864e5).toLocaleDateString('en-CA',{timeZone:'Africa/Lubumbashi'})}
+function stDay(off){return new Date(Date.now()-off*864e5).toLocaleDateString('fr-FR',{weekday:'narrow',timeZone:'Africa/Lubumbashi'}).toUpperCase()}
+function stDate(off){return new Date(Date.now()-off*864e5).toLocaleDateString('fr-FR',{day:'numeric',month:'short',timeZone:'Africa/Lubumbashi'})}
+function stSum(id,from,to){var o=S.pd[id]||{},t=0;for(var i=from;i<=to;i++)t+=o[stKey(i)]||0;return t}
+function stAll(L,from,to){var t=0;L.forEach(function(s){t+=stSum(s.id,from,to)});return t}
+async function loadStats(){if(!ME||ME.role!='artist'||isInf(ME)){V.stOk=null;return}
+try{var r=await SB.rpc('my_play_days');if(r.error){V.stOk=false;return}var d={};(r.data||[]).forEach(function(x){(d[x.song_id]=d[x.song_id]||{})[x.day]=+x.n});S.pd=d;V.stOk=true}catch(e){V.stOk=false}}
+function stTrend(w,pw){if(!w&&!pw)return '<span class="stTr stFl">Pas encore d’écoute</span>';if(!pw)return '<span class="stTr stUp">▲ Nouveau cette semaine</span>';
+var p=Math.round((w-pw)/pw*100);return p>=0?'<span class="stTr stUp">▲ +'+p+' % cette semaine</span>':'<span class="stTr stDn">▼ '+p+' % cette semaine</span>'}
+function stBars(fn,days,lab){var v=[],i,mx=1;for(i=days-1;i>=0;i--){var n=fn(i);v.push([i,n]);if(n>mx)mx=n}
+var b='<div class="stBars">'+v.map(function(x){return '<i class="'+(x[1]?'':'z')+'" style="height:'+(x[1]?Math.max(8,Math.round(x[1]/mx*100)):4)+'%" title="'+stDate(x[0])+' : '+x[1]+' écoute'+(x[1]>1?'s':'')+'"></i>'}).join('')+'</div>';
+return b+(lab=='ed'?'<div class="stLb ed"><span>'+stDate(days-1)+'</span><span>Aujourd’hui</span></div>':'<div class="stLb">'+v.map(function(x){return '<span>'+stDay(x[0])+'</span>'}).join('')+'</div>')}
+function stRow(s,top){var a=stSum(s.id,0,0),w=stSum(s.id,0,6),m=stSum(s.id,0,29),pw=stSum(s.id,7,13),q=lk('song',s.id),cm=(S.cm||[]).filter(function(x){return x.target_type=='song'&&x.target_id==s.id}).length;
+return '<div class="stR"><div class="stRt"><div class="stCv" style="'+(s.cv?'background-image:url('+s.cv+')':'')+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><div><b>'+esc(s.t)+(top?'<span class="stTop">Meilleure</span>':'')+'</b><small>'+fx(s.p||0)+' écoute'+((s.p||0)>1?'s':'')+' au total</small></div></div>'+
+'<div class="stK sm"><div><strong>'+fx(a)+'</strong><small>Aujourd’hui</small></div><div><strong>'+fx(w)+'</strong><small>7 jours</small></div><div><strong>'+fx(m)+'</strong><small>30 jours</small></div></div>'+
+stBars(function(i){return stSum(s.id,i,i)},7,'wk')+'<p style="margin:6px 0 0">'+stTrend(w,pw)+'</p><p class="mut" style="margin:4px 0 0;font-size:12.5px">J’aime '+fx(q.n)+' · Commentaires '+fx(cm)+' · Téléchargements '+fx(s.d||0)+' · Achats '+fx(s.b||0)+'</p></div>'}
+function renderPlayStats(){var el=$('statBox');if(!el)return;
+if(!ME||ME.role!='artist'||isInf(ME)){el.innerHTML='';return}
+var L=(S.songs||[]).filter(function(s){return s.own&&s.st=='ok'}),h='<div class="card stC"><div class="stH"><b>Statistiques de mes chansons</b><small>Heure du Maniema</small></div>';
+if(!L.length){el.innerHTML=h+'<p class="mut">Vos statistiques apparaîtront dès que votre première chanson sera publiée.</p></div>';return}
+var tot=L.reduce(function(a,s){return a+(s.p||0)},0);
+if(V.stOk===false){el.innerHTML=h+'<p class="mut">Vous avez <b>'+fx(tot)+'</b> écoute'+(tot>1?'s':'')+' au total sur '+L.length+' chanson'+(L.length>1?'s':'')+'.</p><p class="mut">Le détail par jour sera disponible dès que le script update-30 sera exécuté.</p></div>';return}
+if(V.stOk===null){el.innerHTML=h+'<p class="mut">Chargement des statistiques…</p></div>';return}
+var a=stAll(L,0,0),w=stAll(L,0,6),m=stAll(L,0,29),pw=stAll(L,7,13);
+L=L.slice().sort(function(x,y){return stSum(y.id,0,29)-stSum(x.id,0,29)||(y.p||0)-(x.p||0)});
+var vis=V.stAll?L:L.slice(0,3);
+h+='<div class="stK"><div><strong>'+fx(a)+'</strong><small>Aujourd’hui</small></div><div><strong>'+fx(w)+'</strong><small>7 derniers jours</small></div><div><strong>'+fx(m)+'</strong><small>30 derniers jours</small></div></div>'+
+'<p style="margin:0">'+stTrend(w,pw)+' <span class="mut" style="font-size:12.5px">· '+fx(tot)+' écoute'+(tot>1?'s':'')+' depuis le début</span></p>'+
+'<p class="mut" style="margin:12px 0 0;font-size:13px"><b>Évolution des 14 derniers jours</b> (toutes vos chansons)</p>'+stBars(function(i){return stAll(L,i,i)},14,'ed')+
+'<p class="mut" style="margin:14px 0 0;font-size:13px"><b>Vos chansons</b> (les plus écoutées ce mois en premier)</p>'+
+vis.map(function(s,i){return stRow(s,i==0&&m>0)}).join('');
+if(L.length>3)h+='<div class="row"><button class="ghost" style="width:100%" onclick="V.stAll=!V.stAll;renderPlayStats()">'+(V.stAll?'Voir moins':'Voir la suite ('+(L.length-3)+' autre'+(L.length-3>1?'s':'')+')')+'</button></div>';
+h+='<p class="stNote">Le détail jour par jour commence le jour où cette fonction a été activée : les écoutes plus anciennes sont comptées dans le total. Les écoutes que vous faites vous-même sont comptées aussi.</p></div>';
+el.innerHTML=h}
+function stRefresh(){if(!ME||ME.role!='artist'||isInf(ME)||V.stL)return;var stale=Date.now()-V.stT>60000;if(V.stK===ME.id&&!(curPg()=='compte'&&stale))return;V.stK=ME.id;V.stL=1;V.stT=Date.now();loadStats().then(function(){V.stL=0;renderPlayStats()})}
+(function(){var o=show;show=function(t){o(t);try{stRefresh()}catch(e){}}})();
+(function(){var r=render;render=function(){r();try{stRefresh();renderPlayStats()}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
