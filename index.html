@@ -501,6 +501,52 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 #sup-l .r button,#art-all .r .sbn,#inf-all .r .sbn{white-space:nowrap}
 #sup-l .r button{border-radius:99px;padding:8px 14px;font-size:13px}
 #qs{border-radius:99px;padding:12px 16px}
+/* ===== v55 : profils, Compte artiste, abonnements, Bibliothèque ===== */
+.pf{border:1px solid var(--line);border-radius:18px;background:var(--card);padding-bottom:16px;margin-top:10px}
+.pfCv{height:128px;background-color:var(--card2)}
+.pfHead{margin-top:-44px;padding:0 16px;gap:14px}
+.pfAv{width:92px;height:92px;border:3px solid var(--bg);outline:2px solid var(--g);font-size:30px;background-color:var(--card2)}
+.pfId{padding-top:50px!important}
+.pfN{font:700 20px/1.2 Poppins,sans-serif;letter-spacing:-.2px}
+.pfU,.pfL{font-size:13px;color:var(--mut)}
+.pfG{padding:12px 16px 0}
+.pfG .tag{font-size:12px;padding:4px 12px;border-radius:99px}
+.pst{justify-content:flex-start;gap:30px;margin:14px 16px 0;padding-top:14px;border-top:1px solid var(--line)}
+.pst svg{width:22px;height:22px}
+.pst b{font-size:18px}.pst small{font-size:12.5px;color:var(--mut)}
+.pst i{display:none}
+.fbSub{width:calc(100% - 32px);padding:12px;font-size:16px;border-radius:12px}
+.fbRow{margin:14px 16px 0;gap:10px}
+.fbBlk,.fbRed{padding:11px 8px;font-size:15px;border-radius:12px}
+.pfBd{justify-content:flex-start;gap:12px;margin:14px 16px 0;font-size:14px;color:#d5e1e3}
+.pfBd i{display:none}
+.pfBd span:first-child{color:var(--mut)}
+.pfBio{margin:12px 16px 0;font-size:15px;line-height:1.55;color:#d5e1e3}
+.ptabs{border:0;border-bottom:1px solid var(--line);border-radius:0;overflow:visible;margin:16px 16px 0}
+.ptabs button{background:none!important;color:var(--mut)!important;border-radius:0;padding:12px 4px;font-size:15px;font-weight:600;border-bottom:2px solid transparent;margin-bottom:-1px;box-shadow:none!important}
+.ptabs button.on{color:var(--g)!important;border-bottom-color:var(--g)}
+#lib .ptabs{margin:12px 0 0}
+.cbT{border-radius:14px;border:1px solid var(--line);padding:8px 12px}
+.cbO,.cbM{border-radius:12px;font-size:14px}
+.sr{padding:10px;border-radius:14px;gap:10px}
+.srCv{width:54px;height:54px;border:0;border-radius:10px}
+.srI b{font-size:15px}.srI small{font-size:12.5px;color:var(--mut)}
+.srP{width:40px;height:40px}.srM{width:38px;height:38px;font-size:18px}
+#compte>h2{font:700 24px Poppins,sans-serif;margin:4px 0 14px}
+#compte .bal div{border-radius:14px;padding:14px}
+#compte .bal strong{font:700 22px Poppins,sans-serif}
+#folBox>button,#folBoxA>button{border-radius:12px;font-size:15px}
+.lbH{padding:14px 2px 8px;gap:12px}
+.lbI{color:var(--g)}
+.lbT b{font:600 16px Poppins,sans-serif}.lbT small{color:var(--mut)}
+.lbP{background:var(--card2);border:1px solid var(--line);color:#d5e1e3;font-size:12.5px;font-weight:500}
+.lbR{padding:10px;border-radius:14px;gap:12px}
+.lbA{width:54px;height:54px;border-width:2px}
+.lbN b{font-size:15px}.lbN small{color:var(--mut);font-size:13px}
+.lbM{width:100%;justify-content:center;border-radius:12px;font-size:14px;padding:11px}
+.mq{background:var(--card);border-radius:14px}
+.mqA{width:64px;height:64px;border-width:2px;box-shadow:none}
+.mqI{width:76px;font-size:12.5px}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -521,7 +567,7 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 <div id="svc-l"></div>
 <div class="card"><b>Certification officielle <span class="vf">✓</span></b><p class="mut">Obtenez le badge bleu à côté de votre nom, comme sur Facebook. Paiement unique, valable à vie.</p><b>10 000 FC</b> <small class="mut" id="cpr"></small><div id="my-cert" class="mut" style="margin:6px 0"></div><div class="row"><button class="alt" onclick="openCert()">Demander la certification</button></div></div>
 <div id="my-dist"></div><div class="card"><b>Réservation d’artistes</b><p class="mut">Concerts, mariages, fêtes : contactez l’artiste directement.</p></div></section>
-<section class="sec" id="compte"><h2>Mon compte</h2><div class="row" style="margin:0 0 12px"><button style="flex:1" onclick="openSong()">🎵 Nouvelle sortie</button><button class="alt" style="flex:1" onclick="openNews()">📰 Publier une actualité</button></div><div id="prof"></div>
+<section class="sec" id="compte"><h2>Mon compte</h2><div class="row" style="margin:0 0 12px"><button style="flex:1" onclick="openSong()">Nouvelle sortie</button><button class="alt" style="flex:1" onclick="openNews()">Publier une actualité</button></div><div id="prof"></div>
 
 <div class="bal"><div>Solde USD<strong id="bu">0,00 $</strong></div><div>Solde CDF<strong id="bc">0 FC</strong></div></div>
 <h2 style="font-size:17px;margin-top:16px">Mes chansons</h2><div id="mine"></div>
@@ -1285,10 +1331,10 @@ songs=(S.songs||[]).filter(s=>s.st=='ok'&&s.aid==p.id),posts=(S.actus||[]).filte
 let fb='';if(fan){fb=!m?`<button class="fbSub" onclick="folDo('${p.id}','sub')">＋ S’abonner</button>`:`<div class="fbRow"><button class="fbBlk" onclick="folDo('${p.id}','unsub')">✓ Suivi</button>${m.top?`<button class="fbBlk" onclick="folDo('${p.id}','untop')">★ Top Fan</button>`:`<button class="fbRed" onclick="folDo('${p.id}','top')">? Artiste préféré ?</button>`}</div>`}
 const list=tab=='songs'?(songs.map(s=>`<div class="sr"><div class="srCv" ${s.cv?`data-zoom="${s.cv}"`:''} style="background:${s.cv?`url(${s.cv}) center/cover`:cols[s.id%4]}">${s.cv?'':esc(s.t[0])}</div><div class="srI"><b>${esc(s.t)}${s.ft?' feat. '+esc(s.ft):''}</b><small>${ic('pl',14)} ${kf(s.p||0)} écoutes</small></div><button class="srP" onclick="play(${s.id})" aria-label="Écouter">${ic('pl',24)}</button><button class="srM" onclick="smOpen(${s.id})" aria-label="Plus">⋯</button></div>`).join('')||'<p class="mut">Aucune chanson pour l’instant.</p>'):(posts.map(a=>postCard('news',a.id,a.x,a.m,a.k,dfmt(a.t),esc(a.a)+vfb(a.aid))).join('')||'<p class="mut">Aucune publication.</p>');
 el.innerHTML=`<div class="row" style="margin:0;justify-content:space-between"><button class="ghost" onclick="backP()">← Retour</button><button class="alt" onclick="shareIt('artist','${p.id}')">↗ Partager le compte</button></div>
-<div class="pf"><div class="pfCv" ${cv?`data-zoom="${cv}"`:''} style="${cv?`background-image:url(${cv})`:'background:linear-gradient(135deg,#0a2a7a,#040a1c)'}"></div><div class="pfHead"><div class="pfAv" ${av?`data-zoom="${av}"`:''} style="${av?`background-image:url(${av})`:''}">${av?'':esc((p.name||'?')[0])}</div><div class="pfId"><div class="pfN">${esc(p.name||'')}${vfb(p.id)}</div><div class="pfU">@${esc(p.username||'')} · ${esc(p.kind||'Artiste')}</div><div class="pfL">📍 ${esc(p.city||'')}, ${esc(p.province||'')}</div></div></div>
+<div class="pf"><div class="pfCv" ${cv?`data-zoom="${cv}"`:''} style="${cv?`background-image:url(${cv})`:'background:linear-gradient(135deg,#0a2a7a,#040a1c)'}"></div><div class="pfHead"><div class="pfAv" ${av?`data-zoom="${av}"`:''} style="${av?`background-image:url(${av})`:''}">${av?'':esc((p.name||'?')[0])}</div><div class="pfId"><div class="pfN">${esc(p.name||'')}${vfb(p.id)}</div><div class="pfU">@${esc(p.username||'')} · ${esc(p.kind||'Artiste')}</div><div class="pfL">${esc(p.city||'')}, ${esc(p.province||'')}</div></div></div>
 <div class="pfG"><span class="tag">${esc(p.genre||'')}</span></div>
 <div class="pst"><div>${ic2('pp',32)}<span><b>${kf(k.subs)}</b><small>Abonnés</small></span></div><i></i><div>${ic2('st',32)}<span><b>${kf(k.tops)}</b><small>Top Fans</small></span></div></div>${fb}
-${bd?`<div class="pfBd"><span>📅 Anniversaire</span><i></i><span>🎂 ${bd}</span></div>`:''}
+${bd?`<div class="pfBd"><span>Anniversaire</span><i></i><span>${bd}</span></div>`:''}
 <p class="pfBio">${esc(p.bio||'')}</p>
 <div class="ptabs"><button class="${tab=='songs'?'on':''}" onclick="ptab('songs')">♫ Chansons</button><button class="${tab=='posts'?'on':''}" onclick="ptab('posts')">≣ Publications</button></div></div>
 <div style="margin-top:12px">${list}</div>${socHtml(p.id)?'<h2 style="font-size:17px">Plateformes</h2><div class="card">'+socHtml(p.id)+'</div>':''}`}
@@ -1412,7 +1458,7 @@ function feedItems(t){const me=ME&&ME.id;if(t=='actus')return(S.actus||[]).filte
 
 /* --- 4. Page Compte de l’artiste : abonnés et Top Fans en haut, bouton « Modifier mon profil » --- */
 function renderMe(){const m=S.me;if(!m||!ME)return;const k=(S.fc||{})[ME.id]||{subs:0,tops:0};
-$('prof').innerHTML=`<div class="pf" style="margin-top:0"><div class="pfCv" ${m.cv?`data-zoom="${m.cv}"`:''} style="${m.cv?`background-image:url(${m.cv})`:'background:linear-gradient(135deg,#0a2a7a,#040a1c)'}"></div><div class="pfHead"><div class="pfAv" ${m.ph?`data-zoom="${m.ph}"`:''} style="${m.ph?`background-image:url(${m.ph})`:''}">${m.ph?'':esc((m.name||'?')[0])}</div><div class="pfId"><div class="pfN">${esc(m.name||'')}${vfb(ME.id)}</div><div class="pfU">@${esc(ME.username||'')} · ${esc(m.kind||'Artiste')}</div><div class="pfL">📍 ${esc(m.city||'')}, ${esc(m.prov||'')}</div></div></div><div class="pfG"><span class="tag">${esc(m.genre||'')}</span></div><div class="pst"><div>${ic2('pp',32)}<span><b>${kf(k.subs)}</b><small>Abonnés</small></span></div><i></i><div>${ic2('st',32)}<span><b>${kf(k.tops)}</b><small>Top Fans</small></span></div></div><p class="pfBio">${esc(m.bio||'')}</p><div class="row" style="margin:12px 14px 0"><button style="flex:1" onclick="openEdit()">✏️ Modifier mon profil</button></div></div>`;
+$('prof').innerHTML=`<div class="pf" style="margin-top:0"><div class="pfCv" ${m.cv?`data-zoom="${m.cv}"`:''} style="${m.cv?`background-image:url(${m.cv})`:'background:linear-gradient(135deg,#0a2a7a,#040a1c)'}"></div><div class="pfHead"><div class="pfAv" ${m.ph?`data-zoom="${m.ph}"`:''} style="${m.ph?`background-image:url(${m.ph})`:''}">${m.ph?'':esc((m.name||'?')[0])}</div><div class="pfId"><div class="pfN">${esc(m.name||'')}${vfb(ME.id)}</div><div class="pfU">@${esc(ME.username||'')} · ${esc(m.kind||'Artiste')}</div><div class="pfL">${esc(m.city||'')}, ${esc(m.prov||'')}</div></div></div><div class="pfG"><span class="tag">${esc(m.genre||'')}</span></div><div class="pst"><div>${ic2('pp',32)}<span><b>${kf(k.subs)}</b><small>Abonnés</small></span></div><i></i><div>${ic2('st',32)}<span><b>${kf(k.tops)}</b><small>Top Fans</small></span></div></div><p class="pfBio">${esc(m.bio||'')}</p><div class="row" style="margin:12px 14px 0"><button style="flex:1" onclick="openEdit()">✏️ Modifier mon profil</button></div></div>`;
 $('mine').innerHTML=S.songs.filter(s=>s.own).map(s=>`<div class="card"><b>${esc(s.t)}</b> <span class="tag">${LBL[s.st]}</span>${s.k=='beat'?'<span class="tag">Beat</span>':''}<p class="mut">${s.u} $ · ${fx(s.c)} FC${s.st=='no'?' · Motif : '+esc(s.why):''}</p><div class="row"><button class="no" onclick="del(${s.id})">Retirer</button></div></div>`).join('')||'<p class="mut">Aucune chanson pour l’instant. Publiez la première ci-dessous.</p>'}
 
 /* --- 5. Modifier mon profil : photos avec aperçu avant d’enregistrer --- */
