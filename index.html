@@ -572,6 +572,47 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 #compte>.card>b:first-child{font:600 16px Poppins,sans-serif}
 #hist .pay{padding:12px 0;font-size:14px}
 #hist .pay b{font-weight:600}
+/* ===== v57 : actualités, annonces, notifications, messagerie ; cases de solde du bas retirées ===== */
+#compte>.bal{display:none}
+.pgH{padding:4px 0 14px;gap:12px;margin-bottom:14px}
+.pgI{width:44px;height:44px}.pgI svg{width:32px;height:32px}
+.pgH h2{font:800 26px Poppins,sans-serif;margin:0}
+.pgH small{color:var(--mut);font-style:normal;font-size:13.5px}
+.pc{margin-bottom:14px}
+.pcB{background:rgba(16,23,25,.85);color:var(--g);font-weight:600;font-size:12px;padding:5px 12px;border:1px solid var(--line)}
+.pcD{font-size:12px;padding:5px 12px}
+.pcPin{top:50px;background:var(--gold);color:var(--on-g);box-shadow:none;font-size:12px;font-weight:600}
+.pcT{padding:14px 16px 6px}
+.pcT h3{font:700 18px/1.3 Poppins,sans-serif;gap:0;margin:6px 0}
+.pcT h3 svg{display:none}
+.pcT p{font-size:14.5px;line-height:1.55;color:#d5e1e3}
+.pcMore{padding:8px 16px;font-size:14px;box-shadow:none;gap:4px}
+.pbar{padding:6px 4px}
+.pbar button,.pbar span.pv{font-size:13px;color:#d5e1e3;padding:8px 10px}
+.pbar svg{width:20px;height:20px}
+.pbar button.on,.pbar button.on svg{color:var(--g)}
+#notifDlg{width:min(96vw,520px);padding:12px}
+.ntBell{width:44px;height:44px}.ntBell svg{width:34px;height:34px}
+.ntHt h2{font:700 22px Poppins,sans-serif}
+.ntHt small{font-style:normal;color:var(--mut)}.ntHt small b{color:var(--g)}
+.ntAll{border-width:1px;box-shadow:none;font-size:13px;padding:10px}
+.ntC{padding:12px;gap:12px;border-radius:14px;border:1px solid var(--line);border-left:3px solid var(--c);background:var(--card);box-shadow:none}
+.ntC.nu{background:var(--card2);box-shadow:none}
+.ntI{width:40px;height:40px;background:color-mix(in srgb,var(--c) 22%,transparent);color:var(--c)}
+.ntI svg{width:22px;height:22px}
+.ntB p{font-size:14px;font-weight:500;line-height:1.4}
+.ntB em{color:#fff;filter:none;font-weight:700}
+.ntB small{color:var(--mut)}
+.ntP{background:none;border:0;padding:0;margin-top:4px;color:var(--c);font-size:12px;font-weight:600}
+.ntG{color:var(--mut)}
+.ntM{border-width:1px}
+#msgDlg{width:min(96vw,520px);padding:14px}
+.msH h2{font:700 20px Poppins,sans-serif}
+.chBox{height:50vh}
+.bb{border-radius:14px;font-size:14.5px}
+.bb.me{border-bottom-right-radius:4px}.bb.th{border-bottom-left-radius:4px}
+.chIn textarea{border-radius:12px}
+.msU{background:var(--red)}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -1182,7 +1223,7 @@ if(tt=='news'||tt=='ann'||tt=='svc')return `<div class="pbar"><button onclick="t
 const lab=tt=='song'?'cette chanson':'ce service';
 return `<div class="rx"><div class="rxT">📢 <i></i> Réagissez à ${lab}</div><div class="rxB"><button class="rxI" onclick="tog('${tt}',${id})" aria-label="J’aime"><span class="rxC ${q.me?'on':''}">${ic('up',24)}</span><b>${fx(q.n)}</b></button><span class="rxS"></span><button class="rxI" onclick="$('c_${tt}_${id}').focus()" aria-label="Commentaires"><span class="rxO">${ic('cm',28)}</span><b>${fx(cs.length)}</b></button><span class="rxS"></span><button class="rxI" onclick="shareIt('${tt}',${id})" aria-label="Partager"><span class="rxO">${ic('sh',28)}</span><b>${fx(c.shares)}</b></button></div><div class="rxL"><small class="on">J’aime</small><small>Commentaires</small><small>Partager</small></div></div>`+cmBody(tt,id)}
 function postCard(tt,id,body,media,mk,date,author,link,full,extra){const L=String(body||'').split('\n'),title=L.length>1?L[0]:'',rest=(L.length>1?L.slice(1).join('\n').trim():L[0])||'',cut=!full&&rest.length>170,txt=cut?rest.slice(0,170).trim()+'…':rest;
-return `<article class="pc"${full?'':` data-vt="${tt}" data-vid="${id}"`}><div class="pcMedia">${media?(mk=='v'?`<video src="${media}" controls playsinline></video>`:`<img src="${media}" alt="" loading="lazy">`):`<div class="pcPh">${ic2('cp',64)}</div>`}<span class="pcB">${tt=='ann'?'📢 ANNONCE':tt=='svc'?'🛠 SERVICE':'⚡ ACTUALITÉ'}</span>${date?`<span class="pcD">📅 ${date}</span>`:''}</div><div class="pcT">${author?`<small class="pcA">${author}</small>`:''}${title?`<h3>${ic2('cp',22)} ${esc(title)}</h3>`:''}<p>${esc(txt)}</p>${cut?`<button class="pcMore" onclick="openPost('${tt}',${id})">Lire la suite ${ic2('cr',18)}</button>`:''}${/^https?:\/\//.test(link||'')?`<a class="pcLink" href="${esc(link)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>`:''}${extra||''}</div>${soc(tt,id)}</article>`}
+return `<article class="pc"${full?'':` data-vt="${tt}" data-vid="${id}"`}><div class="pcMedia">${media?(mk=='v'?`<video src="${media}" controls playsinline></video>`:`<img src="${media}" alt="" loading="lazy">`):`<div class="pcPh">${ic2('cp',64)}</div>`}<span class="pcB">${tt=='ann'?'Annonce':tt=='svc'?'Service':'Actualité'}</span>${date?`<span class="pcD">${date}</span>`:''}</div><div class="pcT">${author?`<small class="pcA">${author}</small>`:''}${title?`<h3>${ic2('cp',22)} ${esc(title)}</h3>`:''}<p>${esc(txt)}</p>${cut?`<button class="pcMore" onclick="openPost('${tt}',${id})">Lire la suite ${ic2('cr',18)}</button>`:''}${/^https?:\/\//.test(link||'')?`<a class="pcLink" href="${esc(link)}" target="_blank" rel="noopener">Ouvrir le lien ↗</a>`:''}${extra||''}</div>${soc(tt,id)}</article>`}
 function renderPosts(){const A=$('ann-l'),N=$('actus-l');if(!A||!N)return;
 A.innerHTML=(S.annx||[]).map(a=>postCard('ann',a.id,a.body,a.media_path?PUB('media',a.media_path):'','i',dfmt(a.created_at),'',a.link)).join('')||'<p class="mut">Aucune annonce pour le moment.</p>';
 const SV=$('svc-l');if(SV)SV.innerHTML=(S.svc||[]).map(s=>postCard('svc',s.id,(s.title||'')+'\n'+(s.body||' '),s.media_path?PUB('media',s.media_path):'','i',dfmt(s.created_at),'','',false,'<button class="alt" onclick="svcReq('+s.id+')">Demander ce service</button>')).join('')||'<p class="mut">Aucun service pour le moment.</p>';
@@ -1616,7 +1657,7 @@ extra=(extra||'')+'<div class="admT">'+(on?'<span class="tag">📌 jusqu’au '+
 (tt!='news'?`<button class="ghost" onclick="hideItem('${tt}',${id},${!hd})">${hd?'👁 Remettre':'🙈 Masquer'}</button>`:'')+
 `<button class="no" onclick="delItem('${tt}',${id})">🗑 Supprimer</button></div>`}
 let h=o.call(this,tt,id,body,media,mk,date,author,link,full,extra);
-if(x&&pinOn(x))h=h.replace(/(<span class="pcB">[^<]*<\/span>)/,'$1<span class="pcPin">📌 ÉPINGLÉ</span>');return h}})();
+if(x&&pinOn(x))h=h.replace(/(<span class="pcB">[^<]*<\/span>)/,'$1<span class="pcPin">Épinglé</span>');return h}})();
 (function(){const r=render;render=function(){try{srt()}catch(e){console.error(e)}r()}})();
 render();
 
