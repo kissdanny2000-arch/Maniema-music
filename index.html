@@ -674,6 +674,20 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .svSec{padding:12px 14px;border-radius:14px;gap:12px}
 .svSec svg{width:28px;height:28px;color:var(--g)}
 .svSec b{font-size:14.5px}.svSec small{font-size:12.5px;color:var(--mut)}
+/* ===== v60-B : fenêtres de commande (distribution, certification, service, soutien, boost, paiement) ===== */
+#distDlg,#certDlg,#svcDlg,#supDlg,#boDlg,#bpDlg,#svEdDlg,#seDlg,#edDlg,#pnDlg{width:min(92vw,420px);padding:22px 20px 20px}
+#distDlg h2,#certDlg h2,#svcDlg h2,#supDlg h2,#boDlg h2,#bpDlg h2,#svEdDlg h2,#seDlg h2,#edDlg h2,#pnDlg h2{font:700 20px/1.25 Poppins,sans-serif!important;margin:0 0 6px!important}
+#distDlg>p,#certDlg>p,#svcDlg>p,#supDlg>p,#bo-l p,#bp-l p{font-size:14px;line-height:1.45}
+#distDlg>.card,#certDlg>.card,#svcDlg>.card,#supDlg>.card,#bpDlg .card{background:var(--card2);border:1px solid var(--line);border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.5}
+#distDlg>.row,#certDlg>.row,#svcDlg>.row,#supDlg>.row,#bo-l>.row:last-child,#bp-l>.row:last-child,#svEdDlg .row,#seDlg>.row,#edDlg>.row,#pnDlg>.row{flex-direction:column;gap:10px;margin-top:16px}
+#distDlg>.row button,#certDlg>.row button,#svcDlg>.row button,#supDlg>.row button,#bo-l>.row:last-child button,#bp-l>.row:last-child button,#svEdDlg .row button,#seDlg>.row button,#edDlg>.row button,#pnDlg>.row button{width:100%;padding:13px 16px;font-size:15px}
+#bo-l .smB button{justify-content:center;padding:14px;font-size:16px}
+#bo-l>.row:not(:last-child) button{flex:1;padding:9px 6px;font-size:14px}
+#bopr{font-size:15px;margin:8px 0 0}
+#svEdDlg textarea{line-height:1.45}
+.okm{display:block}
+#svcHome h2{font:600 16px Poppins,sans-serif!important;border-left:3px solid var(--g);padding-left:10px;margin:20px 0 10px!important}
+#my-dist h2{font:600 16px Poppins,sans-serif!important;border-left:3px solid var(--g);padding-left:10px;margin:20px 0 10px!important}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -772,7 +786,7 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 <div class="plAct"><button id="plLk" onclick="plLike()"></button><button id="plCm" onclick="plComment()"></button><button id="plSh" onclick="plShare()"></button><button id="plBuy" class="plBuy" onclick="plBuy()"></button></div>
 <div class="plRed" onclick="plMin(true)">⌄ Réduire le lecteur</div></div>
 <div id="plM" class="plM"><div id="plCv2" class="plCv2" onclick="plMin(false)"></div><div class="plMi" onclick="plMin(false)"><b id="pt2"></b><small id="pa2"></small></div><button id="mpv" onclick="plPrev()" aria-label="Précédent"></button><button id="bpp2" class="plPP2" onclick="plToggle()" aria-label="Lecture ou pause"></button><button id="mnx" onclick="plNext()" aria-label="Suivant"></button><button onclick="plClose()" aria-label="Fermer le lecteur">✕</button></div></div>
-<dialog id="distDlg"><h2>Commander la distribution</h2><p class="mut">5 $ par chanson (<span id="dpr"></span>) sur Spotify, TikTok, Apple Music et plus.</p>
+<dialog id="distDlg"><h2>Commander la distribution</h2><p class="mut"><span id="dpp">5 $</span> par chanson (<span id="dpr"></span>) sur Spotify, TikTok, Apple Music et plus.</p>
 <label for="dt2">Titre de la chanson</label><input id="dt2">
 <label for="df">Fichier MP3</label><input id="df" type="file" accept="audio/mpeg,.mp3">
 <label for="dc">Pochette (carrée, obligatoire)</label><input id="dc" type="file" accept="image/*" onchange="distCover(this)"><p id="dcs" class="mut"></p>
@@ -782,7 +796,7 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 <label for="dph">Votre numéro (celui qui paie)</label><input id="dph" inputmode="tel">
 <label for="dref">Référence du SMS (facultatif)</label><input id="dref">
 <label for="dpf">Capture du transfert (obligatoire)</label><input id="dpf" type="file" accept="image/*">
-<div class="row"><button onclick="distSend()">Soumettre à la distribution (5 $)</button><button class="ghost" onclick="distDlg.close()">Annuler</button></div></dialog>
+<div class="row"><button id="dsb" onclick="distSend()">Soumettre à la distribution (5 $)</button><button class="ghost" onclick="distDlg.close()">Annuler</button></div></dialog>
 <dialog id="editDlg"><h2>Modifier mon profil</h2>
 <label for="fn">Nom d’artiste</label><input id="fn"><p class="mut" id="fnn"></p><label for="fu">Nom d’utilisateur (@)</label><input id="fu" autocapitalize="none"><p class="mut" id="fun"></p><p class="mut">Le nom se change une fois tous les 7 jours, le nom d’utilisateur une fois tous les 3 jours.</p>
 <label for="fd">Date de naissance</label><input id="fd" type="date"><label style="display:flex;gap:8px;align-items:flex-start;margin-top:6px"><input id="fy" type="checkbox" style="width:auto;margin-top:4px"> Rendre mon année de naissance publique (sinon, seuls le jour et le mois sont visibles)</label>
@@ -795,7 +809,7 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 <label for="fm">Numéro pour vos retraits (privé)</label><input id="fm" inputmode="tel">
 <h3 style="margin:14px 0 0">Mes réseaux</h3><p class="mut">Facultatif. Remplissez seulement les plateformes que vous voulez montrer. Elles servent au classement. Laissez vide pour ne pas apparaître.</p><div id="soc-e"></div>
 <div class="row"><button onclick="saveEdit()">Enregistrer</button><button class="ghost" onclick="editDlg.close()">Annuler</button></div></dialog>
-<dialog id="certDlg"><h2>Demander la certification <span class="vf">✓</span></h2><p class="mut">Badge bleu à vie. Paiement unique : 10 000 FC.</p>
+<dialog id="certDlg"><h2>Demander la certification <span class="vf">✓</span></h2><p class="mut">Badge bleu à vie. Paiement unique : <span id="kpp">10 000 FC</span>.</p>
 <label for="kcur">Payer en</label><select id="kcur" onchange="certPrice()"><option value="CDF">Francs congolais (CDF)</option><option value="USD">Dollars (USD)</option></select>
 <label for="kop">Votre opérateur</label><select id="kop" onchange="certPrice()"><option>M-Pesa (Vodacom)</option><option>Airtel Money</option><option>Orange Money</option></select>
 <div class="card" id="knum" style="margin-top:10px"></div>
@@ -1031,9 +1045,9 @@ function setRate(){return busy(async()=>{const v=+$('nr').value;if(!(v>0))return
 
 var NUM={'M-Pesa (Vodacom)':'+243822887749','Airtel Money':'+243974542616','Orange Money':'+243896259795'},LB2={wait:'Paiement à vérifier',paid:'Payée, en cours',done:'Distribuée',no:'Refusée'};S.dist=[];
 function songCover(i){const f=i.files[0];i.value='';if(!f)return;if(!f.type.startsWith('image/'))return toast('Choisissez une image.');cropOpen(f,'ph',b=>{T.sc=b;$('scs').textContent='Pochette prête ✓'})}
-function distAmt(){return $('dcur').value=='USD'?{c:'USD',a:5,t:'5 $'}:{c:'CDF',a:Math.round(5*RATE),t:fx(Math.round(5*RATE))+' FC'}}
+function distAmt(){const u=svPrice('dist');return $('dcur').value=='USD'?{c:'USD',a:u,t:svUsd(u)}:{c:'CDF',a:Math.round(u*RATE),t:fx(Math.round(u*RATE))+' FC'}}
 function distPrice(){const m=distAmt();$('dnum').innerHTML='Envoyez <b>'+m.t+'</b> au numéro '+esc($('dop').value)+' :<br><b style="font-size:18px">'+NUM[$('dop').value]+'</b>'}
-function openDist(){if(!ME||ME.role!='artist')return toast('Connectez-vous avec un compte artiste.');$('dpr').textContent='soit '+fx(Math.round(5*RATE))+' FC';distPrice();$('distDlg').showModal()}
+function openDist(){if(!ME||ME.role!='artist')return toast('Connectez-vous avec un compte artiste.');$('dpr').textContent='soit '+fx(Math.round(svPrice('dist')*RATE))+' FC';distPrice();$('distDlg').showModal()}
 function distCover(i){const f=i.files[0];i.value='';if(!f)return;cropOpen(f,'ph',b=>{T.dc=b;$('dcs').textContent='Pochette prête ✓'})}
 async function distSend(){const t=$('dt2').value.trim(),f=$('df').files[0],ph=$('dph').value.trim(),rf=$('dref').value.trim();
 if(!t||!f)return toast('Ajoutez le titre et le fichier MP3.');if(!okAudio(f))return toast('Format non pris en charge. Utilisez un fichier MP3 ou M4A.');if(f.size>10*1024*1024)return toast('Fichier trop lourd : 10 Mo maximum.');if(!T.dc)return toast('Ajoutez la pochette (obligatoire).');if(!$('dpf').files.length)return toast('Ajoutez la capture du transfert.');if(!ph)return toast('Saisissez le numéro qui envoie l’argent.');
@@ -1067,7 +1081,7 @@ $('prof-pg').innerHTML=`<div class="row" style="margin:0 0 10px;justify-content:
 S.cert=[];S.svc=[];S.sreq=[];
 function vfb(id){const p=(S.prof||[]).find(x=>x.id==id);return p&&p.verified?'<span class="vf" title="Certifié">✓</span>':''}
 async function loadMore(){const [a,b,c]=await Promise.all([SB.from('cert_requests').select('*, profiles(name)').order('created_at',{ascending:false}),SB.from('services').select('*').order('created_at',{ascending:false}),SB.from('service_requests').select('*, services(title)').order('created_at',{ascending:false})]);S.cert=a.data||[];S.svc=(b.data||[]).filter(a=>(ME&&ME.role=='admin')||!a.hidden);S.sreq=c.data||[]}
-function certAmt(){const u=(10000/RATE).toFixed(2);return $('kcur').value=='USD'?{c:'USD',a:+u,t:u.replace('.',',')+' $'}:{c:'CDF',a:10000,t:'10 000 FC'}}
+function certAmt(){const f=svPrice('cert'),u=(f/RATE).toFixed(2);return $('kcur').value=='USD'?{c:'USD',a:+u,t:u.replace('.',',')+' $'}:{c:'CDF',a:f,t:fx(f)+' FC'}}
 function certPrice(){const m=certAmt();$('knum').innerHTML='Envoyez <b>'+m.t+'</b> au numéro '+esc($('kop').value)+' :<br><b style="font-size:18px">'+NUM[$('kop').value]+'</b>'}
 function openCert(){if(!ME||ME.role!='artist')return toast('Connectez-vous avec un compte artiste.');if(ME.verified)return toast('Vous êtes déjà certifié ✓');if(S.cert.some(o=>o.artist_id==ME.id&&o.status!='no'))return toast('Votre demande est déjà en cours.');certPrice();$('certDlg').showModal()}
 function certSend(){const ph=$('kph').value.trim(),rf=$('kref').value.trim();if(!$('kpf').files.length)return toast('Ajoutez la capture du transfert.');if(!ph)return toast('Saisissez le numéro qui envoie l’argent.');return busy(async()=>{const m=certAmt(),pr=await up('docs',$('kpf').files[0],ME.id),r=await SB.from('cert_requests').insert({proof_path:pr,artist_id:ME.id,operator:$('kop').value,phone:ph,reference:rf,currency:m.c,amount:m.a});if(r.error)throw r.error;['kph','kref'].forEach(i=>$(i).value='');$('certDlg').close();await load();toast('Demande envoyée. Vous serez certifié après validation.')})}
@@ -1085,7 +1099,7 @@ function renderY(){S.cert=S.cert||[];S.svc=S.svc||[];S.sreq=S.sreq||[];
 $('svc-l').innerHTML=S.svc.map(s=>`<div class="card">${s.media_path?`<img src="${PUB('media',s.media_path)}" alt="" style="width:100%;height:180px;object-fit:cover;border-radius:10px;margin-bottom:8px">`:''}<b>${esc(s.title)}</b><p style="margin:4px 0 8px">${esc(s.body||'')}</p><div class="row" style="margin:0"><button class="alt" onclick="svcReq(${s.id})">Demander ce service</button></div>${soc('svc',s.id)}</div>`).join('');
 const mc=ME?S.cert.find(o=>o.artist_id==ME.id&&o.status!='no'):null;
 $('my-cert').innerHTML=ME&&ME.verified?'Vous êtes certifié ✓':mc?'Demande en cours de vérification…':'';
-$('cpr').textContent='(environ '+(10000/RATE).toFixed(2).replace('.',',')+' $)';
+$('cpr').textContent='(environ '+(svPrice('cert')/RATE).toFixed(2).replace('.',',')+' $)';
 $('a-cert').innerHTML=S.admin?(S.cert.filter(o=>o.status=='wait').map(o=>`<div class="card"><b>${esc((o.profiles||{}).name||'')}</b><p class="mut">${o.amount} ${o.currency} · ${esc(o.operator)} · ${esc(o.phone)} · Réf. ${esc(o.reference)}</p><div class="row"><button class="ghost" onclick="viewPf('${o.proof_path}')">Capture du transfert</button><button onclick="setCert(${o.id},'${o.artist_id}',1)">Valider (badge bleu)</button><button class="no" onclick="setCert(${o.id},'${o.artist_id}',0)">Refuser</button></div></div>`).join('')||'<p class="mut">Aucune demande.</p>'):'';
 $('a-sreq').innerHTML=S.admin?(S.sreq.map(q=>`<div class="card"><b>${esc(q.user_name||'')}</b> · ${esc((q.services||{}).title||'')}<p class="mut">${esc(q.operator||'')} · ${esc(q.amount||'')} · Contact : ${esc(q.phone||'')}</p>${q.proof_path?`<button class="ghost" onclick="viewPf('${q.proof_path}')">Capture du transfert</button>`:''}</div>`).join('')||'<p class="mut">Aucune demande.</p>'):'';
 const n=S.admin?S.songs.filter(s=>s.st=='wait'&&!s.rid).length+(S.rel||[]).filter(x=>x.status=='wait').length+S.actus.filter(a=>a.st=='wait').length+(S.dist||[]).filter(o=>o.status=='wait').length+S.cert.filter(o=>o.status=='wait').length+(S.ord||[]).filter(o=>o.status=='wait').length+(S.wd||[]).filter(o=>o.status=='wait').length+(S.sup||[]).filter(o=>o.status=='wait').length:0;
@@ -2154,7 +2168,7 @@ const lk='<p style="text-align:center;margin:14px 0 0"><a href="#" onclick="open
 const f=$('logDlg')&&$('logDlg').querySelector('form');if(f)f.insertAdjacentHTML('beforeend',lk);
 const c=$('inscr')&&$('inscr').querySelector('.card');if(c)c.insertAdjacentHTML('beforeend',lk);
 })();
-function fgHTML(msg,ok){return '<h2>Mot de passe oublié ?</h2><p class="mut">Entrez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.</p><label for="fge">Adresse e-mail</label><input id="fge" type="email" inputmode="email" autocomplete="email" placeholder="exemple@gmail.com">'+(msg?'<p style="color:'+(ok?'#2ee66b':'#ff9a9a')+';overflow-wrap:anywhere">'+msg+'</p>':'')+'<div class="row"><button id="fgb" onclick="forgotSend()">Envoyer le lien</button><button class="ghost" onclick="$(\'fgDlg\').close()">Fermer</button></div><div class="row"><button class="alt" onclick="helpOpen()">🆘 Pas d’e-mail ? Demander de l’aide</button></div><p class="mut"><small>Compte fan (identifiant du type Fan-1234) : il n’a pas d’e-mail. Votre identifiant et votre code sont enregistrés sur le téléphone utilisé à la création ; sinon contactez ManiMusic.</small></p>'}
+function fgHTML(msg,ok){return '<h2>Mot de passe oublié ?</h2><p class="mut">Entrez l’adresse e-mail de votre compte. Nous vous envoyons un lien pour choisir un nouveau mot de passe.</p><label for="fge">Adresse e-mail</label><input id="fge" type="email" inputmode="email" autocomplete="email" placeholder="exemple@gmail.com">'+(msg?'<p style="color:'+(ok?'#2ee66b':'#ff9a9a')+';overflow-wrap:anywhere">'+msg+'</p>':'')+'<div class="row"><button id="fgb" onclick="forgotSend()">Envoyer le lien</button><button class="ghost" onclick="$(\'fgDlg\').close()">Fermer</button></div><div class="row"><button class="alt" onclick="helpOpen()">Pas d’e-mail ? Demander de l’aide</button></div><p class="mut"><small>Compte fan (identifiant du type Fan-1234) : il n’a pas d’e-mail. Votre identifiant et votre code sont enregistrés sur le téléphone utilisé à la création ; sinon contactez ManiMusic.</small></p>'}
 function openForgot(){['logDlg','wel'].forEach(i=>{const d=$(i);if(d&&d.open)d.close()});
 let v='';try{v=$('le').value.trim()}catch(e){}
 $('fg-l').innerHTML=fgHTML('',0);if(v.includes('@'))$('fge').value=v;$('fgDlg').showModal()}
@@ -2180,7 +2194,7 @@ let n=0;const t=setInterval(()=>{n++;const sp=$('splash');if(V.rec&&(!sp||sp.sty
 var BPRICE=5,BO={};S.bo=S.bo||[];S.help=S.help||[];
 var BPL={youtube:'YouTube',tiktok:'TikTok',facebook:'Facebook',instagram:'Instagram'},BKL={views:'vues',likes:'likes'};
 var BST={wait:'En attente d’approbation',ok:'Approuvée : à payer',pay:'Paiement en vérification',paid:'Payée : boost en cours',done:'Terminée ✓',no:'Refusée'};
-function boUsd(q){return Math.round(q*BPRICE/1000*100)/100}
+function boUsd(q){return Math.round(q*svPrice('boost')/1000*100)/100}
 function boTxt(u){return String(u).replace('.',',')+' $ (≈ '+fx(Math.round(u*RATE))+' FC)'}
 function boQty(x){return fx(x.qty)+' '+BKL[x.kind]+' '+BPL[x.platform]}
 (function(){if($('boDlg'))return;
@@ -2197,8 +2211,8 @@ function boQ(n){BO.q=String(n);const e=$('boq');if(e)e.value=n;boPrice()}
 function boPrice(){const q=parseInt(BO.q),e=$('bopr');if(!e)return;e.innerHTML=(q>=1000&&q<=1000000)?'Prix : <b>'+boTxt(boUsd(q))+'</b>':'<span class="mut">Quantité : 1 000 minimum, 1 000 000 maximum.</span>'}
 function boR(){const el=$('bo-l');if(!el)return;const cl='<div class="row"><button class="ghost" onclick="$(\'boDlg\').close()">Fermer</button></div>';
 if(BO.s==1)el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">Boost réseaux sociaux</h2><p class="mut">Choisissez la plateforme :</p><div class="smB">'+Object.keys(BPL).map(k=>'<button onclick="boP(\''+k+'\')">'+BPL[k]+'</button>').join('')+'</div>'+cl;
-else if(BO.s==2)el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+'</h2><p class="mut">Que voulez-vous booster ? (5 $ pour 1 000)</p><div class="smB"><button onclick="boK(\'views\')">👁 Les vues</button><button onclick="boK(\'likes\')">👍 Les likes</button></div><div class="row"><button class="ghost" onclick="boBack()">← Retour</button></div>';
-else{el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+' · '+(BO.k=='views'?'Vues':'Likes')+'</h2><p class="mut">5 $ pour 1 000. Choisissez la quantité.</p><div class="row" style="margin:0">'+[1000,5000,10000,50000].map(n=>'<button type="button" class="ghost" onclick="boQ('+n+')">'+fx(n)+'</button>').join('')+'</div><label for="boq">Quantité</label><input id="boq" type="number" inputmode="numeric" min="1000" max="1000000" step="100" value="'+esc(BO.q)+'" oninput="BO.q=this.value;boPrice()"><p id="bopr"></p><label for="bol">Lien de la vidéo, de la publication ou de la page</label><input id="bol" type="url" placeholder="https://…" value="'+esc(BO.l)+'" oninput="BO.l=this.value"><p class="mut"><small>Vous ne payez pas maintenant : ManiMusic approuve d’abord votre commande, puis vous payez depuis Services.</small></p><div class="row"><button onclick="boSend()">Envoyer la commande</button><button class="ghost" onclick="boBack()">← Retour</button></div>';boPrice()}}
+else if(BO.s==2)el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+'</h2><p class="mut">Que voulez-vous booster ? ('+svUsd(svPrice('boost'))+' pour 1 000)</p><div class="smB"><button onclick="boK(\'views\')">Les vues</button><button onclick="boK(\'likes\')">Les likes</button></div><div class="row"><button class="ghost" onclick="boBack()">← Retour</button></div>';
+else{el.innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+BPL[BO.p]+' · '+(BO.k=='views'?'Vues':'Likes')+'</h2><p class="mut">'+svUsd(svPrice('boost'))+' pour 1 000. Choisissez la quantité.</p><div class="row" style="margin:0">'+[1000,5000,10000,50000].map(n=>'<button type="button" class="ghost" onclick="boQ('+n+')">'+fx(n)+'</button>').join('')+'</div><label for="boq">Quantité</label><input id="boq" type="number" inputmode="numeric" min="1000" max="1000000" step="100" value="'+esc(BO.q)+'" oninput="BO.q=this.value;boPrice()"><p id="bopr"></p><label for="bol">Lien de la vidéo, de la publication ou de la page</label><input id="bol" type="url" placeholder="https://…" value="'+esc(BO.l)+'" oninput="BO.l=this.value"><p class="mut"><small>Vous ne payez pas maintenant : ManiMusic approuve d’abord votre commande, puis vous payez depuis Services.</small></p><div class="row"><button onclick="boSend()">Envoyer la commande</button><button class="ghost" onclick="boBack()">← Retour</button></div>';boPrice()}}
 function boSend(){const q=parseInt(BO.q),l=(BO.l||'').trim(),rx=(PLAT.find(p=>p[0]==BO.p)||[])[2];
 if(!(q>=1000&&q<=1000000))return toast('Quantité : de 1 000 à 1 000 000.');
 if(!/^https?:\/\//i.test(l)||(rx&&!rx.test(l)))return toast('Collez un lien '+BPL[BO.p]+' valide (commençant par https://).');
@@ -2668,6 +2682,56 @@ el.innerHTML='<div class="secH"><b>Top par ville</b></div><p class="ctSub">Les c
 T.map(function(s,i){return '<div class="sr"><span class="rk r'+Math.min(i+1,5)+'">'+(i+1)+'</span><div class="srCv" style="'+(s.cv?'background:url('+s.cv+') center/cover':'background:'+cols[s.id%4])+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><div class="srI"><b>'+esc(s.t)+'</b><small>'+esc(s.a)+' · '+fx(s.p||0)+' écoute'+((s.p||0)>1?'s':'')+'</small></div><button class="srP" onclick="play('+s.id+')" aria-label="Écouter">'+ic('pl',24)+'</button></div>'}).join('')+
 (all.length>5?'<div class="row"><button class="ghost" style="width:100%" onclick="V.ctAll=!V.ctAll;renderCityTop()">'+(V.ctAll?'Voir moins':'Voir le top 10')+'</button></div>':'')}
 (function(){var r=render;render=function(){r();try{renderCityTop()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v60 : prix et détails des services modifiables par le propriétaire (nécessite update-32) ===== */
+var SV=SV||{};
+function svPrice(k){var c=(SV&&SV[k])||{},p=+c.price,D={dist:5,cert:10000,boost:5};return p>0?p:D[k]}
+function svUsd(n){return String(Math.round(n*100)/100).replace('.',',')+' $'}
+var SVSHORT={dist:'Distribuez vos chansons sur les plateformes de streaming.',cert:'Obtenez le badge bleu à côté de votre nom.',res:'Réservez vos artistes préférés pour vos concerts, événements et fêtes.',boost:'Plus de vues et de likes sur YouTube, TikTok, Facebook et Instagram.',resi:'Humoristes, comédiens, boxeurs, mannequins, miss… découvrez-les pour vos événements et vos publicités.'};
+var SVNAME={dist:'Distribution',cert:'Certification officielle',res:'Réservation d’artistes',boost:'Boost réseaux sociaux',resi:'Réservation d’influenceurs'};
+async function loadSvc(){try{var r=await SB.from('service_cfg').select('key,data');if(r.error)return;var o={};(r.data||[]).forEach(function(x){o[x.key]=x.data||{}});SV=o}catch(e){}}
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadSvc();render()}})();
+/* textes et prix des pages détail */
+(function(){var o=svData;svData=function(k){var d=o(k),c=(SV&&SV[k])||{};V.sb=V.sb||{};V.sb[k]={h:d.h,p:String(d.p||'').replace(/ <b>Vous êtes.*<\/b>/,''),pts:(d.pts||[]).slice()};
+if(k=='dist'){var u=svPrice('dist');d.pr=svUsd(u);d.pr2='(environ '+fx(Math.round(u*RATE))+' FC)'}
+if(k=='cert'){var f=svPrice('cert');d.pr=fx(f)+' FC';d.pr2='(environ '+(f/RATE).toFixed(2).replace('.',',')+' $)'}
+if(k=='boost'){var b=svPrice('boost');d.pr=svUsd(b);d.pts=d.pts.map(function(x){return x.replace('= 5 $','= '+svUsd(b))})}
+if(c.h)d.h=esc(c.h);
+if(c.p)d.p=esc(c.p)+(k=='cert'&&ME&&ME.verified?' <b>Vous êtes déjà certifié ✓</b>':'');
+if(c.pts&&c.pts.length)d.pts=c.pts.map(esc);
+return d}})();
+/* cartes de l'accueil des Services */
+(function(){var o=svcHomeR;svcHomeR=function(){o();var h=$('svcHome');if(!h)return;
+['dist','cert','res','boost','resi'].forEach(function(k){var c=h.querySelector('.svC[onclick*="\''+k+'\'"]');if(!c)return;var s=c.querySelector('small'),cf=(SV&&SV[k])||{};if(s&&cf.short)s.textContent=cf.short;
+var t=c.querySelector('.svTg');if(t){if(k=='cert')t.textContent=fx(svPrice('cert'))+' FC';if(k=='boost')t.textContent=svUsd(svPrice('boost'))+' les 1 000'}})}})();
+/* fenêtres de commande : prix à jour */
+(function(){var o=openDist;openDist=function(){var u=svPrice('dist'),a=$('dpp'),b=$('dsb');if(a)a.textContent=svUsd(u);if(b)b.textContent='Soumettre à la distribution ('+svUsd(u)+')';return o.apply(this,arguments)}})();
+(function(){var o=openCert;openCert=function(){var a=$('kpp');if(a)a.textContent=fx(svPrice('cert'))+' FC';return o.apply(this,arguments)}})();
+
+/* --- Admin : carte « Prix et détails des services » --- */
+(function(){var b=$('boostCard');if(b&&!$('svcAdm'))b.insertAdjacentHTML('beforebegin','<div class="card" id="svcAdm" style="display:none"><b>Prix et détails des services</b><div id="svcAdmB" style="margin-top:8px"></div></div>');
+if(!$('svEdDlg'))document.body.insertAdjacentHTML('beforeend','<dialog id="svEdDlg"><div id="sved-l"></div></dialog>')})();
+function svPriceTxt(k){if(k=='dist')return svUsd(svPrice('dist'));if(k=='cert')return fx(svPrice('cert'))+' FC';if(k=='boost')return svUsd(svPrice('boost'))+' les 1 000';return 'Pas de prix'}
+function renderSvcAdm(){var c=$('svcAdm'),el=$('svcAdmB');if(!c||!el)return;if(!S.admin){c.style.display='none';return}c.style.display='';
+el.innerHTML='<p class="mut" style="margin:0 0 8px">Changez le prix et les textes de chaque service. Le changement est visible tout de suite pour tout le monde.</p>'+['dist','cert','boost','res','resi'].map(function(k){var m=SV&&SV[k]&&Object.keys(SV[k]).length;return '<div class="pay"><span><b>'+SVNAME[k]+'</b><br><small class="mut">'+svPriceTxt(k)+(m?' · modifié':'')+'</small></span><button class="ghost" style="padding:6px 14px" onclick="svEdOpen(\''+k+'\')">Modifier</button></div>'}).join('')}
+function svEdOpen(k){if(!S.admin)return;svData(k);var b=(V.sb||{})[k]||{h:'',p:'',pts:[]},c=(SV&&SV[k])||{},hasP=k=='dist'||k=='cert'||k=='boost',
+lab=k=='cert'?'Prix en francs (FC)':k=='boost'?'Prix en dollars ($) pour 1 000 vues ou likes':'Prix en dollars ($)';V.sek=k;
+$('sved-l').innerHTML='<h2>'+SVNAME[k]+'</h2>'+(hasP?'<label for="sep">'+lab+'</label><input id="sep" type="number" inputmode="decimal" step="any" value="'+svPrice(k)+'">':'')+
+'<label for="ses1">Description courte (carte de l’accueil)</label><input id="ses1" maxlength="140" value="'+esc(c.short||SVSHORT[k])+'">'+
+'<label for="seh">Titre de la page</label><input id="seh" maxlength="100" value="'+esc(c.h||b.h)+'">'+
+'<label for="sep2">Texte de présentation</label><textarea id="sep2" rows="4" maxlength="500">'+esc(c.p||b.p)+'</textarea>'+
+'<label for="sept">Points de la liste (un par ligne)</label><textarea id="sept" rows="5">'+esc((c.pts&&c.pts.length?c.pts:b.pts).join('\n'))+'</textarea>'+
+'<div class="row"><button onclick="svEdSave()">Enregistrer</button><button class="ghost" onclick="svEdReset()">Rétablir les textes et le prix d’origine</button><button class="ghost" onclick="$(\'svEdDlg\').close()">Annuler</button></div>';$('svEdDlg').showModal()}
+function svEdSave(){var k=V.sek;if(!k)return;var d={},hasP=k=='dist'||k=='cert'||k=='boost';
+if(hasP){var p=parseFloat($('sep').value),L=k=='cert'?[100,1000000]:[0.1,500];if(!(p>=L[0]&&p<=L[1]))return toast('Prix : entre '+L[0]+' et '+fx(L[1])+'.');d.price=Math.round(p*100)/100}
+var s=$('ses1').value.trim(),h=$('seh').value.trim(),t=$('sep2').value.trim(),pts=$('sept').value.split('\n').map(function(x){return x.trim().slice(0,120)}).filter(Boolean).slice(0,10);
+if(s)d.short=s;if(h)d.h=h;if(t)d.p=t;if(pts.length)d.pts=pts;
+return busy(async function(){var r=await SB.from('service_cfg').upsert({key:k,data:d,updated_at:new Date().toISOString()});if(r.error)throw r.error;$('svEdDlg').close();await loadSvc();render();toast('Service mis à jour ✓')})}
+function svEdReset(){var k=V.sek;if(!k)return;if(!confirm('Rétablir le prix et les textes d’origine de ce service ?'))return;
+return busy(async function(){var r=await SB.from('service_cfg').delete().eq('key',k);if(r.error)throw r.error;$('svEdDlg').close();await loadSvc();render();toast('Rétabli ✓')})}
+(function(){var r=render;render=function(){r();try{if(V.svk!==1){V.svk=1;loadSvc().then(function(){render()})}renderSvcAdm()}catch(e){console.error(e)}}})();
+loadSvc().then(function(){render()});
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
