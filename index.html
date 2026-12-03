@@ -641,6 +641,39 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 .stRg{display:flex;gap:8px;margin:8px 0 0}.stRg .pill{padding:6px 14px;font-size:13px}
 #cityTop .sr{margin-bottom:8px}#cityTop .rk{flex:none}
 .ctSub{color:var(--mut);font-size:12.5px;margin:-4px 0 10px}
+/* ===== v60-A : page Services (accueil, pages détail) ===== */
+.svHero{padding:6px 2px 14px}
+.svHt{font:800 28px/1.15 Poppins,sans-serif;font-style:normal;letter-spacing:-.3px}
+.svHero p{margin:6px 0 0;font-size:14px;line-height:1.45;color:var(--mut);max-width:100%}
+.svC{gap:12px;padding:14px;margin-bottom:10px;border-radius:16px;align-items:center}
+.svI{width:52px;height:52px;border-radius:14px;box-shadow:none}
+.svI svg{width:26px;height:26px}
+.svB b{font:600 16px/1.3 Poppins,sans-serif;margin:0}
+.svB small{font-size:13px;line-height:1.4;color:var(--mut);margin:3px 0 8px}
+.svB .pl{font-size:11.5px;font-weight:500;padding:3px 10px;margin:0 4px 4px 0}
+.svB .vf{width:15px;height:15px;font-size:10px;margin-left:5px}
+.svTg{background:rgba(22,199,176,.16);color:var(--g);font-size:12.5px;font-weight:600;padding:4px 12px}
+.svG{width:32px;height:32px;font-size:20px;background:var(--card2);border:1px solid var(--line)}
+.svFam{padding:18px 14px;font:600 16px/1.4 Poppins,sans-serif;font-style:normal;margin:16px 0}
+.svBack{padding:8px 16px;font-size:14px;margin:0 0 6px}
+.svDH{gap:14px;padding:6px 2px 14px}
+.svBig{width:72px;height:72px;border-radius:18px}
+.svBig svg{width:36px;height:36px}
+.svDT{font:700 20px/1.2 Poppins,sans-serif;font-style:normal}
+.svDT span{font-size:24px;display:block}
+.svDC{padding:16px;border-radius:16px;background:var(--card);border:1px solid var(--line);box-shadow:none;margin-bottom:12px}
+.svDC h3{font:600 17px/1.3 Poppins,sans-serif;margin:0 0 6px}
+.svDC p{font-size:14.5px;line-height:1.55;color:#d5e1e3;margin:0 0 12px}
+.svL li{gap:10px;padding:6px 0;font-size:14.5px;line-height:1.4;align-items:flex-start}
+.svL svg{width:20px;height:20px;stroke:var(--g);margin-top:1px}
+.svBuy{gap:10px;padding-top:14px}
+.svPr{border-radius:12px;padding:8px 6px}
+.svPr b{font:700 20px Poppins,sans-serif}
+.svPr small{font-size:12px;color:var(--mut)}
+.svGo{border-radius:12px;font-size:16px;font-weight:600;padding:12px}
+.svSec{padding:12px 14px;border-radius:14px;gap:12px}
+.svSec svg{width:28px;height:28px;color:var(--g)}
+.svSec b{font-size:14.5px}.svSec small{font-size:12.5px;color:var(--mut)}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -2186,7 +2219,7 @@ if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Paiement re
 (function(){const o=svcHomeR;svcHomeR=function(){o();const h=$('svcHome'),f=h&&h.querySelector('.svFam');if(!f)return;
 const card='<div class="svC" onclick="svcOpen(\'boost\')"><div class="svI">'+ic2('ey',40)+'</div><div class="svB"><b>Boost réseaux sociaux</b><small>Plus de vues et de likes sur YouTube, TikTok, Facebook et Instagram.</small><span class="svTg">5 $ les 1 000</span></div><span class="svG">›</span></div>';
 const M=ME?(S.bo||[]).filter(x=>x.user_id==ME.id):[];
-const mine=M.length?'<h2 style="font-size:17px;margin:6px 0 8px">Mes commandes de boost</h2>'+M.map(x=>'<div class="card"><b>'+esc(boQty(x))+'</b> <span class="tag">'+BST[x.status]+'</span><p class="mut">'+boTxt(x.usd)+(x.why?' · Motif : '+esc(x.why):'')+'</p>'+(x.status=='ok'?'<div class="row"><button class="alt" onclick="bpOpen('+x.id+')">💳 Payer maintenant</button></div>':'')+'</div>').join(''):'';
+const mine=M.length?'<h2 style="font-size:17px;margin:6px 0 8px">Mes commandes de boost</h2>'+M.map(x=>'<div class="card"><b>'+esc(boQty(x))+'</b> <span class="tag">'+BST[x.status]+'</span><p class="mut">'+boTxt(x.usd)+(x.why?' · Motif : '+esc(x.why):'')+'</p>'+(x.status=='ok'?'<div class="row"><button class="alt" onclick="bpOpen('+x.id+')">Payer maintenant</button></div>':'')+'</div>').join(''):'';
 f.insertAdjacentHTML('beforebegin',card+mine)}})();
 (function(){const o=svData;svData=function(k){if(k!='boost')return o(k);
 return{i:ic2('ey',64),t1:'Boost',t2:'Réseaux Sociaux',h:'Plus de vues et de likes',p:'Faites grandir vos vidéos et vos publications sur les grandes plateformes. Vous commandez, ManiMusic approuve, puis vous payez.',pts:['YouTube, TikTok, Facebook, Instagram','1 000 vues = 5 $','1 000 likes = 5 $','Vous choisissez la quantité (à partir de 1 000)','Vous payez seulement après approbation'],pr:'5 $',pr2:'(par 1 000 vues ou likes)',btn:'Commander',fn:'boOpen()'}}})();
