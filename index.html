@@ -785,7 +785,9 @@ button,.card,.sg,.art,.sr,.nvC,.svC{-webkit-tap-highlight-color:transparent}
 .brand{gap:8px}
 .brand>div:last-child{min-width:0}
 .brand h1{white-space:nowrap}
-.hact{gap:0}
+.hact{gap:0;align-items:center}
+.hbtn>[data-ic]{display:flex;align-items:center;justify-content:center;line-height:0}
+.hbtn svg{display:block}
 @media(max-width:480px){
 .ico{width:36px;height:36px}
 .brand{gap:6px}
@@ -1114,9 +1116,9 @@ render()}
 function openWel(){$('wel').innerHTML=ME?'<h2>Connecté</h2><p>'+esc(ME.role=='admin'?'Propriétaire':ME.name)+'</p><div class="row"><button class="no" onclick="logout();$(\'wel\').close()">Se déconnecter</button><button class="ghost" onclick="$(\'wel\').close()">Fermer</button></div>':welHTML();$('wel').showModal()}
 function openLogin(){$('logDlg').showModal()}
 function adminLogin(){openLogin()}
-async function doLogin(){let e=$('le').value.trim().toLowerCase();if(!e.includes('@'))e+='@fans.manimusic.app';
+async function doLogin(){let e=$('le').value.trim().toLowerCase();if(!e.includes('@'))e=await fanEmail(e);
 const r=await SB.auth.signInWithPassword({email:e,password:$('lp').value});if(r.error)return toast('Identifiant ou mot de passe incorrect.');
-$('logDlg').close();try{const u=$('le').value.trim();localStorage.setItem('mm_user',u);if(!u.includes('@'))localStorage.setItem('mm_fan',JSON.stringify({id:u.replace(/^fan-?/i,'Fan-'),code:$('lp').value}))}catch(e){}$('lp').value='';await load();welcomeFlash(ME?(ME.role=='admin'?'Propriétaire':ME.name):'',S.admin?'admin':'sorties')}
+$('logDlg').close();try{const u=$('le').value.trim();localStorage.setItem('mm_user',u);if(!u.includes('@'))localStorage.setItem('mm_fan',JSON.stringify({id:/^fan-?\d+$/i.test(u)?u.replace(/^fan-?/i,'Fan-'):u,code:$('lp').value,em:e}))}catch(e){}$('lp').value='';await load();welcomeFlash(ME?(ME.role=='admin'?'Propriétaire':ME.name):'',S.admin?'admin':'sorties')}
 async function logout(){await SB.auth.signOut();S.mode=null;await load();show('sorties');try{plClose();V.wel=false;V.wt0=0;V.q=null}catch(e){}try{['mm_pg','mm_pa','mm_dg','mm_wl','mm_vu'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}setTimeout(openWel,350)}
 async function isFan(){const id='Fan-'+(1000+Math.floor(Math.random()*9000)),code=String(100000+Math.floor(Math.random()*900000));
 const r=await SB.auth.signUp({email:id.toLowerCase()+'@fans.manimusic.app',password:code,options:{data:{role:'fan',username:id.toLowerCase().replace('-',''),name:id}}});
@@ -1306,7 +1308,7 @@ if(back)return L+'<div class="row"><button onclick="wLogin()" style="flex:1">Se 
 return L+'<h2>Bienvenue sur ManiMusic</h2><p class="mut">Rejoignez la musique urbaine du Maniema.</p><div class="row"><button onclick="wChoose()" style="flex:1">Créer un compte</button></div><p class="mut" style="margin-top:14px">Vous avez déjà un compte ?</p><div class="row"><button class="ghost" style="flex:1" onclick="wLogin()">Se connecter</button></div>'+sk}
 function wLogin(){$('wel').innerHTML='<div class="logobox"></div><h2>Se connecter</h2><p>Vous êtes :</p><div class="row"><button onclick="fanLogin()">Je suis fan</button><button class="alt" onclick="$(\'wel\').close();openLogin()">Je suis artiste / DJ / influenceur</button></div><p><a href="#" onclick="openWel();return false" style="color:var(--mut)">← Retour</a></p>'}
 function fanLogin(){const f=getFan();if(!f){$('wel').close();toast('Entrez votre identifiant fan et votre code.');return openLogin()}return fanSign(f)}
-function fanSign(f){return busy(async()=>{const r=await SB.auth.signInWithPassword({email:f.id.toLowerCase()+'@fans.manimusic.app',password:f.code});if(r.error){toast('Connexion impossible. Entrez votre identifiant et votre code.');return}$('wel').close();await load();welcomeFlash(ME?ME.name:'')})}
+function fanSign(f){return busy(async()=>{const r=await SB.auth.signInWithPassword({email:f.em||(f.id.toLowerCase()+'@fans.manimusic.app'),password:f.code});if(r.error){toast('Connexion impossible. Entrez votre identifiant et votre code.');return}$('wel').close();await load();welcomeFlash(ME?ME.name:'')})}
 async function isFan(){const st=getFan();if(st)return fanSign(st);
 const id='Fan-'+(1000+Math.floor(Math.random()*9000)),code=String(100000+Math.floor(Math.random()*900000));
 const r=await SB.auth.signUp({email:id.toLowerCase()+'@fans.manimusic.app',password:code,options:{data:{role:'fan',username:id.toLowerCase().replace('-',''),name:id}}});
@@ -2902,6 +2904,28 @@ render();
 
 /* ===== v62 : finitions : images chargées à la demande (page plus légère sur téléphone) ===== */
 (function(){var r=render;render=function(){r();try{document.querySelectorAll('main img:not([loading]),#postDlg img:not([loading])').forEach(function(i){i.loading='lazy';i.decoding='async'})}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v63 : le fan change son identifiant et son code (lettres et chiffres). Nécessite update-33 ===== */
+async function fanEmail(id){id=String(id||'').trim().toLowerCase();try{var r=await SB.rpc('fan_email',{ident:id});if(!r.error&&r.data&&/@fans\.manimusic\.app$/.test(r.data))return r.data}catch(e){}return id+'@fans.manimusic.app'}
+(function(){
+document.body.insertAdjacentHTML('beforeend','<dialog id="fnDlg"><h2>Mon identifiant et mon code</h2><p class="mut">Vous utilisez votre identifiant et votre code pour vous connecter. Notez-les bien.</p><label for="fnI">Identifiant</label><input id="fnI" maxlength="20" autocapitalize="none" autocomplete="off"><p class="mut" style="margin:4px 0 0"><small>3 à 20 caractères : lettres, chiffres, point, tiret ou _. Changement possible une fois tous les 7 jours.</small></p><label for="fnC">Nouveau code (facultatif)</label><input id="fnC" maxlength="30" autocapitalize="none" autocomplete="off" placeholder="Laissez vide pour garder votre code"><p class="mut" style="margin:4px 0 0"><small>6 caractères minimum : lettres et chiffres, au choix.</small></p><div class="row"><button onclick="fanSaveId()">Enregistrer</button><button class="ghost" onclick="$(\'fnDlg\').close()">Annuler</button></div></dialog>');
+var r=$('refBoxF');if(r&&!$('acctBoxF'))r.insertAdjacentHTML('afterend','<div id="acctBoxF"></div>')})();
+function fanOpenId(){if(!ME||ME.role!='fan')return;$('fnI').value=ME.name||'';$('fnC').value='';$('fnDlg').showModal()}
+var FNMSG={login:'Connectez-vous d’abord.',notfan:'Réservé aux comptes fan.',format:'Identifiant : 3 à 20 caractères (lettres, chiffres, point, tiret, _).',taken:'Cet identifiant est déjà pris. Choisissez-en un autre.'};
+function fanSaveId(){if(!ME||ME.role!='fan')return;var id=$('fnI').value.trim(),cd=$('fnC').value,chId=id&&id!==ME.name,chCd=cd.length>0;
+if(!chId&&!chCd)return toast('Rien à changer.');
+if(chId&&!/^[A-Za-z0-9][A-Za-z0-9._-]{2,19}$/.test(id))return toast(FNMSG.format);
+if(chCd&&(cd.length<6||!/^[A-Za-z0-9]+$/.test(cd)))return toast('Code : 6 caractères minimum, lettres et chiffres seulement.');
+return busy(async function(){var s=await SB.auth.getSession(),em=s.data.session.user.email,cur=getFan()||{},msg=[];
+var keep=function(i,c){try{if(c||cur.code)localStorage.setItem('mm_fan',JSON.stringify({id:i,code:c||cur.code,em:em}))}catch(e){}};
+var nid=ME.name;
+if(chId){var r=await SB.rpc('fan_set_name',{nm:id});if(r.error)throw r.error;var m=String(r.data||'');if(m!='ok'){toast(FNMSG[m]||m);return}nid=id;keep(nid,null);try{localStorage.setItem('mm_user',nid)}catch(e){}msg.push('identifiant')}
+if(chCd){var u=await SB.auth.updateUser({password:cd});if(u.error)throw u.error;keep(nid,cd);msg.push('code')}
+$('fnDlg').close();await load();
+if(chId&&ME&&ME.name!==id){toast('Identifiant non modifié : possible une fois tous les 7 jours.');return}
+toast('Enregistré ✓ ('+msg.join(' et ')+'). Notez-le bien.')})}
+(function(){var r=render;render=function(){r();try{var a=$('acctBoxF');if(a)a.innerHTML=(ME&&ME.role=='fan')?'<div class="card"><b>Mon compte fan</b><p class="mut" style="margin:6px 0 10px">Identifiant : <b style="color:#fff">'+esc(ME.name||'')+'</b></p><button class="alt" style="width:100%" onclick="fanOpenId()">Modifier mon identifiant et mon code</button></div>':''}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
