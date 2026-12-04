@@ -780,6 +780,22 @@ button,.card,.sg,.art,.sr,.nvC,.svC{-webkit-tap-highlight-color:transparent}
 .cvP{background-color:var(--card2);border:1px solid var(--line);color:var(--mut)}
 .rtp{border-radius:12px;font-size:13px;padding:10px 4px}
 .rtp small{color:var(--mut);font-size:11.5px}.rtp.on small{color:var(--on-g)}
+/* ===== v62b : en-tête rangé (logo + 4 icônes sans chevauchement) ===== */
+.hrow{flex-wrap:nowrap}
+.brand{gap:8px}
+.brand>div:last-child{min-width:0}
+.brand h1{white-space:nowrap}
+.hact{gap:0}
+@media(max-width:480px){
+.ico{width:36px;height:36px}
+.brand{gap:6px}
+.brand h1{font-size:22px}
+.brand small{font-size:10px;line-height:1.2;white-space:normal;max-width:100%}
+.hbtn,#bell.hbtn,#msgBtn,#srBtn,.hbtn.hmn{width:36px!important;height:36px!important}
+.hbtn svg,#bell svg,#msgBtn svg,.hmn svg,#srBtn svg{width:22px!important;height:22px!important}
+.hbtn .bdg,#bell .bdg,#msgBtn .bdg{min-width:17px;height:17px;font-size:10px;top:0;right:0}
+header{padding:8px 10px!important}
+}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
