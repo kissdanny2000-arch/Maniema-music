@@ -722,6 +722,31 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 #depAdmB .card .row button,#a-sup .card .row button,#a-ord .card .row button,#a-pay .card .row button,#a-wd .card .row button{flex:1 1 120px;padding:10px 8px;font-size:14px}
 #refAdmB .pay{padding:11px 0;font-size:14px}
 #ownBody .ntM,#refAdmB .ntM{width:100%}
+/* ===== v61-C : cartes de gestion (comptes, chansons, accueil, villes, boost, outils, formulaires) ===== */
+#a-stats h2{font:600 16px Poppins,sans-serif!important;border-left:3px solid var(--g);padding-left:10px;margin:4px 0 10px!important}
+#a-acc .card,#a-sg .card{background:var(--card2);padding:14px;border-radius:14px;margin-bottom:10px}
+#a-acc .card .song,#a-sg .card .song{gap:12px}
+#a-acc .card .song b,#a-sg .card .song b{font-size:15px}
+#a-acc .card .song small,#a-sg .card .song small{color:var(--mut);font-size:13px}
+#a-acc .card .row,#a-sg .card .row{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:12px}
+#a-acc .card .row button,#a-sg .card .row button{padding:10px 6px;font-size:13.5px;white-space:normal;line-height:1.25}
+#a-acc .card .row button.no,#a-sg .card .row button.no{grid-column:1/-1;order:9;background:transparent;color:#ff8a8a;border:1px solid rgba(229,72,77,.55)}
+#a-sg .card .row:has(button:only-child) button{grid-column:1/-1}
+#a-more .pay{align-items:center;gap:10px;padding:10px 0;font-size:14px}
+#a-more .pay span{min-width:0;overflow-wrap:anywhere}
+#a-more .pay button{flex:none;padding:7px 14px;font-size:13px}
+#a-more>b{font:600 14px Poppins,sans-serif;display:block;margin:4px 0 2px}
+#a-city .pay,#regBody .pay{padding:11px 0;font-size:14px}
+#regBody .lbR,#boostBody .lbR{background:var(--card2);padding:10px;border-radius:12px}
+#boostBody .row,#regBody .row{gap:8px}
+#boostBody .row button{flex:1 1 120px;padding:9px 8px;font-size:14px}
+#svcAdmB .pay,#tgList .pay{padding:11px 0;font-size:14px;align-items:center;gap:10px}
+#svcAdmB .pay button,#tgList .pay button{flex:none}
+#tgCard .row,#phCard .row,#bkCard .row{flex-direction:column;gap:10px}
+#tgCard .row button,#phCard .row button,#bkCard .row button{width:100%;padding:12px;font-size:14.5px}
+#tgCard>p.mut,#phCard>p.mut,#bkCard>p.mut{font-size:13px;line-height:1.45}
+#admin>.card:has(#an,#svt,#nr)>.row button{width:100%;padding:12px}
+#admin>.card:has(#an,#svt,#nr)>label{font-size:13px;font-weight:500;color:#c3d1d3;margin:12px 0 6px}
 @media(min-width:1000px){main:has(#admin.on){max-width:1040px!important}.agNav button{font-size:15px;padding:12px 18px}}
 </style>
 </head><body>
@@ -2797,6 +2822,11 @@ function ownFmt(c,a){return c=='USD'?String(ownR(a).toFixed(2)).replace('.',','+
 (function(){var o=renderDepAdm;renderDepAdm=function(){o();try{var el=$('depAdmB');if(!el||!S.admin)return;var p=el.querySelector(':scope>p.mut');if(!p)return;var u=0,f=0;
 (S.dep||[]).filter(function(x){return x.status=='ok'}).forEach(function(x){if(x.currency=='USD')u+=+x.amount;else f+=+x.amount});
 p.outerHTML='<div class="ownT"><div>Dépôts validés USD<strong>'+ownFmt('USD',u)+'</strong></div><div>Dépôts validés CDF<strong>'+ownFmt('CDF',f)+'</strong></div></div><p class="mut">Argent des clients : vous leur devez ce qui reste dans leurs portefeuilles.</p>'}catch(e){console.error(e)}}})();
+render();
+
+
+/* ===== v61-C : « Mon solde » d'abord, puis les dépôts à valider (le nombre en attente reste visible sur l'onglet Argent) ===== */
+(function(){var o=renderDepAdm;renderDepAdm=function(){o();try{var c=$('depAdm'),w=$('ownCard');if(c&&w&&w.nextElementSibling!==c)w.after(c)}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
