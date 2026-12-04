@@ -699,6 +699,29 @@ dialog label,#inscr label{font-size:13px;font-weight:500;color:#c3d1d3;margin:14
 #admin>h2:not(:first-child){font:600 16px Poppins,sans-serif!important;border-left:3px solid var(--g);padding-left:10px;margin:22px 0 10px!important}
 #admin>.card>b:first-child{font:600 16px Poppins,sans-serif}
 #admin>.card{padding:16px;border-radius:16px}
+/* ===== v61-B : cartes d'argent (solde, dépôts, soutiens, achats, paiements, retraits) ===== */
+#ownBody .ownT,#depAdmB .ownT{gap:0;margin:2px 0 14px;border:1px solid var(--line);border-radius:14px;background:var(--card2);overflow:hidden}
+#ownBody .ownT div,#depAdmB .ownT div{background:none;border:0;border-radius:0;padding:14px 12px}
+#ownBody .ownT div+div,#depAdmB .ownT div+div{border-left:1px solid var(--line)}
+#ownBody .ownT strong,#depAdmB .ownT strong{font:700 20px Poppins,sans-serif;white-space:nowrap}
+#ownBody>.row{gap:10px;margin:0 0 6px}
+#ownBody>.row button{flex:1;padding:12px 8px;font-size:14.5px;white-space:nowrap}
+.ownB{padding:10px 0;font-size:14px}.ownB span{color:var(--mut)}.ownB b{font-weight:600}
+#ownBody .ntC{padding:10px 12px;gap:10px;border-radius:12px;margin-bottom:8px;align-items:flex-start}
+#ownBody .ntC .ntI{display:none}
+#ownBody .ntB p{font-size:13.5px;font-weight:500;line-height:1.4}
+#ownBody .ntB small{font-size:12px}
+#ownBody .ntP{margin-top:3px}
+#ownBody .ntA{font:700 14px Poppins,sans-serif;color:var(--g);padding-top:1px}
+#ownBody .ntC[style*="#ef4444"] .ntA{color:#ff9a9a}
+#depAdmB>p.mut{font-size:13px;line-height:1.45}
+#depAdmB .card,#a-sup .card,#a-ord .card,#a-pay .card,#a-wd .card,#a-boost .card,#a-help .card{padding:14px;border-radius:14px;background:var(--card2);margin-bottom:10px}
+#a-sup .card>b,#a-ord .card>b,#a-wd .card>b,#depAdmB .card>b,#a-boost .card>b{font-size:15px}
+#depAdmB .card p.mut,#a-sup .card p.mut,#a-ord .card p.mut,#a-pay .card p.mut,#a-wd .card p.mut{font-size:13px;margin:4px 0 0}
+#depAdmB .card .row,#a-sup .card .row,#a-ord .card .row,#a-pay .card .row,#a-wd .card .row{gap:8px;margin-top:12px}
+#depAdmB .card .row button,#a-sup .card .row button,#a-ord .card .row button,#a-pay .card .row button,#a-wd .card .row button{flex:1 1 120px;padding:10px 8px;font-size:14px}
+#refAdmB .pay{padding:11px 0;font-size:14px}
+#ownBody .ntM,#refAdmB .ntM{width:100%}
 @media(min-width:1000px){main:has(#admin.on){max-width:1040px!important}.agNav button{font-size:15px;padding:12px 18px}}
 </style>
 </head><body>
@@ -2766,6 +2789,14 @@ var nav=$('admNav');if(!nav){h.insertAdjacentHTML('afterend','<div id="admNav" c
 var n=agCnt();nav.innerHTML=AGR.map(function(x){return '<button class="'+(x[0]==V.adg?'on':'')+'" onclick="agGo(\''+x[0]+'\')">'+x[1]+(n[x[0]]?'<b>'+n[x[0]]+'</b>':'')+'</button>'}).join('');
 Array.prototype.forEach.call(a.children,function(e){if(e===h||e.id=='admNav')return;e.classList.toggle('ag-h',agOf(e)!=V.adg)})}
 (function(){var r=render;render=function(){r();try{agApply()}catch(e){console.error(e)}}})();
+render();
+
+
+/* ===== v61-B : cartes d'argent du propriétaire ===== */
+function ownFmt(c,a){return c=='USD'?String(ownR(a).toFixed(2)).replace('.',','+'').replace(/\u00a0/g,' ')+' $':fx(Math.round(a)).replace(/[\u202f\u00a0]/g,'\u00a0')+' FC'}
+(function(){var o=renderDepAdm;renderDepAdm=function(){o();try{var el=$('depAdmB');if(!el||!S.admin)return;var p=el.querySelector(':scope>p.mut');if(!p)return;var u=0,f=0;
+(S.dep||[]).filter(function(x){return x.status=='ok'}).forEach(function(x){if(x.currency=='USD')u+=+x.amount;else f+=+x.amount});
+p.outerHTML='<div class="ownT"><div>Dépôts validés USD<strong>'+ownFmt('USD',u)+'</strong></div><div>Dépôts validés CDF<strong>'+ownFmt('CDF',f)+'</strong></div></div><p class="mut">Argent des clients : vous leur devez ce qui reste dans leurs portefeuilles.</p>'}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
