@@ -788,18 +788,6 @@ button,.card,.sg,.art,.sr,.nvC,.svC{-webkit-tap-highlight-color:transparent}
 .hact{gap:0;align-items:center}
 .hbtn>[data-ic]{display:flex;align-items:center;justify-content:center;line-height:0}
 .hbtn svg{display:block}
-/* ===== v64 : bouton Réduire visible, bouton Fermer des photos, J'aime blanc puis vert, bouton Installer ===== */
-.plMin{width:auto!important;height:auto!important;padding:9px 14px 9px 10px!important;border-radius:99px!important;background:var(--g)!important;color:var(--on-g)!important;border:0!important;font-size:14px!important;font-weight:700;display:inline-flex!important;align-items:center;gap:2px;flex:none;box-shadow:0 0 0 3px rgba(22,199,176,.28)}
-.plMin svg{display:block}
-.plRed{background:rgba(22,199,176,.14);border:1.5px solid var(--g);color:var(--g)!important;font-weight:700;font-size:15px!important;padding:12px;border-radius:14px;margin-top:12px!important}
-.lbx{width:auto!important;height:46px!important;padding:0 18px!important;border-radius:99px!important;background:#fff!important;color:#101719!important;border:0!important;font-size:16px!important;font-weight:700;box-shadow:0 4px 18px rgba(0,0,0,.6);z-index:5}
-.pbar .lkb,.pbar .lkb svg{color:#fff}
-.pbar .lkb.on,.pbar .lkb.on svg{color:var(--g)}
-.sgSt.lk,.sgSt.lk svg{color:#fff}
-.sgSt.lk.on,.sgSt.lk.on svg{color:var(--g)}
-.rxC{border-color:#fff;color:#fff}
-.rxC.on{background:var(--g);color:var(--on-g);border-color:var(--g)}
-#instBtn{background:rgba(22,199,176,.16)!important;color:var(--g)!important;border:1px solid var(--g)!important;border-radius:99px!important;padding:9px 16px!important;text-decoration:none!important;font-weight:700!important;font-size:14px!important}
 @media(max-width:480px){
 .ico{width:36px;height:36px}
 .brand{gap:6px}
@@ -832,14 +820,6 @@ main{max-width:1040px!important}
 /* vitesse et confort */
 .pc,.sg{content-visibility:auto;contain-intrinsic-size:auto 360px}
 @media(prefers-reduced-motion:reduce){*:not(.spin){animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important;scroll-behavior:auto!important}.mqT{animation:none!important}}
-/* ===== v65 : lecture en boucle, favoris ===== */
-.plCtl #bloop{position:relative}
-.plCtl button.lpOn{color:var(--g)!important}
-.lpN{position:absolute;right:3px;top:3px;font:700 10px/1 Inter,sans-serif;background:var(--g);color:var(--on-g);border-radius:99px;min-width:14px;height:14px;display:grid;place-items:center}
-.vol input{width:56px}
-.sgSt.fv.on,.sgSt.fv.on svg{color:var(--g)}
-#lib .ptabs button{font-size:13.5px;padding:12px 2px}
-#lib .ptabs svg{width:18px;height:18px}
 </style>
 </head><body>
 <div id="topbar"></div><div id="splash"><div class="logobox" style="width:min(86vw,420px)" role="img" aria-label="ManiMusic"></div><div class="spBox"><div class="spin"></div><p id="spT" style="margin:0">Chargement…</p></div></div>
@@ -932,7 +912,7 @@ main{max-width:1040px!important}
 <dialog id="wel"><div class="logobox" role="img" aria-label="ManiMusic"></div><h2>Bienvenue sur ManiMusic</h2><div class="row"><button onclick="wChoose()">Créer un compte</button><button class="ghost" onclick="$('wel').close();openLogin()">Se connecter</button></div><p class="mut"><a href="#" onclick="$('wel').close();return false" style="color:var(--mut)">Continuer sans compte</a></p></dialog>
 <dialog id="logDlg"><form onsubmit="doLogin();return false"><h2>Se connecter</h2><label for="le">Email ou identifiant fan</label><input id="le" autocomplete="username"><label for="lp">Mot de passe ou code</label><input id="lp" type="password" autocomplete="current-password"><div class="row"><button type="submit">Connexion</button><button type="button" class="ghost" onclick="logDlg.close()">Annuler</button></div></form></dialog>
 <div id="pl" style="display:none"><audio id="au" preload="none"></audio>
-<div id="plF" class="plF"><div class="plTop"><div id="plCv" class="plCv"></div><div class="plInfo"><span class="plBadge">Lecture en cours</span><div id="plArt" class="plArt"></div><div id="pt" class="plTit"></div></div><button class="plMin" aria-label="Réduire le lecteur" onclick="plMin(true)"><svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg><span>Réduire</span></button></div>
+<div id="plF" class="plF"><div class="plTop"><div id="plCv" class="plCv"></div><div class="plInfo"><span class="plBadge">Lecture en cours</span><div id="plArt" class="plArt"></div><div id="pt" class="plTit"></div></div><button class="plMin" aria-label="Réduire le lecteur" onclick="plMin(true)">–</button></div>
 <div class="plBar"><input id="seek" type="range" min="0" max="1000" value="0" aria-label="Position" oninput="seekTo()"><div class="plT"><span id="tc">0:00</span><span id="td">0:00</span></div></div>
 <div class="plCtl"><button id="bsh" onclick="plShuf()" aria-label="Aléatoire"></button><button onclick="plPrev()" aria-label="Précédent" id="bpv"></button><button id="bpp" class="plPP" onclick="plToggle()" aria-label="Lecture ou pause"></button><button onclick="plNext()" aria-label="Suivant" id="bnx"></button><span class="vol"><span id="bvl"></span><input id="vol" type="range" min="0" max="100" value="80" aria-label="Volume" oninput="au.volume=this.value/100"></span></div>
 <div class="plAct"><button id="plLk" onclick="plLike()"></button><button id="plCm" onclick="plComment()"></button><button id="plSh" onclick="plShare()"></button><button id="plBuy" class="plBuy" onclick="plBuy()"></button></div>
@@ -985,7 +965,7 @@ main{max-width:1040px!important}
 <label for="upf">Capture du transfert (obligatoire)</label><input id="upf" type="file" accept="image/*">
 <div class="row"><button onclick="supSend()">Envoyer mon soutien</button><button class="ghost" onclick="supDlg.close()">Annuler</button></div></dialog>
 <dialog id="notifDlg"><h2>Notifications</h2><div id="nt-l"></div><div class="row"><button class="ghost" onclick="notifDlg.close()">Fermer</button></div></dialog>
-<dialog id="lb" onclick="if(event.target.id!=='lbi')lb.close()"><button class="lbx" aria-label="Fermer l’image" onclick="lb.close()">✕ Fermer</button><img id="lbi" alt=""></dialog>
+<dialog id="lb" onclick="if(event.target.id!=='lbi')lb.close()"><button class="lbx" aria-label="Fermer l’image" onclick="lb.close()">✕</button><img id="lbi" alt=""></dialog>
 <dialog id="postDlg"><div id="post-l"></div><div class="row"><button class="ghost" onclick="postDlg.close()">Fermer</button></div></dialog>
 <dialog id="instDlg"><h2>Installer ManiMusic</h2><p><b>Android (Chrome)</b> : touchez ⋮ puis <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).</p><p><b>iPhone (Safari)</b> : touchez le bouton <b>Partager</b>, puis <b>« Sur l’écran d’accueil »</b>.</p><p class="mut">L’icône ManiMusic apparaît alors avec vos autres applications.</p><div class="row"><button class="ghost" onclick="instDlg.close()">Fermer</button></div></dialog>
 <dialog id="seDlg"><h2>Modifier la chanson</h2><label for="set">Titre</label><input id="set"><label for="sef">Featuring (noms séparés par des virgules)</label><input id="sef"><label for="sec">Nouvelle pochette (carrée, facultatif)</label><input id="sec" type="file" accept="image/*" onchange="seCover(this)"><p id="ses" class="mut"></p><div class="row"><button onclick="seSave()">Enregistrer</button><button class="ghost" onclick="seDlg.close()">Annuler</button></div></dialog>
@@ -1387,7 +1367,7 @@ function ic(n,s){const P={up:'M1 21h4V9H1v12zm22-11c0-1.1-.9-2-2-2h-6.31l.95-4.5
 function sortSongs(a){const o=[...a],k=V.top||'all';if(k=='pop')o.sort((x,y)=>(y.p||0)-(x.p||0));else if(k=='rec')o.sort((x,y)=>lk('song',y.id).n-lk('song',x.id).n||(y.p||0)-(x.p||0));else if(k=='all')o.sort((x,y)=>(x.t||'').localeCompare(y.t||''));return o}
 function row(s){const q=lk('song',s.id),c=cnt('song',s.id),own=s.own||bought(s.id),cm=(S.cm||[]).filter(x=>x.target_type=='song'&&x.target_id==s.id).length;
 return `<div class="sg"><div class="sgTop"><div class="sgCv" style="background:${s.cv?`url(${s.cv}) center/cover`:cols[s.id%4]}">${s.cv?'':esc(s.t[0])}</div><div class="sgIn"><b class="sgT">${esc(s.t)}</b><u class="sgA" onclick="openArt(${s.id})">${esc(s.a)}${s.ft?' feat. '+esc(s.ft):''}</u>${vfb(s.aid)}<div class="sgTg"><span class="tag">${s.k=='beat'?'Beat':esc(s.sy||s.g||'Musique')}</span>${s.yr?'<span class="tag">'+s.yr+'</span>':''}<span class="tag">${String(s.u).replace('.',',')} $ · ${fx(s.c)} FC</span></div></div><button class="sgPlay" onclick="play(${s.id})" aria-label="Écouter ${esc(s.t)}">${ic('pl',30)}</button></div>
-<div class="sgBot"><span class="sgSt" title="Écoutes">${ic('pl',14)} ${kf(s.p||0)}</span><span class="sgSt" title="Téléchargements">${ic('dl',14)} ${kf(s.d||0)}</span><button class="sgSt b lk${q.me?' on':''}" onclick="tog('song',${s.id})" aria-label="J’aime">${ic('up',14)} ${kf(q.n)}</button><button class="sgSt b" onclick="cmOpen(${s.id})" aria-label="Commentaires">${ic('cm',14)} ${kf(cm)}</button><button class="sgSt b" onclick="shareIt('song',${s.id})" aria-label="Partager">${ic('sh',14)} ${kf(c.shares)}</button>${own?`<button class="sgBuy dl" onclick="dl(${s.id})">${ic('dl',16)} Télécharger</button>`:s.sold?`<span class="sgBuy dl" style="opacity:.85">Vendu</span>`:`<button class="sgBuy" onclick="buy(${s.id})">${ic('ct',16)} Acheter</button>`}</div></div>`}
+<div class="sgBot"><span class="sgSt" title="Écoutes">${ic('pl',14)} ${kf(s.p||0)}</span><span class="sgSt" title="Téléchargements">${ic('dl',14)} ${kf(s.d||0)}</span><button class="sgSt b" onclick="tog('song',${s.id})" aria-label="J’aime">${ic('up',14)} ${kf(q.n)}</button><button class="sgSt b" onclick="cmOpen(${s.id})" aria-label="Commentaires">${ic('cm',14)} ${kf(cm)}</button><button class="sgSt b" onclick="shareIt('song',${s.id})" aria-label="Partager">${ic('sh',14)} ${kf(c.shares)}</button>${own?`<button class="sgBuy dl" onclick="dl(${s.id})">${ic('dl',16)} Télécharger</button>`:s.sold?`<span class="sgBuy dl" style="opacity:.85">Vendu</span>`:`<button class="sgBuy" onclick="buy(${s.id})">${ic('ct',16)} Acheter</button>`}</div></div>`}
 function soc(tt,id){const q=lk(tt,id),cs=(S.cm||[]).filter(c=>c.target_type==tt&&c.target_id==id),c=cnt(tt,id),v=(tt=='news'||tt=='ann'),lab=tt=='ann'?'cette annonce':tt=='news'?'cette actualité':tt=='song'?'cette chanson':'ce service';
 return `<div class="rx"><div class="rxT">Réagissez à ${lab}</div><div class="rxB"><button class="rxI" onclick="tog('${tt}',${id})" aria-label="J’aime"><span class="rxC ${q.me?'on':''}">${ic('up',24)}</span><b>${fx(q.n)}</b></button><span class="rxS"></span><button class="rxI" onclick="$('c_${tt}_${id}').focus()" aria-label="Commentaires"><span class="rxO">${ic('cm',28)}</span><b>${fx(cs.length)}</b></button><span class="rxS"></span><button class="rxI" onclick="shareIt('${tt}',${id})" aria-label="Partager"><span class="rxO">${ic('sh',28)}</span><b>${fx(c.shares)}</b></button></div><div class="rxL"><small class="on">J’aime</small><small>Commentaires</small><small>Partager</small></div>${v?`<p class="rxV">${fx(c.views)} vues</p>`:''}</div>`+cs.map(c=>`<p class="mut" style="margin:8px 0 0"><b>${esc(c.user_name||'')}</b> : ${esc(c.body)}</p>`).join('')+`<div class="row"><input id="c_${tt}_${id}" placeholder="Ajouter un commentaire…" aria-label="Commentaire" style="flex:1"><button onclick="addCm('${tt}',${id})">Publier</button></div>`+(v?`<span data-vt="${tt}" data-vid="${id}" style="display:block;height:1px"></span>`:'')}
 function cmOpen(id){V.cmS=id;$('cm-l').innerHTML=soc('song',id);$('cmDlg').showModal()}
@@ -1446,7 +1426,7 @@ function kf(n){n=+n||0;if(n>=1e6)return (n/1e6).toFixed(n>=1e7?0:1).replace('.0'
 function dfmt(t){return t?new Date(t).toLocaleDateString('fr-FR',{day:'numeric',month:'short',year:'numeric'}):''}
 function cmBody(tt,id){const cs=(S.cm||[]).filter(c=>c.target_type==tt&&c.target_id==id);return cs.map(c=>`<p class="mut" style="margin:8px 0 0"><b>${esc(c.user_name||'')}</b> : ${esc(c.body)}</p>`).join('')+`<div class="row"><input id="c_${tt}_${id}" placeholder="Ajouter un commentaire…" aria-label="Commentaire" style="flex:1"><button onclick="addCm('${tt}',${id})">Publier</button></div>`}
 function soc(tt,id){const q=lk(tt,id),cs=(S.cm||[]).filter(c=>c.target_type==tt&&c.target_id==id),c=cnt(tt,id);
-if(tt=='news'||tt=='ann'||tt=='svc')return `<div class="pbar"><button onclick="tog('${tt}',${id})" class="lkb ${q.me?'on':''}" aria-label="J’aime">${ic('up',22)} <b>${kf(q.n)}</b></button><i></i><button onclick="openPost('${tt}',${id})" aria-label="Commentaires">${ic('cm',22)} <b>${kf(cs.length)}</b> Commentaires</button><i></i><button onclick="shareIt('${tt}',${id})">${ic('sh',22)} Partager</button><i></i><span class="pv">${ic('ey',22)} <b>${kf(c.views)}</b> Vues</span><span data-vt="${tt}" data-vid="${id}" style="display:block;width:1px;height:1px"></span></div>`;
+if(tt=='news'||tt=='ann'||tt=='svc')return `<div class="pbar"><button onclick="tog('${tt}',${id})" class="${q.me?'on':''}" aria-label="J’aime">${ic('up',22)} <b>${kf(q.n)}</b></button><i></i><button onclick="openPost('${tt}',${id})" aria-label="Commentaires">${ic('cm',22)} <b>${kf(cs.length)}</b> Commentaires</button><i></i><button onclick="shareIt('${tt}',${id})">${ic('sh',22)} Partager</button><i></i><span class="pv">${ic('ey',22)} <b>${kf(c.views)}</b> Vues</span><span data-vt="${tt}" data-vid="${id}" style="display:block;width:1px;height:1px"></span></div>`;
 const lab=tt=='song'?'cette chanson':'ce service';
 return `<div class="rx"><div class="rxT">Réagissez à ${lab}</div><div class="rxB"><button class="rxI" onclick="tog('${tt}',${id})" aria-label="J’aime"><span class="rxC ${q.me?'on':''}">${ic('up',24)}</span><b>${fx(q.n)}</b></button><span class="rxS"></span><button class="rxI" onclick="$('c_${tt}_${id}').focus()" aria-label="Commentaires"><span class="rxO">${ic('cm',28)}</span><b>${fx(cs.length)}</b></button><span class="rxS"></span><button class="rxI" onclick="shareIt('${tt}',${id})" aria-label="Partager"><span class="rxO">${ic('sh',28)}</span><b>${fx(c.shares)}</b></button></div><div class="rxL"><small class="on">J’aime</small><small>Commentaires</small><small>Partager</small></div></div>`+cmBody(tt,id)}
 function postCard(tt,id,body,media,mk,date,author,link,full,extra){const L=String(body||'').split('\n'),title=L.length>1?L[0]:'',rest=(L.length>1?L.slice(1).join('\n').trim():L[0])||'',cut=!full&&rest.length>170,txt=cut?rest.slice(0,170).trim()+'…':rest;
@@ -2946,94 +2926,6 @@ $('fnDlg').close();await load();
 if(chId&&ME&&ME.name!==id){toast('Identifiant non modifié : possible une fois tous les 7 jours.');return}
 toast('Enregistré ✓ ('+msg.join(' et ')+'). Notez-le bien.')})}
 (function(){var r=render;render=function(){r();try{var a=$('acctBoxF');if(a)a.innerHTML=(ME&&ME.role=='fan')?'<div class="card"><b>Mon compte fan</b><p class="mut" style="margin:6px 0 10px">Identifiant : <b style="color:#fff">'+esc(ME.name||'')+'</b></p><button class="alt" style="width:100%" onclick="fanOpenId()">Modifier mon identifiant et mon code</button></div>':''}catch(e){console.error(e)}}})();
-render();
-
-/* ===== v64 : installation de l'application facilitée (iPhone, Infinix, Pixel, Samsung…) ===== */
-function instEnv(){var ua=navigator.userAgent||'',ios=isIOS(),and=/Android/i.test(ua),inapp=/FBAN|FBAV|FB_IAB|Instagram|WhatsApp|TikTok|musical_ly|Snapchat|Line\/|; wv\)/i.test(ua),chrome=/Chrome\//.test(ua)&&!/EdgA|OPR|SamsungBrowser|UCBrowser|Opera|Firefox|; wv\)/i.test(ua)&&!/CriOS|FxiOS/.test(ua),safari=ios&&/Safari/.test(ua)&&!/CriOS|FxiOS|EdgiOS|OPiOS|FBAN|FBAV|Instagram|TikTok/.test(ua);return{ios:ios,and:and,inapp:inapp,chrome:chrome,safari:safari}}
-function instCopy(){var u=location.origin+'/';try{navigator.clipboard.writeText(u).then(function(){toast('Lien copié ✓ Collez-le dans Safari ou Chrome.')},function(){prompt('Copiez ce lien :',u)})}catch(e){prompt('Copiez ce lien :',u)}}
-function instChrome(){var u='intent://'+location.host+'/#Intent;scheme=https;package=com.android.chrome;S.browser_fallback_url='+encodeURIComponent(location.origin+'/')+';end';location.href=u}
-function instStep(n,t){return '<div class="lbR" style="align-items:flex-start;margin-bottom:8px"><span class="rk r1" style="flex:none">'+n+'</span><div class="lbN" style="white-space:normal"><span style="font-size:15px;line-height:1.4">'+t+'</span></div></div>'}
-async function installApp(){if(DP){DP.prompt();try{await DP.userChoice}catch(e){}DP=null;return}
-var E=instEnv(),h='<h2 style="margin:0 0 6px">Installer ManiMusic</h2><p class="mut" style="margin:0 0 12px">Gratuit, sans Play Store ni App Store. L’icône ManiMusic s’ajoute à votre écran d’accueil.</p>',b='';
-if(E.ios){
- if(!E.safari){h+='<div class="card" style="background:var(--card2)"><b>Étape 0 : ouvrez ManiMusic dans Safari</b><p class="mut" style="margin:6px 0 8px">Sur iPhone, l’installation se fait depuis Safari (la boussole bleue). Touchez le bouton, ouvrez Safari et collez le lien dans la barre d’adresse.</p><button style="width:100%" onclick="instCopy()">Copier le lien du site</button></div>'}
- h+='<p style="margin:12px 0 8px"><b>iPhone : 3 gestes</b></p>'+instStep(1,'Touchez le bouton <b>Partager</b> (un carré avec une flèche vers le haut), en bas de l’écran.')+instStep(2,'Faites défiler le menu et touchez <b>« Sur l’écran d’accueil »</b>.')+instStep(3,'Touchez <b>« Ajouter »</b> en haut à droite. C’est terminé !')}
-else if(E.and&&(E.inapp||!E.chrome)){
- h+='<div class="card" style="background:var(--card2)"><b>Ouvrez ManiMusic dans Chrome</b><p class="mut" style="margin:6px 0 8px">'+(E.inapp?'Vous êtes dans le navigateur d’une autre application (Facebook, WhatsApp…) : il ne peut pas installer ManiMusic.':'Ce navigateur ne propose pas toujours l’installation. Chrome est le plus simple.')+'</p><button style="width:100%" onclick="instChrome()">Ouvrir dans Chrome</button><button class="ghost" style="width:100%;margin-top:8px" onclick="instCopy()">Copier le lien du site</button></div>'+
- '<p style="margin:12px 0 8px"><b>Puis dans Chrome</b></p>'+instStep(1,'Touchez les <b>3 points ⋮</b> en haut à droite.')+instStep(2,'Touchez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).')+instStep(3,'Touchez <b>« Installer »</b>. C’est terminé !')}
-else{
- h+='<p style="margin:0 0 8px"><b>Android (Infinix, Pixel, Samsung, Tecno…)</b></p>'+instStep(1,'Touchez les <b>3 points ⋮</b> en haut à droite de Chrome.')+instStep(2,'Touchez <b>« Installer l’application »</b> (ou « Ajouter à l’écran d’accueil »).')+instStep(3,'Touchez <b>« Installer »</b>. C’est terminé !')+'<p class="mut"><small>Si vous ne voyez pas « Installer l’application », actualisez la page une fois puis recommencez : Chrome met parfois quelques secondes à la proposer.</small></p>'}
-$('instDlg').innerHTML=h+'<div class="row"><button class="ghost" onclick="instDlg.close()">Fermer</button></div>';$('instDlg').showModal()}
-(function(){var o=menuTog;menuTog=function(e){o(e);try{var m=$('hmenu');if(m&&m.style.display=='block'&&!isApp())m.insertAdjacentHTML('afterbegin','<button onclick="installApp()">'+ic('dl',22)+' Installer l’application</button>')}catch(x){}}})();
-render();
-
-/* ===== v65 : lecture en boucle (3 états) et favoris. Nécessite update-34 pour les favoris ===== */
-S.fav=S.fav||[];S.favM=S.favM||{};V.fvOk=false;V.loop=0;
-var LPSVG='<svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg>';
-var LPMSG=['Répétition désactivée','Répéter cette chanson','Répéter toute la liste'];
-function favIc(on,z){z=z||20;return on?'<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="currentColor" aria-hidden="true"><path d="M12 21.35l-1.45-1.32C5.4 15.36 2 12.28 2 8.5 2 5.42 4.42 3 7.5 3c1.74 0 3.41.81 4.5 2.09C13.09 3.81 14.76 3 16.5 3 19.58 3 22 5.42 22 8.5c0 3.78-3.4 6.86-8.55 11.54L12 21.35z"/></svg>':'<svg viewBox="0 0 24 24" width="'+z+'" height="'+z+'" fill="currentColor" aria-hidden="true"><path d="M16.5 3c-1.74 0-3.41.81-4.5 2.09C10.91 3.81 9.24 3 7.5 3 4.42 3 2 5.42 2 8.5c0 3.78 3.4 6.86 8.55 11.54L12 21.35l1.45-1.32C18.6 15.36 22 12.28 22 8.5 22 5.42 19.58 3 16.5 3zm-4.4 15.55l-.1.1-.1-.1C7.14 14.24 4 11.39 4 8.5 4 6.5 5.5 5 7.5 5c1.54 0 3.04.99 3.57 2.36h1.87C13.46 5.99 14.96 5 16.5 5c2 0 3.5 1.5 3.5 3.5 0 2.89-3.14 5.74-7.9 10.05z"/></svg>'}
-
-/* --- Boutons ajoutés au lecteur --- */
-(function(){var l=$('plLk');if(l&&!$('plFv'))l.insertAdjacentHTML('beforebegin','<button id="plFv" onclick="plFav()"></button>');
-var n=$('bnx');if(n&&!$('bloop'))n.insertAdjacentHTML('afterend','<button id="bloop" onclick="plLoop()"></button>');
-try{V.loop=+localStorage.getItem('mm_loop')||0}catch(e){V.loop=0}if(V.loop<0||V.loop>2)V.loop=0;plLoopUI()})();
-
-/* --- Lecture en boucle : 0 = arrêt à la fin de la liste, 1 = répéter la chanson, 2 = répéter toute la liste --- */
-function plLoopUI(){var b=$('bloop');if(!b)return;var m=V.loop||0;b.className=m?'lpOn':'';b.setAttribute('aria-label',LPMSG[m]);b.title=LPMSG[m];b.innerHTML=LPSVG+(m==1?'<span class="lpN">1</span>':'')}
-function plLoop(){V.loop=((V.loop||0)+1)%3;try{localStorage.setItem('mm_loop',String(V.loop))}catch(e){}plLoopUI();toast(LPMSG[V.loop])}
-var _plEnd=plEnd;
-plEnd=function(){var a=$('au');
-if(V.loop==1&&V.cur){a.currentTime=0;var p=a.play();if(p&&p.catch)p.catch(function(){});return}
-if(!V.wel&&V.loop==0&&!V.sh&&V.q&&V.qi+1>=V.q.length)return;
-_plEnd()};
-
-/* --- Favoris --- */
-async function loadFav(){S.fav=[];S.favM={};if(!ME||S.admin){V.fvOk=false;return}
-try{var r=await SB.from('favorites').select('song_id,created_at').eq('user_id',ME.id).order('created_at',{ascending:false});V.fvOk=!r.error;if(!r.error)(r.data||[]).forEach(function(x){S.fav.push(x.song_id);S.favM[x.song_id]=x.created_at})}catch(e){V.fvOk=false}}
-function isFav(id){return !!(S.favM||{})[id]}
-async function favTog(id){if(!ME){toast('Créez un compte gratuit pour ajouter des favoris.');return openWel()}if(S.admin)return;
-if(!V.fvOk){toast('Favoris indisponibles : le script update-34 doit être exécuté.');return}
-var on=isFav(id);
-if(on){delete S.favM[id];S.fav=S.fav.filter(function(x){return x!=id})}else{S.favM[id]=new Date().toISOString();S.fav.unshift(id)}
-render();
-var r=on?await SB.from('favorites').delete().match({user_id:ME.id,song_id:id}):await SB.from('favorites').insert({user_id:ME.id,song_id:id});
-if(r.error&&r.error.code!='23505'){await loadFav();render();toast('Erreur : '+r.error.message);return}
-toast(on?'Retiré de vos favoris.':'Ajouté à vos favoris ✓')}
-function plFav(){if(V.cur)favTog(V.cur)}
-function favList(){return (S.fav||[]).map(function(id){return (S.songs||[]).find(function(s){return s.id==id})}).filter(function(s){return s&&s.st=='ok'})}
-function favQueue(){return favList().filter(function(s){return s.ap}).map(function(s){return s.id})}
-function favPlay(id){V.q=favQueue();V.wel=false;play(id)}
-function favPlayAll(shuf){var q=favQueue();if(!q.length)return toast('Aucune chanson à écouter.');V.q=q;V.wel=false;V.sh=!!shuf;try{$('bsh').style.color=V.sh?'#19d3f3':'#fff'}catch(e){}
-play(shuf?q[Math.floor(Math.random()*q.length)]:q[0])}
-function favHtml(){var L=favList(),N=L.length;
-var h='<div class="lbH"><span class="lbI">'+favIc(true,30)+'</span><div class="lbT"><b>Mes chansons favorites</b><small>Retrouvez les chansons que vous aimez le plus.</small></div><span class="lbP">'+N+' chanson'+(N>1?'s':'')+'</span></div>';
-if(!V.fvOk)return h+'<p class="mut">Les favoris seront disponibles dès que le script update-34 sera exécuté.</p>';
-if(!N)return h+'<p class="mut">Aucun favori pour l’instant. Touchez le cœur dans le lecteur ou dans le menu ⋯ d’une chanson pour l’ajouter ici.</p><button class="lbM" onclick="show(\'sorties\')">Découvrir des chansons</button>';
-var vis=V.fvAll?L:L.slice(0,10);
-h+='<div class="row" style="margin:0 0 10px"><button style="flex:1" onclick="favPlayAll(false)">Tout écouter</button><button class="alt" style="flex:1" onclick="favPlayAll(true)">Aléatoire</button></div>';
-h+=vis.map(function(s){return '<div class="sr"><div class="srCv" style="'+(s.cv?'background:url('+s.cv+') center/cover':'background:'+cols[s.id%4])+'">'+(s.cv?'':esc((s.t||'?')[0]))+'</div><div class="srI"><b>'+esc(s.t)+'</b><small>'+esc(s.a)+' · '+kf(s.p||0)+' écoutes</small></div><button class="srP" onclick="favPlay('+s.id+')" aria-label="Écouter">'+ic('pl',24)+'</button><button class="srM" style="color:var(--g)" onclick="favTog('+s.id+')" aria-label="Retirer des favoris">'+favIc(true,20)+'</button></div>'}).join('');
-if(N>10)h+='<button class="lbM" onclick="V.fvAll=!V.fvAll;render()">'+(V.fvAll?'Voir moins':'Voir tout ('+N+')')+'</button>';
-return h}
-
-/* cœur dans le lecteur plein écran */
-(function(){var o=plUI;plUI=function(){o();try{plLoopUI();var s=V.cur&&S.songs.find(function(x){return x.id==V.cur});if(!s)return;var b=$('plFv');if(!b)return;var on=isFav(s.id);b.style.display=S.admin?'none':'';b.className=on?'on':'';b.innerHTML=favIc(on,20)+' Favori'}catch(e){}}})();
-/* cœur sur les cartes de chansons */
-(function(){var o=row;row=function(s){var h=o(s);if(S.admin)return h;var on=isFav(s.id),m='<button class="sgSt b" onclick="shareIt(\'song\','+s.id+')"';
-return h.replace(m,function(x){return '<button class="sgSt b fv'+(on?' on':'')+'" onclick="favTog('+s.id+')" aria-label="'+(on?'Retirer des favoris':'Ajouter aux favoris')+'">'+favIc(on,14)+'</button>'+x})}})();
-/* cœur dans le menu ⋯ */
-(function(){var o=smOpen;smOpen=function(id){o(id);try{if(S.admin)return;var b=document.querySelector('#sm-l .smB');if(!b||!b.firstElementChild)return;var on=isFav(id);
-b.firstElementChild.insertAdjacentHTML('afterend','<button onclick="favTog('+id+').then(function(){smOpen('+id+')})">'+favIc(on,20)+' '+(on?'Retirer des favoris':'Ajouter aux favoris')+'</button>')}catch(e){}}})();
-/* onglet « Favoris » dans la Bibliothèque des fans */
-(function(){var o=renderLib;renderLib=function(){o();try{if(!ME||ME.role!='fan')return;var el=$('lib'),tb=el&&el.querySelector('.ptabs');if(!tb)return;
-tb.insertAdjacentHTML('beforeend','<button class="'+(V.lib=='fav'?'on':'')+'" onclick="libTab(\'fav\')">'+favIc(true,18)+' Favoris ('+favList().length+')</button>');
-if(V.lib=='fav'){tb.querySelectorAll('button').forEach(function(b,i,a){if(i<a.length-1)b.classList.remove('on')});var c=el.lastElementChild;if(c)c.innerHTML=favHtml()}}catch(e){console.error(e)}}})();
-/* section « Mes favoris » dans le Compte des artistes, DJ et influenceurs */
-(function(){var f=$('folBox');if(f&&!$('favBox'))f.insertAdjacentHTML('afterend','<div id="favBox"></div>')})();
-function favBoxHtml(){var n=favList().length,o=!!V.fvO;return '<button class="ghost" style="width:100%;margin:0 0 8px;display:flex;justify-content:space-between;align-items:center" onclick="V.fvO=!V.fvO;render()"><span>Mes chansons favorites ('+n+')</span><span>'+(o?'▲':'▼')+'</span></button>'+(o?'<div class="card">'+favHtml()+'</div>':'')}
-/* chargement */
-(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadFav();render()}})();
-(function(){var r=render;render=function(){r();try{var k=(ME?ME.id:'x')+(S.admin?'a':'');if(V.fvk!==k){V.fvk=k;loadFav().then(function(){render()})}
-var b=$('favBox');if(b)b.innerHTML=(ME&&ME.role=='artist')?favBoxHtml():''}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
