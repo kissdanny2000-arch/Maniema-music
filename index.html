@@ -3012,6 +3012,48 @@ h+='<button class="ghost" style="margin-bottom:4px" onclick="V.pfr=null;render()
 else h+=pfRels(M,D.R,lab)}
 box.innerHTML=h}catch(e){console.error(e)}}})();
 
+/* ===== v66 : ses propres publications visibles sur son profil + texte sur fond coloré (actualités, annonces, services) ===== */
+(function(){var s=document.createElement('style');s.textContent='.bgRow{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin:8px 0}.bgS{width:36px;height:36px;border-radius:50%;padding:0;border:2px solid #3a4d51;flex:none}.bgS.on{border-color:var(--g);box-shadow:0 0 0 3px rgba(22,199,176,.45)}.bgS.none{width:auto;border-radius:99px;padding:0 14px;background:var(--line);color:#fff;font-size:13px;font-weight:600}.bgN{font-size:12.5px;margin:0 0 6px}.pcMedia:has(.pcTx){aspect-ratio:auto;min-height:190px}.pcTx{display:grid;place-items:center;width:100%;min-height:190px;padding:56px 22px 22px;text-align:center;font-weight:700;line-height:1.3;overflow-wrap:anywhere;white-space:pre-wrap}';document.head.appendChild(s)})();
+var BGC={bleu:['#0B63F6','#fff','Bleu'],blanc:['#fff','#101719','Blanc'],noir:['#000','#fff','Noir'],turquoise:['#16C7B0','#06201c','Turquoise']};
+var BGRX=/\n?§bg:(\w+)§\s*$/;V.bg=V.bg||{};
+function bgUI(k){var r=document.querySelector('.bgRow[data-k="'+k+'"]');if(!r)return;var c=V.bg[k]||'',e=$(r.dataset.f),x=BGC[c];
+r.querySelectorAll('.bgS').forEach(function(b){b.classList.toggle('on',(b.dataset.c||'')==c)});
+if(e){e.style.background=x?x[0]:'';e.style.color=x?x[1]:'';e.style.fontWeight=x?'700':'';e.style.textAlign=x?'center':''}}
+function bgPick(k,c){V.bg[k]=c;bgUI(k)}
+function bgMake(k,fid,fileId){var e=$(fid);if(!e||document.querySelector('.bgRow[data-k="'+k+'"]'))return;
+if(e.tagName=='INPUT'){var t=document.createElement('textarea');t.id=e.id;t.rows=3;t.placeholder=e.placeholder||'';t.setAttribute('aria-label',e.getAttribute('aria-label')||'Texte');e.replaceWith(t);e=t}
+e.insertAdjacentHTML('afterend','<div class="bgRow" data-k="'+k+'" data-f="'+fid+'"><span class="mut">Fond du texte :</span><button type="button" class="bgS none on" data-c="" onclick="bgPick(\''+k+'\',\'\')">Aucun</button>'+Object.keys(BGC).map(function(c){return '<button type="button" class="bgS" data-c="'+c+'" aria-label="Fond '+BGC[c][2]+'" style="background:'+BGC[c][0]+'" onclick="bgPick(\''+k+'\',\''+c+'\')"></button>'}).join('')+'</div>'+(fileId?'<p class="mut bgN">Le fond coloré s’applique aux textes seuls (sans photo ni vidéo).</p>':''))}
+function bgWrap(name,k,fid,fileId){var o=window[name];window[name]=function(){var e=$(fid),c=V.bg[k];
+if(e&&c&&!(fileId&&$(fileId).files[0])&&e.value.trim()&&!BGRX.test(e.value))e.value=e.value.trim()+'\n§bg:'+c+'§';
+var r=o.apply(this,arguments);
+Promise.resolve(r).then(function(){},function(){}).then(function(){if(!e)return;e.value=e.value.replace(BGRX,'');if(!e.value.trim()){V.bg[k]='';bgUI(k)}});
+return r}}
+bgMake('na','na','nm');bgMake('an','an','ap');bgMake('sv','svb','svp');
+bgWrap('addActu','na','na','nm');bgWrap('addAnn','an','an','ap');bgWrap('addSvc','sv','svb','svp');
+/* affichage : texte dans un cadre coloré à la place de la photo */
+(function(){var o=postCard;postCard=function(tt,id,body,media,mk,date,author,link,full,extra){
+var m=BGRX.exec(String(body||''));if(!m||media||!BGC[m[1]])return o.apply(this,arguments);
+var clean=String(body).replace(BGRX,''),c=BGC[m[1]],box,nb;
+if(tt=='svc'){var L=clean.split('\n');nb=L[0]+'\n ';box=L.slice(1).join('\n').trim()}else{nb='';box=clean.trim()}
+var h=o.call(this,tt,id,nb,media,mk,date,author,link,full,extra),sz=box.length>180?'16px':box.length>90?'20px':'26px';
+return h.replace(/<div class="pcPh">[\s\S]*?<\/svg><\/div>/,'<div class="pcTx" style="background:'+c[0]+';color:'+c[1]+';font-size:'+sz+'">'+esc(box)+'</div>')}})();
+/* modification par le propriétaire : le repère de couleur reste caché mais conservé */
+(function(){var o=edOpen;edOpen=function(){o.apply(this,arguments);var e=$('edB'),m=BGRX.exec(e.value);V.edBg=m?m[0]:'';if(m)e.value=e.value.replace(BGRX,'')};
+var s=edSave;edSave=function(){var e=$('edB');if(V.edBg&&e.value.trim()&&!BGRX.test(e.value))e.value=e.value.trim()+V.edBg;var r=s.apply(this,arguments);Promise.resolve(r).then(function(){},function(){}).then(function(){e.value=e.value.replace(BGRX,'')});return r}})();
+/* l'artiste voit ses propres publications et chansons (même en attente ou refusées) sur son profil */
+function ownTag(st,pa,why){var t=st=='wait'?'En attente de validation':st=='no'?'Refusée'+(why?' : '+esc(why):''):st=='sched'?'Planifiée : '+dtl(pa):'';return t?'<span class="tag" style="background:#ffb300;color:#2a1a00">'+t+'</span>':''}
+(function(){var o=renderProfile;renderProfile=function(){o();try{
+var pg=$('prof-pg');if(!pg||!ME||!V.aid||V.aid!=ME.id||ME.role!='artist')return;var pf=pg.querySelector('.pf'),box=pf&&pf.nextElementSibling;if(!box)return;var tab=V.ptab||'songs';
+if(tab=='posts'){var L=(S.actus||[]).filter(function(a){return a.aid==ME.id});
+box.innerHTML=L.map(function(a){var t=ownTag(a.st,a.pa,'');return postCard('news',a.id,a.x,a.m,a.k,dfmt(a.t),esc(a.a)+vfb(a.aid),'',false,t?'<div style="margin:6px 0 10px">'+t+'</div>':'')}).join('')||'<p class="mut">Aucune publication.</p>'}
+else if(tab=='songs'&&(!V.pfk||V.pfk=='all')){var P=(S.songs||[]).filter(function(s){return s.own&&s.st!='ok'&&s.st!='removed'});
+if(P.length)box.insertAdjacentHTML('beforeend','<h2 style="font-size:16px;margin:16px 0 8px">En attente ou refusées</h2>'+P.map(function(s){return pfSong(s)+'<p style="margin:-2px 0 10px 4px">'+ownTag(s.st,s.ra,s.why)+'</p>'}).join(''))}
+}catch(e){console.error(e)}}})();
+(function(){var r=render;render=function(){r();try{
+document.querySelectorAll('#a-posts p,#myNews .card').forEach(function(el){el.innerHTML=el.innerHTML.replace(/\s*§bg:\w+§/,'')});
+var rw=document.querySelector('#prof .pf .row');if(rw&&ME&&!rw.querySelector('.vmp'))rw.insertAdjacentHTML('beforeend','<button class="ghost vmp" style="flex:1" onclick="openP(\''+ME.id+'\')">Voir mes chansons et publications</button>')}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
