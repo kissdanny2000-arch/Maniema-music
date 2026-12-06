@@ -810,6 +810,22 @@ button,.card,.sg,.art,.sr,.nvC,.svC{-webkit-tap-highlight-color:transparent}
 .hbtn .bdg,#bell .bdg,#msgBtn .bdg{min-width:17px;height:17px;font-size:10px;top:0;right:0}
 header{padding:8px 10px!important}
 }
+/* ===== v64c : bouton boucle + onglets Singles / EP / Albums du profil ===== */
+#bloop{position:relative}
+#bloop.on{color:var(--g)!important}
+#bloop.on::after{content:"";position:absolute;left:50%;bottom:2px;width:5px;height:5px;margin-left:-2.5px;border-radius:50%;background:var(--g)}
+.vol input{width:56px!important}
+.pfp{flex:none;background:var(--card);border:1px solid var(--line);color:#d5e1e3;padding:8px 14px;border-radius:99px;font-weight:500;font-size:14px}
+.pfp.on{background:var(--g);border-color:var(--g);color:var(--on-g)}
+.rlG{display:grid;grid-template-columns:repeat(2,1fr);gap:12px}
+.rlC{cursor:pointer;min-width:0}
+.rlI{aspect-ratio:1/1;border-radius:14px;background-color:var(--card2);background-size:cover;background-position:center;display:grid;place-items:center;font:700 34px Poppins,sans-serif;color:#fff}
+.rlC b{display:block;margin-top:8px;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rlC small{color:var(--mut);font-size:12.5px}
+.rlH{display:flex;gap:14px;align-items:center;margin:10px 0 12px}
+.rlH .rlI{width:96px;flex:none;font-size:30px}
+.rlH b{font:700 17px Poppins,sans-serif;display:block}.rlH small{color:var(--mut)}
+@media(min-width:760px){.rlG{grid-template-columns:repeat(3,1fr)}}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
@@ -2958,6 +2974,43 @@ else{
 $('instDlg').innerHTML=h+'<div class="row"><button class="ghost" onclick="instDlg.close()">Fermer</button></div>';$('instDlg').showModal()}
 (function(){var o=menuTog;menuTog=function(e){o(e);try{var m=$('hmenu');if(m&&m.style.display=='block'&&!isApp())m.insertAdjacentHTML('afterbegin','<button onclick="installApp()">'+ic('dl',22)+' Installer l’application</button>')}catch(x){}}})();
 render();
+
+/* ===== v64c : lecture en boucle d'une chanson ===== */
+V.loop=false;try{V.loop=localStorage.getItem('mm_loop')=='1'}catch(e){}
+function loopUI(){var b=$('bloop');if(!b)return;b.classList.toggle('on',!!V.loop);b.setAttribute('aria-pressed',V.loop?'true':'false');b.title=V.loop?'Boucle activée':'Répéter la chanson'}
+function plLoop(){V.loop=!V.loop;try{localStorage.setItem('mm_loop',V.loop?'1':'0')}catch(e){}loopUI();toast(V.loop?'Lecture en boucle activée : la chanson se répète.':'Lecture en boucle désactivée.')}
+(function(){var n=$('bnx');if(n&&!$('bloop')){n.insertAdjacentHTML('afterend','<button id="bloop" onclick="plLoop()" aria-label="Lecture en boucle"><svg viewBox="0 0 24 24" width="24" height="24" fill="currentColor" aria-hidden="true"><path d="M7 7h10v3l4-4-4-4v3H5v6h2V7zm10 10H7v-3l-4 4 4 4v-3h12v-6h-2v4z"/></svg></button>')}
+var o=plEnd;plEnd=function(){if(V.loop){var a=$('au');a.currentTime=0;var q=a.play();if(q&&q.catch)q.catch(function(){});return}o()};loopUI()})();
+
+/* ===== v64c : profil artiste / DJ : Chansons, Singles, EP, Albums ===== */
+V.pfk='all';V.pfr=null;
+(function(){var o=openP;openP=function(id){V.pfk='all';V.pfr=null;return o.apply(this,arguments)}})();
+function pfK(k){V.pfk=k;V.pfr=null;render()}
+function pfR(id){V.pfr=String(id);render();scrollTo(0,0)}
+function pfSong(s){return '<div class="sr"><div class="srCv" '+(s.cv?'data-zoom="'+s.cv+'" ':'')+'style="background:'+(s.cv?'url('+s.cv+') center/cover':cols[s.id%4])+'">'+(s.cv?'':esc(s.t[0]))+'</div><div class="srI"><b>'+esc(s.t)+(s.ft?' feat. '+esc(s.ft):'')+'</b><small>'+ic('pl',14)+' '+kf(s.p||0)+' écoutes</small></div><button class="srP" onclick="play('+s.id+')" aria-label="Écouter">'+ic('pl',24)+'</button><button class="srM" onclick="smOpen('+s.id+')" aria-label="Plus">⋯</button></div>'}
+function pfData(pid){var songs=(S.songs||[]).filter(function(s){return s.st=='ok'&&s.aid==pid}),R={},single=[],ep={},al={};
+(S.rel||[]).forEach(function(x){R[x.id]=x});
+songs.forEach(function(s){var x=s.rid?R[s.rid]:null;if(!x||x.type=='single')single.push(s);else if(x.type=='ep')(ep[x.id]=ep[x.id]||[]).push(s);else(al[x.id]=al[x.id]||[]).push(s)});
+return{all:songs,single:single,ep:ep,al:al,R:R}}
+function pfRels(M,R,lab){var ids=Object.keys(M).sort(function(a,b){return(Date.parse(R[b].created_at)||0)-(Date.parse(R[a].created_at)||0)});
+if(!ids.length)return '<p class="mut">Aucun '+lab+' pour le moment.</p>';
+return '<div class="rlG">'+ids.map(function(id){var x=R[id],n=M[id].length,cv=x.cover_path?PUB('media',x.cover_path):'';
+return '<div class="rlC" onclick="pfR('+id+')"><div class="rlI" style="'+(cv?'background-image:url('+cv+')':'')+'">'+(cv?'':esc((x.title||'?')[0]))+'</div><b>'+esc(x.title)+'</b><small>'+n+' chanson'+(n>1?'s':'')+'</small></div>'}).join('')+'</div>'}
+(function(){var o=renderProfile;renderProfile=function(){o();try{
+var pg=$('prof-pg');if(!pg||!V.aid||(V.ptab||'songs')!='songs')return;
+var p=(S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid});if(!p||isInf(p))return;
+var pf=pg.querySelector('.pf'),box=pf&&pf.nextElementSibling;if(!box)return;
+var D=pfData(p.id),k=V.pfk||'all',ne=Object.keys(D.ep).length,na=Object.keys(D.al).length;
+var T=[['all','Tout ('+D.all.length+')'],['single','Singles ('+D.single.length+')'],['ep','EP ('+ne+')'],['album','Albums ('+na+')']];
+var pills='<div class="pills" style="margin:0 0 12px">'+T.map(function(t){return '<button class="pfp'+(t[0]==k?' on':'')+'" onclick="pfK(\''+t[0]+'\')">'+t[1]+'</button>'}).join('')+'</div>';
+if(k=='all'){box.insertAdjacentHTML('afterbegin',pills);return}
+var h=pills;
+if(k=='single')h+=D.single.map(pfSong).join('')||'<p class="mut">Aucun single pour le moment.</p>';
+else{var M=k=='ep'?D.ep:D.al,lab=k=='ep'?'EP':'album';
+if(V.pfr&&M[V.pfr]){var x=D.R[V.pfr],cv=x.cover_path?PUB('media',x.cover_path):'',L=M[V.pfr].slice().sort(function(a,b){return(a.tn||0)-(b.tn||0)});
+h+='<button class="ghost" style="margin-bottom:4px" onclick="V.pfr=null;render()">← Retour aux '+(k=='ep'?'EP':'albums')+'</button><div class="rlH"><div class="rlI" '+(cv?'data-zoom="'+cv+'" ':'')+'style="'+(cv?'background-image:url('+cv+')':'')+'">'+(cv?'':esc((x.title||'?')[0]))+'</div><div><b>'+esc(x.title)+'</b><small>'+lab.toUpperCase()+' · '+L.length+' chanson'+(L.length>1?'s':'')+'</small></div></div>'+L.map(pfSong).join('')}
+else h+=pfRels(M,D.R,lab)}
+box.innerHTML=h}catch(e){console.error(e)}}})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
