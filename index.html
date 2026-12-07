@@ -838,6 +838,12 @@ header{padding:8px 10px!important}
 .rkS .rkTi{background:rgba(22,199,176,.18);color:var(--g)}
 .rkS small{color:#cfdcde;opacity:1}
 #rkHome .sr{margin-bottom:8px}
+/* ===== v69 : erreurs en rouge + brouillon (Nouvelle sortie) ===== */
+.fErr{border-color:#ff4d4f!important;box-shadow:0 0 0 3px rgba(255,77,79,.30)!important}
+.row.fErr,label.fErr{border:1px solid #ff4d4f;border-radius:12px;padding:8px}
+.errMsg{color:#ff6b6b;font-size:13.5px;font-weight:600;margin:6px 0 2px;line-height:1.35}
+.drInfo{font-size:12.5px;margin:10px 0 0;text-align:center}
+.drInfo a{color:#ff8a8a;font-weight:600}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
@@ -3095,6 +3101,87 @@ L.innerHTML='<div class="row" style="overflow-x:auto;flex-wrap:nowrap;padding-bo
 (T.map(function(x,i){var a=x.p;return '<div class="card song" style="cursor:pointer" onclick="openP(\''+a.id+'\')"><b style="width:28px;font-size:18px">'+(i+1)+'</b><div class="cov" style="border-radius:50%;background:'+avt(a)+'">'+(a.avatar?'':esc((a.name||'?')[0]))+'</div><div><b>'+esc(a.name||'')+vfb(a.id)+'</b><small>'+esc(a.city||'')+'</small></div><div class="r"><b>'+fx(x.n)+'</b><small>abonnés</small></div></div>'}).join('')||'<p class="mut">Aucun artiste suivi pour le moment.</p>')+'<p class="mut"><small>Nombre d’abonnés réels sur ManiMusic.</small></p>';return}
 o.apply(this,arguments);var r=L.querySelector('.row');if(r)r.insertAdjacentHTML('afterbegin','<button class="ghost" style="flex:none" onclick="V.pl=\'mm\';renderRank()">Abonnés ManiMusic</button>')}})();
 (function(){var r=render;render=function(){r();try{renderRkHome()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v69 : Nouvelle sortie : erreurs montrées en rouge + brouillon enregistré (texte, pochette et audio) ===== */
+V.relV=0;V.tkErr={};V.drF=[];V.drCv=null;
+function relTk(i){return document.querySelectorAll('#postSong .trk')[i]||null}
+function relCheck(){var E=[],ps=$('postSong');if(!ps)return E;var sg=NR.t=='single',bt=NR.k=='beat',add=function(el,m){if(el)E.push({el:el,m:m})};
+if(!(NR.ti||'').trim())add($('rtt'),'Écrivez le titre de la sortie.');
+if(!T.sc){var cv=ps.querySelector('.cvP');add(cv&&cv.parentElement,'Ajoutez la pochette (photo carrée) : c’est obligatoire.')}
+var y=parseInt(NR.yr);if(!(y>=1990&&y<=new Date().getFullYear()+1))add($('ryr'),'Indiquez l’année de sortie.');
+if(!NR.sty)add($('rsty'),'Choisissez le style.');
+NR.tr.forEach(function(t,i){var tk=relTk(i);if(!tk)return;var lb=sg?'':'Titre '+(i+1)+' : ';
+if(!t.f)add(tk.querySelector('input[type=file]'),(V.tkErr||{})[i]?lb+V.tkErr[i]:(sg?'Ajoutez le fichier audio.':'Titre '+(i+1)+' : ajoutez le fichier audio.'));
+if(!sg&&!(t.t||'').trim())add(tk.querySelector('input[maxlength="100"]'),'Titre '+(i+1)+' : écrivez le nom de la chanson.');
+if((t.d||'').trim().length<10)add(tk.querySelector('textarea'),(sg?'D':'Titre '+(i+1)+' : d')+'écrivez de quoi parle la chanson (10 lettres au moins).')});
+if(bt){var pc=parseInt(NR.pq);if(!(pc>=500&&pc<=1000000))add(ps.querySelector('input[type=number]:not(#ryr)'),'Fixez le prix du beat : de 500 à 1 000 000 FC.')}
+if(NR.sm=='plan'){var ms=new Date(NR.sd).getTime();if(!NR.sd||isNaN(ms))add($('rsd'),'Choisissez le jour et l’heure de sortie.');else if(ms<Date.now()+3e5)add($('rsd'),'La date de sortie doit être au moins 5 minutes dans le futur.')}
+if(!NR.so){var cb=ps.querySelector('input[type=checkbox]');add(cb&&cb.parentElement,'Cochez la certification : vous êtes le créateur.')}
+return E}
+function relMark(scroll){var ps=$('postSong');if(!ps)return 0;
+ps.querySelectorAll('.errMsg').forEach(function(e){e.remove()});ps.querySelectorAll('.fErr').forEach(function(e){e.classList.remove('fErr')});
+var E=relCheck();E.forEach(function(x){x.el.classList.add('fErr');x.el.insertAdjacentHTML('afterend','<p class="errMsg">'+esc(x.m)+'</p>')});
+if(scroll&&E.length){var el=E[0].el;try{el.scrollIntoView({behavior:'smooth',block:'center'});if(el.focus&&el.type!='file'&&el.tagName!='DIV'&&el.tagName!='LABEL')el.focus({preventScroll:true})}catch(e){}}
+return E.length}
+(function(){var o=postRelease;postRelease=function(){
+if(ME&&ME.role=='artist'){V.relV=1;var n=relMark(true);if(n){toast(n+' élément'+(n>1?'s':'')+' à corriger : voir en rouge.');return}}
+var r=o.apply(this,arguments);
+Promise.resolve(r).then(function(){if(!NR.ti&&!T.sc&&NR.tr.length<=1&&!(NR.tr[0]&&NR.tr[0].f)){V.relV=0;V.tkErr={};drClear()}});return r}})();
+(function(){var o=trkFile;trkFile=function(i,inp){var f=inp.files[0],bad=null;
+if(f){if(!okAudio(f))bad='Format non pris en charge. Utilisez un fichier MP3 ou M4A.';else if(f.size>10*1024*1024)bad='Fichier trop lourd ('+(f.size/1048576).toFixed(1).replace('.',',')+' Mo) : 10 Mo maximum. Utilisez un MP3 plus léger.'}
+V.tkErr=V.tkErr||{};V.tkErr[i]=bad;var r=o.apply(this,arguments);if(bad){V.relV=1;relMark(true)}return r}})();
+(function(){var o=trkDel;trkDel=function(){V.tkErr={};V.drF=[];return o.apply(this,arguments)}})();
+
+/* --- Brouillon : texte dans le téléphone (localStorage), pochette et audio dans IndexedDB --- */
+function idb(){return new Promise(function(res,rej){try{var q=indexedDB.open('mm_drafts',1);q.onupgradeneeded=function(){q.result.createObjectStore('f')};q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}}catch(e){rej(e)}})}
+function idbP(k,b){return idb().then(function(d){return new Promise(function(res,rej){var t=d.transaction('f','readwrite');t.objectStore('f').put(b,k);t.oncomplete=function(){res()};t.onerror=t.onabort=function(){rej(t.error)}})})}
+function idbG(k){return idb().then(function(d){return new Promise(function(res,rej){var q=d.transaction('f').objectStore('f').get(k);q.onsuccess=function(){res(q.result)};q.onerror=function(){rej(q.error)}})})}
+function idbD(pre){return idb().then(function(d){return new Promise(function(res){var t=d.transaction('f','readwrite');t.objectStore('f').delete(IDBKeyRange.bound(pre,pre+'\uffff'));t.oncomplete=t.onerror=function(){res()}})})}
+function drKey(){return 'mm_draft_'+(ME?ME.id:'x')}
+function drMeta(){if(!ME)return null;try{return JSON.parse(localStorage.getItem(drKey())||'null')}catch(e){return null}}
+function drHas(){return !!((NR.ti||'').trim()||T.sc||(NR.tr||[]).some(function(t){return t.f||(t.t||'').trim()||(t.ft||'').trim()||(t.d||'').trim()}))}
+function drInfoUpd(){var e=document.querySelector('#postSong .drInfo');if(!e)return;var m=drMeta();
+e.innerHTML=m?'Brouillon enregistré à '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · <a href="#" onclick="drDel();return false">Supprimer le brouillon</a>':'Vous pouvez quitter et revenir plus tard : touchez « Enregistrer le brouillon ». L’enregistrement se fait aussi tout seul.'}
+function drBoxR(){var el=$('drBox');if(!el){var p=$('prof');if(!p)return;p.insertAdjacentHTML('beforebegin','<div id="drBox"></div>');el=$('drBox')}
+var m=(ME&&ME.role=='artist'&&!isInf(ME))?drMeta():null;
+el.innerHTML=m?'<div class="card"><b>Brouillon en cours</b><p class="mut" style="margin:4px 0 10px">« '+esc(m.ti||'Sans titre')+' » · enregistré le '+dtl(m.ts)+'</p><button style="width:100%" onclick="openSong()">Continuer mon brouillon</button></div>':''}
+async function drSave(manual){if(!ME||ME.role!='artist'||isInf(ME))return;if(V.drB){if(manual)toast('Enregistrement en cours…');return}
+if(!drHas()){if(manual)toast('Rien à enregistrer pour le moment.');return}
+V.drB=1;var warn=false,pre='u'+ME.id+':';
+try{var m={t:NR.t,k:NR.k,ti:NR.ti,pq:NR.pq,sm:NR.sm,sd:NR.sd,so:NR.so,yr:NR.yr,sty:NR.sty,ts:Date.now(),tr:[],cv:null};
+try{if(T.sc){if(V.drCv!==T.sc){await idbP(pre+'cover',T.sc);V.drCv=T.sc}m.cv={n:T.sc.name||'photo.jpg',ty:T.sc.type||'image/jpeg'}}}catch(e){warn=true;V.drCv=null}
+for(var i=0;i<NR.tr.length;i++){var t=NR.tr[i],x={t:t.t||'',ft:t.ft||'',d:t.d||'',f:null};
+if(t.f){try{if(V.drF[i]!==t.f){await idbP(pre+'t'+i,t.f);V.drF[i]=t.f}x.f={n:t.f.name,ty:t.f.type||'audio/mpeg'}}catch(e){warn=true;V.drF[i]=null}}
+m.tr.push(x)}
+localStorage.setItem(drKey(),JSON.stringify(m));
+if(manual)toast(warn?'Brouillon enregistré, mais sans les fichiers (espace insuffisant) : vous devrez les choisir de nouveau.':'Brouillon enregistré ✓ Vous pouvez quitter l’application et revenir plus tard.')}
+catch(e){if(manual)toast('Brouillon non enregistré : '+(e.message||e))}
+V.drB=0;drInfoUpd();drBoxR()}
+function drAuto(){if(!ME||ME.role!='artist'||isInf(ME))return;clearTimeout(V.drT);V.drT=setTimeout(function(){if(drHas())drSave(false)},1500)}
+async function drLoad(){var m=drMeta();if(!m||!ME)return null;var pre='u'+ME.id+':',miss=0,n=Math.max(1,(m.tr||[]).length);
+NR.t=m.t||'single';NR.k=m.k||'song';NR.ti=m.ti||'';NR.pq=m.pq||'';NR.sm=m.sm||'now';NR.sd=m.sd||'';NR.so=!!m.so;NR.yr=m.yr||String(new Date().getFullYear());NR.sty=m.sty||'';
+NR.tr.forEach(function(t){if(t.u)URL.revokeObjectURL(t.u)});NR.tr=[];
+for(var i=0;i<n;i++){var x=(m.tr||[])[i]||{},t=newTr();t.t=x.t||'';t.ft=x.ft||'';t.d=x.d||'';
+if(x.f){try{var b=await idbG(pre+'t'+i);if(b){t.f=new File([b],x.f.n||'audio.mp3',{type:x.f.ty||b.type});t.u=URL.createObjectURL(t.f)}else miss++}catch(e){miss++}}
+NR.tr.push(t)}
+if(m.cv){try{var cb=await idbG(pre+'cover');if(cb){T.sc=new File([cb],m.cv.n||'photo.jpg',{type:m.cv.ty||cb.type});if(NR.cu)URL.revokeObjectURL(NR.cu);NR.cu=URL.createObjectURL(T.sc);V.drCv=T.sc}else miss++}catch(e){miss++}}
+V.drF=NR.tr.map(function(t){return t.f});return{miss:miss}}
+async function drRestore(){if(!ME||ME.role!='artist'||isInf(ME)||drHas()||!drMeta())return null;try{return await drLoad()}catch(e){return null}}
+async function drClear(){try{localStorage.removeItem(drKey())}catch(e){}try{if(ME)await idbD('u'+ME.id+':')}catch(e){}V.drF=[];V.drCv=null;drInfoUpd();drBoxR()}
+async function drDel(){if(!confirm('Supprimer ce brouillon ? Le titre, la pochette et les fichiers audio enregistrés seront effacés.'))return;
+await drClear();NR.tr.forEach(function(t){if(t.u)URL.revokeObjectURL(t.u)});if(NR.cu)URL.revokeObjectURL(NR.cu);NR={t:'single',k:'song',tr:[newTr()],ti:'',pq:'',sm:'now',sd:'',so:false};T.sc=null;V.relV=0;V.tkErr={};relUI();toast('Brouillon supprimé.')}
+(function(){var o=openSong;openSong=function(){var a=arguments,s=this;if(!ME||ME.role!='artist'||isInf(ME))return o.apply(s,a);
+return drRestore().then(function(r){var x=o.apply(s,a);if(r)toast(r.miss?'Brouillon rétabli. Choisissez de nouveau les fichiers manquants.':'Brouillon rétabli ✓ Terminez et envoyez, ou continuez plus tard.');return x})}})();
+function relExtra(){var ps=$('postSong');if(!ps)return;var rw=ps.querySelector(':scope>.row:last-child');if(!rw)return;
+if(!rw.querySelector('.drB'))rw.insertAdjacentHTML('beforeend','<button type="button" class="ghost drB" onclick="drSave(true)">Enregistrer le brouillon</button>');
+if(!ps.querySelector('.drInfo'))rw.insertAdjacentHTML('afterend','<p class="mut drInfo"></p>');
+if(!ps._v69){ps._v69=1;var h=function(){if(V.relV)relMark(false);drAuto()};ps.addEventListener('input',h);ps.addEventListener('change',h)}
+drInfoUpd();if(V.relV)relMark(false);drAuto()}
+(function(){var o=relUI;relUI=function(){o.apply(this,arguments);try{relExtra()}catch(e){console.error(e)}}})();
+document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(V.drT);if(ME&&ME.role=='artist'&&drHas())drSave(false)}});
+window.addEventListener('pagehide',function(){if(ME&&ME.role=='artist'&&drHas())drSave(false)});
+(function(){var r=render;render=function(){r();try{drBoxR()}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
