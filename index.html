@@ -844,6 +844,8 @@ header{padding:8px 10px!important}
 .errMsg{color:#ff6b6b;font-size:13.5px;font-weight:600;margin:6px 0 2px;line-height:1.35}
 .drInfo{font-size:12.5px;margin:10px 0 0;text-align:center}
 .drInfo a{color:#ff8a8a;font-weight:600}
+.drOk{color:#2ee66b;background:rgba(46,230,107,.12);border:1px solid rgba(46,230,107,.5);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center;margin:10px 0 0;line-height:1.4}
+.drOk a{color:#ff8a8a}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
@@ -3142,22 +3144,24 @@ function drKey(){return 'mm_draft_'+(ME?ME.id:'x')}
 function drMeta(){if(!ME)return null;try{return JSON.parse(localStorage.getItem(drKey())||'null')}catch(e){return null}}
 function drHas(){return !!((NR.ti||'').trim()||T.sc||(NR.tr||[]).some(function(t){return t.f||(t.t||'').trim()||(t.ft||'').trim()||(t.d||'').trim()}))}
 function drInfoUpd(){var e=document.querySelector('#postSong .drInfo');if(!e)return;var m=drMeta();
+if(V.drOk&&m){e.className='drInfo drOk';e.innerHTML='✓ Votre brouillon a été enregistré à '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+'.<br><span style="font-weight:400">Vous pouvez quitter l’application. Vous le retrouverez dans « Compte » et sur votre profil.</span><br><a href="#" onclick="drDel();return false">Supprimer le brouillon</a>';return}
+e.className='mut drInfo';
 e.innerHTML=m?'Brouillon enregistré à '+new Date(m.ts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'})+' · <a href="#" onclick="drDel();return false">Supprimer le brouillon</a>':'Vous pouvez quitter et revenir plus tard : touchez « Enregistrer le brouillon ». L’enregistrement se fait aussi tout seul.'}
 function drBoxR(){var el=$('drBox');if(!el){var p=$('prof');if(!p)return;p.insertAdjacentHTML('beforebegin','<div id="drBox"></div>');el=$('drBox')}
 var m=(ME&&ME.role=='artist'&&!isInf(ME))?drMeta():null;
 el.innerHTML=m?'<div class="card"><b>Brouillon en cours</b><p class="mut" style="margin:4px 0 10px">« '+esc(m.ti||'Sans titre')+' » · enregistré le '+dtl(m.ts)+'</p><button style="width:100%" onclick="openSong()">Continuer mon brouillon</button></div>':''}
 async function drSave(manual){if(!ME||ME.role!='artist'||isInf(ME))return;if(V.drB){if(manual)toast('Enregistrement en cours…');return}
 if(!drHas()){if(manual)toast('Rien à enregistrer pour le moment.');return}
-V.drB=1;var warn=false,pre='u'+ME.id+':';
+V.drB=1;if(manual)clearTimeout(V.drT);var warn=false,pre='u'+ME.id+':';
 try{var m={t:NR.t,k:NR.k,ti:NR.ti,pq:NR.pq,sm:NR.sm,sd:NR.sd,so:NR.so,yr:NR.yr,sty:NR.sty,ts:Date.now(),tr:[],cv:null};
 try{if(T.sc){if(V.drCv!==T.sc){await idbP(pre+'cover',T.sc);V.drCv=T.sc}m.cv={n:T.sc.name||'photo.jpg',ty:T.sc.type||'image/jpeg'}}}catch(e){warn=true;V.drCv=null}
 for(var i=0;i<NR.tr.length;i++){var t=NR.tr[i],x={t:t.t||'',ft:t.ft||'',d:t.d||'',f:null};
 if(t.f){try{if(V.drF[i]!==t.f){await idbP(pre+'t'+i,t.f);V.drF[i]=t.f}x.f={n:t.f.name,ty:t.f.type||'audio/mpeg'}}catch(e){warn=true;V.drF[i]=null}}
 m.tr.push(x)}
-localStorage.setItem(drKey(),JSON.stringify(m));
-if(manual)toast(warn?'Brouillon enregistré, mais sans les fichiers (espace insuffisant) : vous devrez les choisir de nouveau.':'Brouillon enregistré ✓ Vous pouvez quitter l’application et revenir plus tard.')}
+localStorage.setItem(drKey(),JSON.stringify(m));V.drOk=(manual&&!warn)?1:0;
+if(manual)toast(warn?'Brouillon enregistré, mais sans les fichiers (espace insuffisant) : vous devrez les choisir de nouveau.':'✓ Votre brouillon a été enregistré. Vous pouvez quitter l’application.')}
 catch(e){if(manual)toast('Brouillon non enregistré : '+(e.message||e))}
-V.drB=0;drInfoUpd();drBoxR()}
+V.drB=0;drInfoUpd();drBoxR();if(manual&&V.drOk){var ee=document.querySelector('#postSong .drInfo');if(ee&&ee.scrollIntoView)ee.scrollIntoView({block:'nearest',behavior:'smooth'})}}
 function drAuto(){if(!ME||ME.role!='artist'||isInf(ME))return;clearTimeout(V.drT);V.drT=setTimeout(function(){if(drHas())drSave(false)},1500)}
 async function drLoad(){var m=drMeta();if(!m||!ME)return null;var pre='u'+ME.id+':',miss=0,n=Math.max(1,(m.tr||[]).length);
 NR.t=m.t||'single';NR.k=m.k||'song';NR.ti=m.ti||'';NR.pq=m.pq||'';NR.sm=m.sm||'now';NR.sd=m.sd||'';NR.so=!!m.so;NR.yr=m.yr||String(new Date().getFullYear());NR.sty=m.sty||'';
@@ -3170,18 +3174,26 @@ V.drF=NR.tr.map(function(t){return t.f});return{miss:miss}}
 async function drRestore(){if(!ME||ME.role!='artist'||isInf(ME)||drHas()||!drMeta())return null;try{return await drLoad()}catch(e){return null}}
 async function drClear(){try{localStorage.removeItem(drKey())}catch(e){}try{if(ME)await idbD('u'+ME.id+':')}catch(e){}V.drF=[];V.drCv=null;drInfoUpd();drBoxR()}
 async function drDel(){if(!confirm('Supprimer ce brouillon ? Le titre, la pochette et les fichiers audio enregistrés seront effacés.'))return;
-await drClear();NR.tr.forEach(function(t){if(t.u)URL.revokeObjectURL(t.u)});if(NR.cu)URL.revokeObjectURL(NR.cu);NR={t:'single',k:'song',tr:[newTr()],ti:'',pq:'',sm:'now',sd:'',so:false};T.sc=null;V.relV=0;V.tkErr={};relUI();toast('Brouillon supprimé.')}
+await drClear();NR.tr.forEach(function(t){if(t.u)URL.revokeObjectURL(t.u)});if(NR.cu)URL.revokeObjectURL(NR.cu);NR={t:'single',k:'song',tr:[newTr()],ti:'',pq:'',sm:'now',sd:'',so:false};T.sc=null;V.relV=0;V.tkErr={};relUI();render();toast('Brouillon supprimé.')}
 (function(){var o=openSong;openSong=function(){var a=arguments,s=this;if(!ME||ME.role!='artist'||isInf(ME))return o.apply(s,a);
 return drRestore().then(function(r){var x=o.apply(s,a);if(r)toast(r.miss?'Brouillon rétabli. Choisissez de nouveau les fichiers manquants.':'Brouillon rétabli ✓ Terminez et envoyez, ou continuez plus tard.');return x})}})();
 function relExtra(){var ps=$('postSong');if(!ps)return;var rw=ps.querySelector(':scope>.row:last-child');if(!rw)return;
 if(!rw.querySelector('.drB'))rw.insertAdjacentHTML('beforeend','<button type="button" class="ghost drB" onclick="drSave(true)">Enregistrer le brouillon</button>');
 if(!ps.querySelector('.drInfo'))rw.insertAdjacentHTML('afterend','<p class="mut drInfo"></p>');
-if(!ps._v69){ps._v69=1;var h=function(){if(V.relV)relMark(false);drAuto()};ps.addEventListener('input',h);ps.addEventListener('change',h)}
+if(!ps._v69){ps._v69=1;var h=function(){V.drOk=0;if(V.relV)relMark(false);drAuto()};ps.addEventListener('input',h);ps.addEventListener('change',h)}
 drInfoUpd();if(V.relV)relMark(false);drAuto()}
 (function(){var o=relUI;relUI=function(){o.apply(this,arguments);try{relExtra()}catch(e){console.error(e)}}})();
 document.addEventListener('visibilitychange',function(){if(document.hidden){clearTimeout(V.drT);if(ME&&ME.role=='artist'&&drHas())drSave(false)}});
 window.addEventListener('pagehide',function(){if(ME&&ME.role=='artist'&&drHas())drSave(false)});
 (function(){var r=render;render=function(){r();try{drBoxR()}catch(e){console.error(e)}}})();
+render();
+
+/* ===== v70 : brouillon visible sur son profil ===== */
+(function(){var o=renderProfile;renderProfile=function(){o();try{
+var pg=$('prof-pg');if(!pg||!ME||!V.aid||V.aid!=ME.id||ME.role!='artist'||isInf(ME))return;
+if((V.ptab||'songs')!='songs'||(V.pfk&&V.pfk!='all'))return;var m=drMeta();if(!m)return;
+var pf=pg.querySelector('.pf'),box=pf&&pf.nextElementSibling;if(!box)return;
+box.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:#ffb300"><span class="tag" style="background:#ffb300;color:#2a1a00">Brouillon</span><b style="display:block;margin-top:6px">« '+esc(m.ti||'Sans titre')+' »</b><p class="mut" style="margin:4px 0 10px">'+(RTY[m.t]?RTY[m.t].n:'Sortie')+' · '+((m.tr||[]).length)+' titre'+((m.tr||[]).length>1?'s':'')+' · enregistré le '+dtl(m.ts)+'</p><div class="row" style="margin:0"><button style="flex:1" onclick="openSong()">Corriger et publier</button><button class="no" onclick="drDel()">Supprimer</button></div></div>')}catch(e){console.error(e)}}})();
 render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
