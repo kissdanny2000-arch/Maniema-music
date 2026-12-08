@@ -3196,6 +3196,46 @@ var pf=pg.querySelector('.pf'),box=pf&&pf.nextElementSibling;if(!box)return;
 box.insertAdjacentHTML('afterbegin','<div class="card" style="border-color:#ffb300"><span class="tag" style="background:#ffb300;color:#2a1a00">Brouillon</span><b style="display:block;margin-top:6px">« '+esc(m.ti||'Sans titre')+' »</b><p class="mut" style="margin:4px 0 10px">'+(RTY[m.t]?RTY[m.t].n:'Sortie')+' · '+((m.tr||[]).length)+' titre'+((m.tr||[]).length>1?'s':'')+' · enregistré le '+dtl(m.ts)+'</p><div class="row" style="margin:0"><button style="flex:1" onclick="openSong()">Corriger et publier</button><button class="no" onclick="drDel()">Supprimer</button></div></div>')}catch(e){console.error(e)}}})();
 render();
 
+/* ===== v71 : Mes services et tarifs (réservation d'artistes, DJ et influenceurs). Nécessite le script booking ===== */
+S.bs=S.bs||[];V.bsOk=null;V.bsK=null;V.bse=null;
+var BSK=['Mariage','Anniversaire','Concert privé','Fête','Animation','Danse','DJ','Groupe musical','Autre'];
+(function(){var h=$('mineH')||$('mine');if(h&&!$('bsBox'))h.insertAdjacentHTML('beforebegin','<div id="bsBox"></div>');
+if(!$('bsDlg'))document.body.insertAdjacentHTML('beforeend','<dialog id="bsDlg" style="width:min(92vw,420px)"><div id="bs-l"></div></dialog>')})();
+async function loadBS(){if(!ME||ME.role!='artist'){S.bs=[];V.bsOk=null;return}
+try{var r=await SB.from('booking_services').select('*').eq('artist_id',ME.id).order('created_at',{ascending:false});if(r.error){V.bsOk=false;S.bs=[];return}S.bs=r.data||[];V.bsOk=true}catch(e){V.bsOk=false;S.bs=[]}}
+function bsDur(m){m=+m;if(!m)return '';return m>=60?Math.floor(m/60)+' h'+(m%60?' '+(m%60)+' min':''):m+' min'}
+function renderBsBox(){var el=$('bsBox');if(!el)return;
+if(!ME||ME.role!='artist'){el.innerHTML='';return}
+var h='<div class="card"><b>Mes services et tarifs</b><p class="mut" style="margin:4px 0 10px">Fixez vos prix de réservation (concerts, mariages, animations…). Vos services actifs apparaissent dans la rubrique Services pour les clients.</p>';
+if(V.bsOk===null){el.innerHTML=h+'<p class="mut">Chargement…</p></div>';return}
+if(V.bsOk===false){el.innerHTML=h+'<p class="mut">Cette fonction sera disponible dès que le script de réservation sera exécuté.</p></div>';return}
+h+=S.bs.map(function(x){var tg='<span class="tag">'+(x.active?'Actif':'Désactivé')+'</span>'+(x.suspended?'<span class="tag" style="background:#ffb300;color:#2a1a00">Suspendu par ManiMusic</span>':'');
+return '<div class="pay" style="align-items:flex-start"><span style="min-width:0"><b>'+esc(x.title)+'</b><br><small class="mut">'+esc(x.kind)+' · '+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+(x.duration_min?' · '+bsDur(x.duration_min):'')+'</small><br>'+tg+'</span></div><div class="row" style="margin:6px 0 12px"><button class="ghost" onclick="bsOpen('+x.id+')">Modifier</button><button class="ghost" onclick="bsTog('+x.id+','+(!x.active)+')">'+(x.active?'Désactiver':'Activer')+'</button><button class="no" onclick="bsDel('+x.id+')">Supprimer</button></div>'}).join('')||'<p class="mut">Aucun service pour le moment. Touchez « Ajouter un service ».</p>';
+el.innerHTML=h+'<div class="row"><button style="width:100%" onclick="bsOpen()">＋ Ajouter un service</button></div></div>'}
+function bsOpen(id){var x=id?S.bs.find(function(o){return o.id==id}):null;V.bse=x?x.id:null;var k=x?x.kind:'Mariage',L=BSK.slice();if(L.indexOf(k)<0)L.push(k);
+$('bs-l').innerHTML='<h2 style="font-size:20px;margin:0 0 6px">'+(x?'Modifier le service':'Nouveau service')+'</h2>'+
+'<label for="bsk">Type de prestation</label><select id="bsk">'+L.map(function(o){return '<option'+(o==k?' selected':'')+'>'+esc(o)+'</option>'}).join('')+'</select>'+
+'<label for="bst">Nom du service</label><input id="bst" maxlength="80" placeholder="Ex. Prestation mariage" value="'+esc(x?x.title:'')+'">'+
+'<label for="bsp">Prix en dollars ($)</label><input id="bsp" type="number" inputmode="decimal" step="any" value="'+(x&&!x.on_request?x.price_usd:'')+'"'+(x&&x.on_request?' disabled':'')+'>'+
+'<label style="display:flex;gap:8px;align-items:flex-start"><input id="bsr" type="checkbox" style="width:auto;margin-top:4px"'+(x&&x.on_request?' checked':'')+' onchange="$(\'bsp\').disabled=this.checked"> Prix sur demande (vous fixerez le prix en acceptant la demande)</label>'+
+'<label for="bsd">Durée de la prestation en minutes (facultatif)</label><input id="bsd" type="number" inputmode="numeric" placeholder="Ex. 30" value="'+(x&&x.duration_min?x.duration_min:'')+'">'+
+'<label for="bsx">Description</label><textarea id="bsx" rows="3" maxlength="1000">'+esc(x&&x.description||'')+'</textarea>'+
+'<label for="bsc">Conditions particulières</label><textarea id="bsc" rows="3" maxlength="1000" placeholder="Ex. transport à la charge du client">'+esc(x&&x.conditions||'')+'</textarea>'+
+'<div class="row"><button onclick="bsSave()">Enregistrer</button><button class="ghost" onclick="$(\'bsDlg\').close()">Annuler</button></div>';$('bsDlg').showModal()}
+function bsSave(){var k=$('bsk').value,t=$('bst').value.trim(),on=$('bsr').checked,p=parseFloat($('bsp').value),d=parseInt($('bsd').value),ds=$('bsx').value.trim(),cd=$('bsc').value.trim();
+if(t.length<3)return toast('Donnez un nom à votre service (3 lettres minimum).');
+if(!on&&!(p>0&&p<=100000))return toast('Fixez un prix en dollars, ou cochez « Prix sur demande ».');
+if($('bsd').value&&!(d>=5&&d<=1440))return toast('Durée : de 5 à 1 440 minutes.');
+var row={kind:k,title:t,on_request:on,price_usd:on?null:Math.round(p*100)/100,duration_min:d>0?d:null,description:ds||null,conditions:cd||null};
+return busy(async function(){var r=V.bse?await SB.from('booking_services').update(row).eq('id',V.bse).eq('artist_id',ME.id).select('id'):await SB.from('booking_services').insert(Object.assign({artist_id:ME.id},row)).select('id');
+if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Refusé par la base.');$('bsDlg').close();await loadBS();render();toast('Service enregistré ✓')})}
+function bsTog(id,v){return busy(async function(){var r=await SB.from('booking_services').update({active:v}).eq('id',id).eq('artist_id',ME.id).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Refusé par la base.');await loadBS();render();toast(v?'Service activé : il apparaît dans Services.':'Service désactivé : il n’apparaît plus dans Services.')})}
+function bsDel(id){if(!confirm('Supprimer ce service ? Les réservations déjà faites ne sont pas touchées.'))return;
+return busy(async function(){var r=await SB.from('booking_services').delete().eq('id',id).eq('artist_id',ME.id).select('id');if(r.error)throw r.error;await loadBS();render();toast('Service supprimé.')})}
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadBS();render()}})();
+(function(){var r=render;render=function(){r();try{var k=ME?ME.id:'x';if(V.bsK!==k){V.bsK=k;loadBS().then(function(){render()})}renderBsBox()}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
