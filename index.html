@@ -3349,6 +3349,95 @@ function mbCancel(id){if(!confirm('Annuler cette demande de réservation ?'))ret
 (function(){var r=render;render=function(){r();try{if(V.bkK!==(ME?ME.id:'x')){V.bkK=ME?ME.id:'x';loadBK().then(function(){render()})}renderBkBoxes()}catch(e){console.error(e)}}})();
 setInterval(function(){if(ME&&ME.role!='admin'&&!document.hidden&&!document.querySelector('dialog[open]')){loadBK().then(renderBkBoxes)}},60000);
 
+
+/* ===== v75 : acompte (étape 6) + administration des réservations (étape 7) ===== */
+S.bkA=S.bkA||[];S.bsAll=S.bsAll||[];V.bdB=0;V.bdId=null;V.bkaAll=false;V.bksAll=false;
+(function(){if(!$('bdDlg'))document.body.insertAdjacentHTML('beforeend','<dialog id="bdDlg" style="width:min(92vw,420px);padding:22px 20px 20px"><div id="bd-l"></div></dialog>');
+var a=$('a-stats');if(a&&!$('bkAdm'))a.insertAdjacentHTML('afterend','<div class="card" id="bkAdm" style="display:none"><b>Réservations</b><div id="bkAdmB" style="margin-top:8px"></div></div><div class="card" id="bkCfgCard" style="display:none"><b>Réservations : commission et acompte</b><div id="bkCfgB" style="margin-top:8px"></div></div><div class="card" id="bkSvcCard" style="display:none"><b>Services de réservation des artistes</b><div id="bkSvcB" style="margin-top:8px"></div></div>');
+AGID.bkAdm='val';AGID.bkCfgCard='srv';AGID.bkSvcCard='srv'})();
+async function bkCfg(f){if(V.bkc&&!f)return V.bkc;try{var r=await SB.from('booking_cfg').select('*').eq('id',1).maybeSingle();if(r.data)V.bkc=r.data}catch(e){}return V.bkc}
+async function loadBK(){if(!ME){S.bk=[];S.bkA=[];V.bkOk=null;return}
+if(ME.role=='admin'){try{var r=await SB.from('bookings').select('*').order('created_at',{ascending:false});S.bkA=r.error?[]:(r.data||[]);V.bkOk=!r.error;
+var s=await SB.from('booking_services').select('*').order('created_at',{ascending:false});S.bsAll=s.error?[]:(s.data||[]);await bkCfg(true)}catch(e){V.bkOk=false}S.bk=[];return}
+try{var r2=await SB.from('bookings').select('*').order('created_at',{ascending:false});if(r2.error){V.bkOk=false;S.bk=[];return}S.bk=(r2.data||[]).filter(function(b){return b.client_id==ME.id||b.artist_id==ME.id});V.bkOk=true}catch(e){V.bkOk=false;S.bk=[]}}
+/* --- carte d'une réservation (client / artiste) avec acompte --- */
+function mbCard(b){var art=b.artist_id==ME.id,u=function(n){return n==null?'—':svUsd(+n)},w=String(b.phone||'').replace(/\D/g,'');if(w.indexOf('0')==0)w='243'+w.slice(1);
+var h='<div class="card" id="mbc'+b.id+'" style="margin-bottom:10px'+(V.mbF==b.id?';border-color:var(--g)':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">'+esc(b.service_title)+'</b><span class="tag" style="flex:none">'+BKST[b.status]+'</span></div>'+
+'<p class="mut" style="margin:4px 0">'+(art?'Demandée par <b style="color:#fff">'+esc(b.client_name)+'</b>':'Artiste : <b style="color:#fff">'+esc(mbName(b.artist_id))+'</b>')+' · '+esc(b.event_type)+'</p>'+
+'<p style="margin:4px 0;font-size:14px">'+esc(mbDate(b.event_date))+(b.event_time?' à '+esc(b.event_time):'')+'<br>Lieu : '+esc(b.place)+'</p>'+(b.notes?'<p class="mut" style="margin:4px 0;font-size:13px;overflow-wrap:anywhere">'+esc(b.notes)+'</p>':'')+
+'<p style="margin:6px 0;font-size:14px">'+(b.price_usd==null?'Prix : <b>à fixer par l’artiste</b>':art?'Prix : <b>'+u(b.price_usd)+'</b> · Vous recevez : <b style="color:var(--g)">'+u(b.artist_net_usd)+'</b>':'Total à payer : <b style="color:var(--g)">'+u(b.total_client_usd)+'</b> · Acompte : <b>'+u(b.deposit_usd)+'</b>')+'</p>'+
+((b.status=='no'||b.status=='cancel')&&b.why?'<p class="mut" style="margin:4px 0">Motif : '+esc(b.why)+'</p>':'');
+var bt='';
+if(art&&b.status=='wait'){if(b.on_request)h+='<label for="mbp'+b.id+'">Votre prix pour cette prestation ($)</label><input id="mbp'+b.id+'" type="number" inputmode="decimal" step="any" placeholder="Ex. 150">';
+bt='<button onclick="mbAcc('+b.id+','+(b.on_request?1:0)+')">Accepter</button><button class="no" onclick="mbNo('+b.id+')">Refuser</button>'}
+if(art&&b.status=='acc')h+='<p class="mut" style="margin:4px 0;font-size:13px">En attente de l’acompte du client.</p>';
+if(art&&b.status=='dep')h+='<p class="mut" style="margin:4px 0;font-size:13px">Acompte reçu par ManiMusic : confirmation bientôt.</p>';
+if(art&&b.status=='conf')bt='<button onclick="mbSet('+b.id+',\'done\')">Marquer comme terminée</button>';
+if(!art){if(b.status=='acc'&&!b.dep_proof){bt='<button onclick="bdOpen('+b.id+')">Envoyer l’acompte ('+u(b.deposit_usd)+')</button>'}
+if(b.status=='acc'&&b.dep_proof)h+='<p style="margin:4px 0;font-size:13px;color:var(--g)">Acompte envoyé : ManiMusic le vérifie.</p>';
+if(b.status=='dep')h+='<p style="margin:4px 0;font-size:13px;color:var(--g)">Acompte bien reçu. Votre réservation sera confirmée très bientôt.</p>';
+if(b.status=='conf')h+='<p style="margin:4px 0;font-size:13px;color:var(--g)">Réservation confirmée ✓</p>';
+if(b.status=='wait'||b.status=='acc')bt+='<button class="no" onclick="mbCancel('+b.id+')">Annuler ma demande</button>'}
+if(art&&w.length>=8)bt+='<button class="ghost" onclick="window.open(\'https://wa.me/'+w+'\',\'_blank\')">WhatsApp</button>';
+return h+(bt?'<div class="row">'+bt+'</div>':'')+'</div>'}
+/* --- acompte du client --- */
+function bdOpen(id){var b=S.bk.find(function(x){return x.id==id});if(!b||b.status!='acc')return;V.bdId=id;
+$('bd-l').innerHTML='<h2 style="font-size:20px;margin:0 0 4px">Envoyer l’acompte</h2><p class="mut" style="margin:0 0 8px">'+esc(b.service_title)+' · acompte de <b style="color:#fff">'+svUsd(+b.deposit_usd)+'</b> (30 % environ du total).</p>'+
+'<label for="bdc">Payer en</label><select id="bdc" onchange="bdUp()"><option value="CDF">Francs congolais (FC)</option><option value="USD">Dollars ($)</option></select>'+
+'<label for="bdo">Votre réseau mobile money</label><select id="bdo" onchange="bdUp()">'+Object.keys(NUM).map(function(k){return '<option>'+k+'</option>'}).join('')+'</select>'+
+'<div class="card" id="bdn" style="margin-top:8px"></div>'+
+'<label for="bdp">Numéro avec lequel vous payez</label><input id="bdp" inputmode="tel" placeholder="+243 …">'+
+'<label for="bdr">Référence du SMS (facultatif)</label><input id="bdr">'+
+'<label for="bdf">Capture du transfert (obligatoire)</label><input id="bdf" type="file" accept="image/*">'+
+'<div class="row"><button onclick="bdSend()">Envoyer mon acompte</button><button class="ghost" onclick="$(\'bdDlg\').close()">Annuler</button></div>';bdUp();$('bdDlg').showModal()}
+function bdAmt(b){var c=$('bdc').value;return c=='USD'?{c:'USD',a:Math.round(+b.deposit_usd*100)/100}:{c:'CDF',a:Math.round(+b.deposit_usd*RATE)}}
+function bdUp(){var b=S.bk.find(function(x){return x.id==V.bdId});if(!b)return;var m=bdAmt(b);$('bdn').innerHTML='Envoyez <b>'+ownFmt(m.c,m.a)+'</b> au numéro '+esc($('bdo').value)+' :<br><b style="font-size:18px">'+NUM[$('bdo').value]+'</b>'}
+function bdSend(){if(V.bdB)return;var b=S.bk.find(function(x){return x.id==V.bdId});if(!b)return;var ph=$('bdp').value.trim(),f=$('bdf').files[0],bad=[];
+['bdp','bdf'].forEach(function(i){$(i).classList.remove('fErr')});$('bd-l').querySelectorAll('.errMsg').forEach(function(e){e.remove()});
+if(ph.replace(/\D/g,'').length<8)bad.push(['bdp','Écrivez le numéro avec lequel vous payez.']);if(!f)bad.push(['bdf','Ajoutez la capture du transfert.']);
+if(bad.length){bad.forEach(function(x){$(x[0]).classList.add('fErr');$(x[0]).insertAdjacentHTML('afterend','<p class="errMsg">'+x[1]+'</p>')});return toast(bad.length+' élément'+(bad.length>1?'s':'')+' à corriger : voir en rouge.')}
+V.bdB=1;return busy(async function(){try{var m=bdAmt(b),pr=await up('docs',f,ME.id),r=await SB.rpc('book_deposit',{bid:b.id,op:$('bdo').value,ph:ph,cur:m.c,amt:m.a,proof:pr,ref:$('bdr').value.trim()});
+if(r.error)throw r.error;var x=String(r.data||'');if(x!='ok'){toast(x=='state'?'Cette réservation n’attend plus d’acompte.':x=='incomplete'?'Remplissez tous les champs.':'Action refusée : '+x);return}
+$('bdDlg').close();await mbRef();toast('Acompte envoyé ✓ ManiMusic le vérifie et vous prévient.')}finally{V.bdB=0}})}
+/* --- administration --- */
+function bkAdmCard(b){var u=function(n){return n==null?'—':svUsd(+n)},P=function(id){return mbName(id)},bt='',
+dep=b.dep_proof?'<p class="mut" style="margin:4px 0">Acompte : <b style="color:#fff">'+ownFmt(b.dep_currency||'USD',+b.dep_amount||0)+'</b> · '+esc(b.dep_operator||'')+' · '+esc(b.dep_phone||'')+(b.dep_ref?' · Réf. '+esc(b.dep_ref):'')+'</p>':'';
+if(b.dep_proof)bt+='<button class="ghost" onclick="viewPf(\''+b.dep_proof+'\')">Capture</button>';
+if(b.status=='acc'&&b.dep_proof)bt+='<button onclick="bkAct('+b.id+',\'dep\')">✓ Acompte reçu</button>';
+if(b.status=='acc'||b.status=='dep')bt+='<button onclick="bkAct('+b.id+',\'conf\')">Confirmer la réservation</button>';
+if(b.status=='conf')bt+='<button onclick="bkAct('+b.id+',\'done\')">Marquer terminée</button>';
+if(b.status!='done'&&b.status!='no'&&b.status!='cancel')bt+='<button class="no" onclick="bkAct('+b.id+',\'cancel\')">Annuler</button>';
+return '<div class="card" style="margin-bottom:10px"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">'+esc(b.service_title)+'</b><span class="tag" style="flex:none">'+BKST[b.status]+'</span></div>'+
+'<p class="mut" style="margin:4px 0">Artiste : <b style="color:#fff">'+esc(P(b.artist_id))+'</b> · Client : <b style="color:#fff">'+esc(b.client_name)+'</b> ('+esc(b.phone)+')</p>'+
+'<p style="margin:4px 0;font-size:14px">'+esc(b.event_type)+' · '+esc(mbDate(b.event_date))+(b.event_time?' à '+esc(b.event_time):'')+'<br>Lieu : '+esc(b.place)+'</p>'+
+'<p style="margin:4px 0;font-size:14px">Prix : <b>'+u(b.price_usd)+'</b> · Client paie : <b>'+u(b.total_client_usd)+'</b> · Artiste reçoit : <b>'+u(b.artist_net_usd)+'</b> · Commission : <b style="color:var(--g)">'+u(b.commission_usd)+'</b> · Acompte : <b>'+u(b.deposit_usd)+'</b></p>'+dep+
+((b.why)?'<p class="mut" style="margin:4px 0">Motif : '+esc(b.why)+'</p>':'')+(bt?'<div class="row">'+bt+'</div>':'')+'</div>'}
+function bkAct(id,act){var b=S.bkA.find(function(x){return x.id==id});if(!b)return;var why='';
+if(act=='cancel'){var w=prompt('Motif de l’annulation (facultatif) :','');if(w===null)return;why=w}
+else if(!confirm(act=='dep'?'Confirmer que vous avez bien reçu l’acompte ?':act=='conf'?'Confirmer cette réservation ? L’artiste et le client seront prévenus.':'Marquer cette prestation comme terminée ?'))return;
+return busy(async function(){var r=await SB.rpc('book_set',{bid:id,act:act,why:why});if(r.error)throw r.error;var m=String(r.data||'');if(m!='ok'){toast(m=='forbidden'?'Action impossible dans l’état actuel.':m);return}await loadBK();render();toast('Réservation mise à jour ✓')})}
+function bkSet(el,html){if(el&&el.innerHTML!==html)el.innerHTML=html}
+function renderBkAdm(){var c1=$('bkAdm'),c2=$('bkCfgCard'),c3=$('bkSvcCard');if(!c1||!c2||!c3)return;
+if(!S.admin){[c1,c2,c3].forEach(function(c){c.style.display='none'});return}[c1,c2,c3].forEach(function(c){c.style.display=''});
+var A=S.bkA||[],cnt={},com=0;A.forEach(function(b){cnt[b.status]=(cnt[b.status]||0)+1;if(b.status=='dep'||b.status=='conf'||b.status=='done')com+=(+b.commission_usd||0)});
+var need=A.filter(function(b){return b.status=='acc'&&b.dep_proof}),rest=A.filter(function(b){return !(b.status=='acc'&&b.dep_proof)}),L=need.concat(rest),vis=V.bkaAll?L:L.slice(0,6);
+var h='<div class="ownT"><div>Réservations<strong>'+A.length+'</strong></div><div>Commissions<strong>'+svUsd(Math.round(com*100)/100)+'</strong></div></div><p class="mut" style="margin:0 0 8px;font-size:13px">'+Object.keys(BKST).map(function(k){return cnt[k]?BKST[k]+' : '+cnt[k]:''}).filter(Boolean).join(' · ')+'<br>Commissions comptées : acompte reçu, confirmées et terminées.</p>';
+if(V.bkOk===false)h='<p class="mut">Réservations indisponibles (script booking à exécuter ?).</p>';
+else h+=(need.length?'<p style="margin:0 0 8px;color:#ffb300"><b>'+need.length+' acompte'+(need.length>1?'s':'')+' à vérifier</b></p>':'')+(vis.map(bkAdmCard).join('')||'<p class="mut">Aucune réservation pour le moment.</p>')+(L.length>6?'<div class="row"><button class="ghost" style="width:100%" onclick="V.bkaAll=!V.bkaAll;renderBkAdm()">'+(V.bkaAll?'Voir moins':'Voir toutes ('+L.length+')')+'</button></div>':'');
+bkSet($('bkAdmB'),h);
+if(!(document.activeElement&&c2.contains(document.activeElement))){var c=V.bkc||{commission_pct:10,commission_mode:'client',deposit_pct:30};
+bkSet($('bkCfgB'),'<p class="mut" style="margin:0 0 6px">Ces réglages s’appliquent aux <b>nouvelles</b> réservations. Les réservations déjà faites gardent leurs montants.</p><label for="bcp">Commission ManiMusic (%)</label><input id="bcp" type="number" inputmode="decimal" step="any" value="'+(+c.commission_pct)+'"><label for="bcm">Qui paie la commission ?</label><select id="bcm"><option value="client"'+(c.commission_mode=='client'?' selected':'')+'>Le client (frais ajoutés au prix)</option><option value="artist"'+(c.commission_mode=='artist'?' selected':'')+'>L’artiste (déduite de son cachet)</option></select><label for="bcd">Acompte (% du total payé par le client)</label><input id="bcd" type="number" inputmode="decimal" step="any" value="'+(+c.deposit_pct)+'"><div class="row"><button onclick="bkCfgSave()">Enregistrer</button></div>')}
+var S2=S.bsAll||[],V2=V.bksAll?S2:S2.slice(0,5);
+bkSet($('bkSvcB'),(V2.map(function(x){return '<div class="pay" style="align-items:flex-start"><span style="min-width:0"><b>'+esc(x.title)+'</b><br><small class="mut">'+esc(mbName(x.artist_id))+' · '+esc(x.kind)+' · '+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+'</small><br><span class="tag">'+(x.active?'Actif':'Désactivé')+'</span>'+(x.suspended?'<span class="tag" style="background:#ffb300;color:#2a1a00">Suspendu</span>':'')+'</span><button class="'+(x.suspended?'':'no')+'" style="padding:6px 12px;flex:none" onclick="bkSusp('+x.id+','+(!x.suspended)+')">'+(x.suspended?'Rétablir':'Suspendre')+'</button></div>'}).join('')||'<p class="mut">Aucun service pour le moment.</p>')+(S2.length>5?'<div class="row"><button class="ghost" style="width:100%" onclick="V.bksAll=!V.bksAll;renderBkAdm()">'+(V.bksAll?'Voir moins':'Voir tous ('+S2.length+')')+'</button></div>':'')+'<p class="mut"><small>Pour suspendre ou bloquer un artiste entier, utilisez « Gérer les comptes » : ses services disparaissent aussi.</small></p>')}
+function bkCfgSave(){var p=parseFloat($('bcp').value),d=parseFloat($('bcd').value),m=$('bcm').value;
+if(!(p>=0&&p<=50))return toast('Commission : de 0 à 50 %.');if(!(d>=0&&d<=100))return toast('Acompte : de 0 à 100 %.');
+return busy(async function(){var r=await SB.from('booking_cfg').update({commission_pct:p,commission_mode:m,deposit_pct:d}).eq('id',1).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Refusé par la base.');await bkCfg(true);render();toast('Réglages enregistrés ✓ (nouvelles réservations)')})}
+function bkSusp(id,v){return busy(async function(){var r=await SB.from('booking_services').update({suspended:v}).eq('id',id).select('id');if(r.error)throw r.error;if(!r.data||!r.data.length)throw new Error('Refusé par la base.');await loadBK();await loadBSA();render();toast(v?'Service suspendu : il n’apparaît plus.':'Service rétabli.')})}
+(function(){var o=agCnt;agCnt=function(){var n=o();n.val+=(S.bkA||[]).filter(function(b){return b.status=='acc'&&b.dep_proof}).length;return n}})();
+(function(){var o=ntGo;ntGo=function(l){var p=String(l||'').split(':');if(p[0]=='booking'&&ME&&ME.role=='admin'){var d=$('notifDlg');if(d.open)d.close();show('admin');agGo('val');setTimeout(function(){var e=$('bkAdm');if(e)e.scrollIntoView({behavior:'smooth',block:'start'})},120);return}return o(l)}})();
+(function(){var r=render;render=function(){r();try{if(S.admin&&V.bkAk!==1){V.bkAk=1;loadBK().then(function(){render()})}renderBkAdm()}catch(e){console.error(e)}}})();
+setInterval(function(){if(S.admin&&!document.hidden&&!document.querySelector('dialog[open]')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))){loadBK().then(function(){renderBkAdm();agApply()})}},60000);
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
