@@ -3236,6 +3236,31 @@ return busy(async function(){var r=await SB.from('booking_services').delete().eq
 (function(){var r=render;render=function(){r();try{var k=ME?ME.id:'x';if(V.bsK!==k){V.bsK=k;loadBS().then(function(){render()})}renderBsBox()}catch(e){console.error(e)}}})();
 render();
 
+/* ===== v72 : les services de réservation des artistes apparaissent dans Services (Réservation d'Artistes et d'Influenceurs). Lecture de booking_services ===== */
+S.bsa=S.bsa||[];V.bkf=V.bkf||{};V.bak=null;V.bkKs=[];
+async function loadBSA(){try{var r=await SB.from('booking_services').select('*').eq('active',true).eq('suspended',false).order('created_at',{ascending:false});S.bsa=r.error?[]:(r.data||[])}catch(e){S.bsa=[]}}
+function bsaFor(k){var P=S.prof||[];return (S.bsa||[]).map(function(x){var p=P.find(function(q){return q.id==x.artist_id});return p?{x:x,p:p}:null}).filter(function(o){return o&&(k=='resi'?isInf(o.p):!isInf(o.p))})}
+function bkF(i){V.bkf[V.svd]=i<0?'':(V.bkKs||[])[i];svcDetR()}
+function bsaHtml(k){var L=bsaFor(k),f=V.bkf[k]||'';V.bkKs=[];L.forEach(function(o){if(V.bkKs.indexOf(o.x.kind)<0)V.bkKs.push(o.x.kind)});
+var M=f?L.filter(function(o){return o.x.kind==f}):L.slice();
+M.sort(function(a,b){return String(a.p.name||'').localeCompare(String(b.p.name||''),'fr',{sensitivity:'base'})||(+a.x.price_usd||1e9)-(+b.x.price_usd||1e9)});
+var h='<h2 style="font-size:17px;margin:18px 0 8px">Services disponibles ('+L.length+')</h2>';
+if(V.bkKs.length>1)h+='<div class="pills" style="margin:0 0 12px"><button class="pfp'+(f?'':' on')+'" onclick="bkF(-1)">Tous</button>'+V.bkKs.map(function(kk,i){return '<button class="pfp'+(f==kk?' on':'')+'" onclick="bkF('+i+')">'+esc(kk)+'</button>'}).join('')+'</div>';
+if(!M.length)return h+'<p class="mut">Aucun service de réservation pour le moment. Les '+(k=='resi'?'influenceurs':'artistes')+' peuvent en ajouter depuis leur Compte.</p>';
+return h+M.map(function(o){var x=o.x,p=o.p;
+return '<div class="card" style="margin-bottom:10px"><div class="song" style="cursor:pointer" onclick="openP(\''+p.id+'\')"><div class="cov" style="border-radius:50%;background:'+avt(p)+'">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>'+esc(p.city||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small></div></div>'+
+'<p style="margin:12px 0 4px"><b>'+esc(x.title)+'</b> <span class="tag">'+esc(x.kind)+'</span></p>'+
+'<p style="margin:0 0 6px"><b style="color:var(--g);font-size:19px">'+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+'</b>'+(x.duration_min?' <small class="mut">· '+bsDur(x.duration_min)+'</small>':'')+'</p>'+
+(x.description?'<p style="margin:0 0 6px;font-size:14.5px;line-height:1.5;overflow-wrap:anywhere">'+esc(x.description)+'</p>':'')+
+(x.conditions?'<p class="mut" style="margin:0 0 6px;font-size:13px;overflow-wrap:anywhere"><b>Conditions :</b> '+esc(x.conditions)+'</p>':'')+
+'<div class="row"><button class="ghost" onclick="openP(\''+p.id+'\')">Voir le profil</button></div></div>'}).join('')}
+(function(){var o=svcDetR;svcDetR=function(){o();try{var k=V.svd;if(k!='res'&&k!='resi')return;var d=$('svcDet'),s=d&&d.querySelector('.svSec');if(!s)return;s.insertAdjacentHTML('beforebegin',bsaHtml(k))}catch(e){console.error(e)}}})();
+(function(){var o=svcOpen;svcOpen=function(k){o(k);if(k=='res'||k=='resi')loadBSA().then(function(){svcDetR()})}})();
+(function(){var o=svcHomeR;svcHomeR=function(){o();try{var c=document.querySelector('#svcHome .svC[onclick*="svcOpen(\'res\')"]'),n=bsaFor('res').length,b=c&&c.querySelector('.svB');if(b&&n&&!b.querySelector('.svTg'))b.insertAdjacentHTML('beforeend','<span class="svTg">'+n+' service'+(n>1?'s':'')+'</span>')}catch(e){console.error(e)}}})();
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadBSA();render()}})();
+(function(){var r=render;render=function(){r();try{if(V.bak!==1){V.bak=1;loadBSA().then(function(){render()})}}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
