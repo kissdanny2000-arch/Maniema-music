@@ -3302,6 +3302,53 @@ V.bkB=1;return busy(async function(){try{var r=await SB.rpc('book_create',{sid:V
 if(r.error)throw r.error;var m=String(r.data||'');if(m.indexOf('ok:')!=0){toast(BKMSG[m]||('Réservation refusée : '+m));return}
 $('bkDlg').close();toast('Demande envoyée ✓ L’artiste est prévenu. Vous serez notifié de sa réponse.')}finally{V.bkB=0}})}
 
+
+/* ===== v74 : Mes réservations (client et artiste) : réponse, annulation, fin ; notification booking:<id> ===== */
+S.bk=S.bk||[];V.bkOk=null;V.bkK=null;V.mbF=null;
+var BKST={wait:'En attente de réponse',acc:'Acceptée',no:'Refusée',dep:'Acompte reçu',conf:'Confirmée',done:'Terminée',cancel:'Annulée'};
+(function(){var a=$('bsBox');if(a&&!$('bkBoxA'))a.insertAdjacentHTML('beforebegin','<div id="bkBoxA"></div>');var f=$('walBoxF');if(f&&!$('bkBoxF'))f.insertAdjacentHTML('beforebegin','<div id="bkBoxF"></div>');
+if(!$('mbDlg'))document.body.insertAdjacentHTML('beforeend','<dialog id="mbDlg" style="width:min(96vw,520px);padding:14px"><div id="mb-l"></div></dialog>')})();
+async function loadBK(){if(!ME||ME.role=='admin'){S.bk=[];V.bkOk=null;return}
+try{var r=await SB.from('bookings').select('*').order('created_at',{ascending:false});if(r.error){V.bkOk=false;S.bk=[];return}S.bk=(r.data||[]).filter(function(b){return b.client_id==ME.id||b.artist_id==ME.id});V.bkOk=true}catch(e){V.bkOk=false;S.bk=[]}}
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadBK();render()}})();
+function bkPend(){return S.bk.filter(function(b){return b.artist_id==ME.id&&b.status=='wait'}).length}
+function renderBkBoxes(){var a=$('bkBoxA'),f=$('bkBoxF');[a,f].forEach(function(e){if(e)e.innerHTML=''});
+if(!ME||ME.role=='admin'||V.bkOk!==true)return;var n=S.bk.length,p=bkPend();
+var h='<div class="card"><b>Mes réservations</b><p class="mut" style="margin:4px 0 10px">'+(n?n+' réservation'+(n>1?'s':'')+(p?' · <b style="color:#ffb300">'+p+' à traiter</b>':''):'Vos demandes de réservation et celles que vous recevez apparaîtront ici.')+'</p><button style="width:100%" onclick="mbOpen()">Voir mes réservations'+(p?' ('+p+')':'')+'</button></div>';
+var t=ME.role=='artist'?a:f;if(t)t.innerHTML=h}
+function mbName(id){var p=(S.prof||[]).find(function(x){return x.id==id})||(S.profAll||[]).find(function(x){return x.id==id});return p?p.name:'Artiste'}
+function mbDate(d){try{return new Date(d+'T12:00:00').toLocaleDateString('fr-FR',{weekday:'long',day:'numeric',month:'long',year:'numeric'})}catch(e){return d}}
+function mbCard(b){var art=b.artist_id==ME.id,u=function(n){return n==null?'—':svUsd(+n)},w=String(b.phone||'').replace(/\D/g,'');if(w.indexOf('0')==0)w='243'+w.slice(1);
+var h='<div class="card" id="mbc'+b.id+'" style="margin-bottom:10px'+(V.mbF==b.id?';border-color:var(--g)':'')+'"><div style="display:flex;justify-content:space-between;gap:8px;align-items:flex-start"><b style="min-width:0;overflow-wrap:anywhere">'+esc(b.service_title)+'</b><span class="tag" style="flex:none">'+BKST[b.status]+'</span></div>'+
+'<p class="mut" style="margin:4px 0">'+(art?'Demandée par <b style="color:#fff">'+esc(b.client_name)+'</b>':'Artiste : <b style="color:#fff">'+esc(mbName(b.artist_id))+'</b>')+' · '+esc(b.event_type)+'</p>'+
+'<p style="margin:4px 0;font-size:14px">'+esc(mbDate(b.event_date))+(b.event_time?' à '+esc(b.event_time):'')+'<br>Lieu : '+esc(b.place)+'</p>'+(b.notes?'<p class="mut" style="margin:4px 0;font-size:13px;overflow-wrap:anywhere">'+esc(b.notes)+'</p>':'')+
+'<p style="margin:6px 0;font-size:14px">'+(b.price_usd==null?'Prix : <b>à fixer par l’artiste</b>':art?'Prix : <b>'+u(b.price_usd)+'</b> · Vous recevez : <b style="color:var(--g)">'+u(b.artist_net_usd)+'</b>':'Total à payer : <b style="color:var(--g)">'+u(b.total_client_usd)+'</b> · Acompte : <b>'+u(b.deposit_usd)+'</b>')+'</p>'+
+(b.status=='no'&&b.why?'<p class="mut" style="margin:4px 0">Motif : '+esc(b.why)+'</p>':'')+(b.status=='cancel'&&b.why?'<p class="mut" style="margin:4px 0">Motif : '+esc(b.why)+'</p>':'');
+var bt='';
+if(art&&b.status=='wait'){if(b.on_request)h+='<label for="mbp'+b.id+'">Votre prix pour cette prestation ($)</label><input id="mbp'+b.id+'" type="number" inputmode="decimal" step="any" placeholder="Ex. 150">';
+bt='<button onclick="mbAcc('+b.id+','+(b.on_request?1:0)+')">Accepter</button><button class="no" onclick="mbNo('+b.id+')">Refuser</button>'}
+if(art&&b.status=='conf')bt='<button onclick="mbSet('+b.id+',\'done\')">Marquer comme terminée</button>';
+if(!art&&(b.status=='wait'||b.status=='acc'))bt='<button class="no" onclick="mbCancel('+b.id+')">Annuler ma demande</button>';
+if(!art&&b.status=='acc')h+='<p class="mut" style="margin:4px 0;font-size:13px">Acceptée par l’artiste. L’envoi de l’acompte sera disponible ici très bientôt.</p>';
+if(art&&w.length>=8)bt+='<button class="ghost" onclick="window.open(\'https://wa.me/'+w+'\',\'_blank\')">WhatsApp</button>';
+return h+(bt?'<div class="row">'+bt+'</div>':'')+'</div>'}
+function mbRender(){var el=$('mb-l');if(!el)return;var L=S.bk.slice();
+el.innerHTML='<div class="msH"><h2>Mes réservations</h2><button class="ghost" onclick="$(\'mbDlg\').close()">Fermer</button></div>'+(L.map(mbCard).join('')||'<p class="mut">Aucune réservation pour le moment.</p>')}
+async function mbOpen(id){V.mbF=id||null;await loadBK();mbRender();var d=$('mbDlg');if(!d.open)d.showModal();if(id){setTimeout(function(){var c=$('mbc'+id);if(c&&c.scrollIntoView)c.scrollIntoView({block:'center'})},60)}renderBkBoxes()}
+var MBMSG={notfound:'Réservation introuvable.',forbidden:'Action non autorisée.',already:'Cette demande a déjà reçu une réponse.',price:'Fixez un prix valide (entre 0,01 et 100 000 $).',state:'Action impossible dans l’état actuel.'};
+function mbDone(r,okMsg){if(r.error)throw r.error;var m=String(r.data||'');if(m!='ok'){toast(MBMSG[m]||m);return false}toast(okMsg);return true}
+async function mbRef(){await loadBK();mbRender();renderBkBoxes()}
+function mbAcc(id,onreq){var p=null;if(onreq){p=parseFloat($('mbp'+id).value);if(!(p>0&&p<=100000)){var e=$('mbp'+id);e.classList.add('fErr');return toast('Fixez votre prix en dollars avant d’accepter.')}}
+if(!confirm('Accepter cette réservation'+(p?' au prix de '+svUsd(p):'')+' ?'))return;
+return busy(async function(){var r=await SB.rpc('book_respond',{bid:id,accept:true,agreed:p,why:null});if(mbDone(r,'Réservation acceptée ✓ Le client est prévenu.'))await mbRef()})}
+function mbNo(id){var w=prompt('Motif du refus (facultatif) :','Non disponible');if(w===null)return;
+return busy(async function(){var r=await SB.rpc('book_respond',{bid:id,accept:false,agreed:null,why:w||'Non disponible'});if(mbDone(r,'Réservation refusée. Le client est prévenu.'))await mbRef()})}
+function mbSet(id,act,why){return busy(async function(){var r=await SB.rpc('book_set',{bid:id,act:act,why:why||''});if(mbDone(r,act=='done'?'Prestation marquée comme terminée ✓':'Réservation annulée.'))await mbRef()})}
+function mbCancel(id){if(!confirm('Annuler cette demande de réservation ?'))return;var w=prompt('Motif (facultatif) :','');if(w===null)return;return mbSet(id,'cancel',w)}
+(function(){var o=ntGo;ntGo=function(l){var p=String(l||'').split(':');if(p[0]=='booking'){var d=$('notifDlg');if(d.open)d.close();return mbOpen(+p[1])}return o(l)}})();
+(function(){var r=render;render=function(){r();try{if(V.bkK!==(ME?ME.id:'x')){V.bkK=ME?ME.id:'x';loadBK().then(function(){render()})}renderBkBoxes()}catch(e){console.error(e)}}})();
+setInterval(function(){if(ME&&ME.role!='admin'&&!document.hidden&&!document.querySelector('dialog[open]')){loadBK().then(renderBkBoxes)}},60000);
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
