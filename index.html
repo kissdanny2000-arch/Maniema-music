@@ -3438,6 +3438,10 @@ function bkSusp(id,v){return busy(async function(){var r=await SB.from('booking_
 (function(){var r=render;render=function(){r();try{if(S.admin&&V.bkAk!==1){V.bkAk=1;loadBK().then(function(){render()})}renderBkAdm()}catch(e){console.error(e)}}})();
 setInterval(function(){if(S.admin&&!document.hidden&&!document.querySelector('dialog[open]')&&!(document.activeElement&&/^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement.tagName))){loadBK().then(function(){renderBkAdm();agApply()})}},60000);
 
+
+/* ===== v76 : les commissions de réservation entrent dans « Mon solde de propriétaire » ===== */
+(function(){var o=ownLedger;ownLedger=function(){var E=o();(S.bkA||[]).filter(function(b){return(b.status=='dep'||b.status=='conf'||b.status=='done')&&+b.commission_usd>0}).forEach(function(b){E.push({t:b.updated_at||b.created_at,c:'USD',a:+b.commission_usd,k:'Réservations',r:'Commission de la réservation « '+(b.service_title||'')+' » (artiste : '+mbName(b.artist_id)+', client : '+(b.client_name||'')+')'})});return E.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t)})}})();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
