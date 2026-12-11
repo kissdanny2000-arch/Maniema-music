@@ -3461,6 +3461,21 @@ u.parentElement.insertAdjacentHTML('afterend','<div id="ytBox"><button type="but
 var r=await SB.from('social_stats').select('*').eq('artist_id',ME.id).eq('platform','youtube').maybeSingle();
 if(r.data&&r.data.url==u.value.trim())ytRes(ytLine(r.data),true)}catch(e){console.error(e)}}})();
 
+/* ===== v78 : le chiffre compté par YouTube remplace le chiffre déclaré (classement et profils) ===== */
+S.ss=S.ss||[];
+function ssN(u){return String(u||'').trim().toLowerCase().replace(/\/+$/,'').replace(/^https?:\/\/(www\.|m\.)?/,'')}
+function ssApply(){(S.soc||[]).forEach(function(x){var v=(S.ss||[]).find(function(q){return q.artist_id==x.artist_id&&q.platform==x.platform&&q.followers!=null&&ssN(q.url)==ssN(x.url)});
+if(v){x.followers=+v.followers;x.vf=v.fetched_at;x.vs=v.source}else{x.vf=null;x.vs=null}})}
+(function(){var o=loadSoc;loadSoc=async function(){await o.apply(this,arguments);try{var r=await SB.from('social_stats').select('artist_id,platform,url,followers,source,fetched_at');S.ss=r.error?[]:(r.data||[])}catch(e){S.ss=[]}ssApply()}})();
+function socHtml(id){var l=(S.soc||[]).filter(function(x){return x.artist_id==id});if(!l.length)return '';
+return '<div style="margin-top:10px">'+l.map(function(x){var p=PLAT.find(function(q){return q[0]==x.platform})||[0,x.platform];
+return '<div class="pay"><a href="'+esc(x.url)+'" target="_blank" rel="noopener" style="color:var(--g);font-weight:600">'+p[1]+' ↗</a><span><b>'+fx(x.followers)+'</b> abonnés'+(x.vf?' <small style="color:var(--g)">✓ compté par '+(x.platform=='youtube'?'YouTube':esc(x.vs||'la plateforme'))+' le '+dfmt(x.vf)+'</small>':' <small class="mut">(déclaré)</small>')+'</span></div>'}).join('')+'<small class="mut">✓ = chiffre compté par la plateforme. Sans ✓ : nombre déclaré par l’artiste.</small></div>'}
+(function(){var o=renderRank;renderRank=function(){o.apply(this,arguments);try{var L=$('rank-l');if(!L||V.pl=='mm')return;
+var rows=(S.soc||[]).filter(function(x){return x.platform==V.pl}).sort(function(a,b){return b.followers-a.followers}).filter(function(x){return (S.prof||[]).find(function(q){return q.id==x.artist_id})});
+L.querySelectorAll('.card.song').forEach(function(c,i){var x=rows[i],s=c.querySelector('.r small');if(x&&s){s.innerHTML=x.vf?'<span style="color:var(--g)">✓ abonnés</span>':'abonnés (déclarés)'}});
+var n=L.querySelector('p.mut small');if(n)n.textContent='✓ = nombre compté par la plateforme. Sans ✓ : nombre déclaré par l’artiste.'}catch(e){console.error(e)}}})();
+loadSoc().then(function(){render()});
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
