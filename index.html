@@ -3442,6 +3442,25 @@ setInterval(function(){if(S.admin&&!document.hidden&&!document.querySelector('di
 /* ===== v76 : les commissions de réservation entrent dans « Mon solde de propriétaire » ===== */
 (function(){var o=ownLedger;ownLedger=function(){var E=o();(S.bkA||[]).filter(function(b){return(b.status=='dep'||b.status=='conf'||b.status=='done')&&+b.commission_usd>0}).forEach(function(b){E.push({t:b.updated_at||b.created_at,c:'USD',a:+b.commission_usd,k:'Réservations',r:'Commission de la réservation « '+(b.service_title||'')+' » (artiste : '+mbName(b.artist_id)+', client : '+(b.client_name||'')+')'})});return E.sort(function(a,b){return Date.parse(b.t)-Date.parse(a.t)})}})();
 
+/* ===== v77 : YouTube vérifié par YouTube (Modifier mon profil) ===== */
+var LSF='https://xzobkpuizruxxrnkksrz.supabase.co/functions/v1/link-stats';V.ytB=0;
+function ytRes(h,ok){var e=$('ytRes');if(!e)return;e.innerHTML=h;e.style.color=ok===false?'#ff8a8a':(ok?'var(--g)':'')}
+function ytLine(r){return (r.followers==null?'Abonnés masqués par la chaîne':'<b>'+fx(r.followers)+' abonnés</b>')+' · '+fx(r.views||0)+' vues · '+fx(r.posts||0)+' vidéos<br><small>Compté par YouTube'+(r.title?' (chaîne « '+esc(r.title)+' »)':'')+' le '+dfmt(r.fetched_at)+'</small>'}
+async function ytCheck(){var u=$('eu_youtube');if(!u||V.ytB)return;var url=u.value.trim();
+if(!url)return ytRes('Collez d’abord le lien de votre chaîne YouTube.',false);
+V.ytB=1;ytRes('Vérification en cours…',null);
+try{var tk=await tgTok();if(!tk){ytRes('Connectez-vous d’abord.',false);return}
+var r=await fetch(LSF,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'youtube',url:url})}),j=await r.json().catch(function(){return{}});
+if(!r.ok||!j.ok){ytRes(esc(j.error||('Erreur '+r.status)),false);return}
+if(j.followers!=null){var f=$('ef_youtube');if(f)f.value=j.followers}
+ytRes(ytLine(j)+'<br><small>'+(j.followers!=null?'Le nombre d’abonnés a été rempli. ':'')+'Touchez « Enregistrer » en bas pour garder le lien.</small>',true)}
+catch(e){ytRes('Erreur : '+esc(e.message||e),false)}finally{V.ytB=0}}
+(function(){var o=openEdit;openEdit=async function(){await o.apply(this,arguments);
+try{var u=$('eu_youtube');if(!u||$('ytBox'))return;
+u.parentElement.insertAdjacentHTML('afterend','<div id="ytBox"><button type="button" class="ghost" style="width:100%;margin-top:8px" onclick="ytCheck()">Vérifier avec YouTube</button><p id="ytRes" class="mut" style="margin:8px 0 0;font-size:13px"></p></div>');
+var r=await SB.from('social_stats').select('*').eq('artist_id',ME.id).eq('platform','youtube').maybeSingle();
+if(r.data&&r.data.url==u.value.trim())ytRes(ytLine(r.data),true)}catch(e){console.error(e)}}})();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
