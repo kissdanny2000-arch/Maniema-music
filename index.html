@@ -3476,6 +3476,36 @@ L.querySelectorAll('.card.song').forEach(function(c,i){var x=rows[i],s=c.querySe
 var n=L.querySelector('p.mut small');if(n)n.textContent='✓ = nombre compté par la plateforme. Sans ✓ : nombre déclaré par l’artiste.'}catch(e){console.error(e)}}})();
 loadSoc().then(function(){render()});
 
+/* ===== v79 : Metrika : abonnés comptés pour Instagram, TikTok, Facebook, Spotify, Deezer (Modifier mon profil) + quota visible par le propriétaire ===== */
+var MKP=['instagram','tiktok','facebook','spotify','deezer'];V.mkB={};
+function mkNm(p){var q=PLAT.find(function(x){return x[0]==p});return q?q[1]:p}
+function mkRes(p,h,ok){var e=$('mkr_'+p);if(!e)return;e.innerHTML=h;e.style.color=ok===false?'#ff8a8a':(ok?'var(--g)':'')}
+function mkLine(r){return (r.followers==null?'Abonnés non disponibles':'<b>'+fx(r.followers)+' abonnés</b>')+(r.posts!=null?' · '+fx(r.posts)+' publications':'')+'<br><small>Compté par '+esc(r.source||'Metrika')+' le '+dfmt(r.fetched_at)+(r.cached?' (déjà vérifié récemment)':'')+'</small>'}
+async function mkCheck(p){var u=$('eu_'+p);if(!u||V.mkB[p])return;var url=u.value.trim();
+if(!url)return mkRes(p,'Collez d’abord le lien de votre page '+mkNm(p)+'.',false);
+V.mkB[p]=1;mkRes(p,'Vérification en cours…',null);
+try{var tk=await tgTok();if(!tk){mkRes(p,'Connectez-vous d’abord.',false);return}
+var r=await fetch(LSF,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'metrika',platform:p,url:url})}),j=await r.json().catch(function(){return{}});
+if(!r.ok||!j.ok){mkRes(p,esc(j.error||('Erreur '+r.status)),false);return}
+if(j.pending||j.followers==null){mkRes(p,'Ce compte est découvert pour la première fois : les chiffres arrivent dans quelques minutes. Réessayez dans environ 30 minutes (rien n’est perdu).',null);return}
+var f=$('ef_'+p);if(f)f.value=j.followers;
+mkRes(p,mkLine(j)+'<br><small>Le nombre d’abonnés a été rempli. Touchez « Enregistrer » en bas pour garder le lien.</small>',true)}
+catch(e){mkRes(p,'Erreur : '+esc(e.message||e),false)}finally{V.mkB[p]=0}}
+(function(){var o=openEdit;openEdit=async function(){await o.apply(this,arguments);
+try{MKP.forEach(function(p){var u=$('eu_'+p);if(!u||$('mkBox_'+p))return;
+u.parentElement.insertAdjacentHTML('afterend','<div id="mkBox_'+p+'"><button type="button" class="ghost" style="width:100%;margin-top:6px" onclick="mkCheck(\''+p+'\')">Vérifier avec '+mkNm(p)+'</button><p id="mkr_'+p+'" class="mut" style="margin:6px 0 0;font-size:13px"></p></div>');
+var v=(S.ss||[]).find(function(x){return ME&&x.artist_id==ME.id&&x.platform==p&&x.followers!=null&&ssN(x.url)==ssN(u.value)});
+if(v)mkRes(p,mkLine(v),true)})}catch(e){console.error(e)}}})();
+/* --- Propriétaire : quota Metrika du mois --- */
+(function(){var b=$('boostCard');if(b&&!$('mkQuota'))b.insertAdjacentHTML('beforebegin','<div class="card" id="mkQuota" style="display:none"><b>Vérifications Metrika</b><div id="mkQB" style="margin-top:8px"></div></div>');AGID.mkQuota='srv'})();
+async function loadMkQ(){try{var tk=await tgTok();if(!tk)return;var r=await fetch(LSF,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify({action:'usage'})}),j=await r.json().catch(function(){return{}});V.mkQ=r.ok&&j.ok?j:{err:j.error||('Erreur '+r.status)}}catch(e){V.mkQ={err:e.message||String(e)}}renderMkQ()}
+function renderMkQ(){var c=$('mkQuota'),el=$('mkQB');if(!c||!el)return;if(!S.admin){c.style.display='none';return}c.style.display='';var q=V.mkQ;
+if(!q){el.innerHTML='<p class="mut">Chargement…</p>';return}
+if(q.err){el.innerHTML='<p class="mut">Indisponible : '+esc(q.err)+'</p><div class="row"><button class="ghost" onclick="loadMkQ()">Réessayer</button></div>';return}
+el.innerHTML='<div class="ownT"><div>Appels ce mois-ci<strong>'+q.n+' / '+q.cap+'</strong></div><div>Restants<strong>'+Math.max(0,q.cap-q.n)+'</strong></div></div><p class="mut" style="font-size:13px;margin:0">Chaque vérification d’un artiste (Instagram, TikTok, Facebook, Spotify, Deezer) coûte 1 appel. Un chiffre déjà vérifié est gardé 7 jours sans nouvel appel. Le quota gratuit est de 100 par mois.</p><div class="row"><button class="ghost" onclick="loadMkQ()">Actualiser</button></div>'}
+(function(){var r=render;render=function(){r();try{if(S.admin&&!V.mkL){V.mkL=1;loadMkQ()}renderMkQ()}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
