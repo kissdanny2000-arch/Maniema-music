@@ -3506,6 +3506,46 @@ el.innerHTML='<div class="ownT"><div>Appels ce mois-ci<strong>'+q.n+' / '+q.cap+
 (function(){var r=render;render=function(){r();try{if(S.admin&&!V.mkL){V.mkL=1;loadMkQ()}renderMkQ()}catch(e){console.error(e)}}})();
 render();
 
+/* ===== v80 : AudioMeta : l'artiste cherche son nom, choisit sa fiche ; chiffres affichés sur son profil. Nécessite la table audiometa_links et link-stats « audiometa-1 » ===== */
+S.am=S.am||[];V.amB=0;V.amR=null;V.amQ='';V.amCh=0;V.amMsg='';V.amK=null;
+async function loadAM(){try{var r=await SB.from('audiometa_links').select('*');S.am=r.error?[]:(r.data||[])}catch(e){S.am=[]}}
+function amOf(id){return (S.am||[]).find(function(x){return x.artist_id==id})}
+async function amCall(b){var tk=await tgTok();if(!tk)return{ok:false,error:'Connectez-vous d’abord.'};
+try{var r=await fetch(LSF,{method:'POST',headers:{Authorization:'Bearer '+tk,'Content-Type':'application/json'},body:JSON.stringify(b)}),j=await r.json().catch(function(){return{}});
+if(!r.ok||!j.ok)return{ok:false,error:j.error||('Erreur '+r.status)};return j}catch(e){return{ok:false,error:'Erreur : '+(e.message||e)}}}
+function amLines(x){var L=[['monthly_listeners','auditeurs mensuels Spotify'],['spotify_followers','abonnés Spotify'],['youtube_subscribers','abonnés YouTube'],['instagram_followers','abonnés Instagram'],['tiktok_followers','abonnés TikTok'],['facebook_followers','abonnés Facebook']],o=[];
+L.forEach(function(p){if(x[p[0]]!=null)o.push('<div class="pay"><span>'+p[1]+'</span><b>'+fx(x[p[0]])+'</b></div>')});
+var g=(x.genres||[]).slice(0,4).join(', '),info=[g,x.country].filter(Boolean).join(' · ');
+return (info?'<p class="mut" style="margin:6px 0">'+esc(info)+'</p>':'')+(o.join('')||'<p class="mut" style="margin:6px 0">Aucun chiffre disponible pour cette fiche.</p>')}
+function amRender(){var el=$('amBox');if(!el)return;if(!ME||ME.role!='artist'){el.innerHTML='';return}
+var x=amOf(ME.id),h='<h3 style="margin:16px 0 0">Ma fiche AudioMeta</h3><p class="mut" style="margin:4px 0 8px">Facultatif. AudioMeta est un catalogue musical : si vous y êtes, vos écoutes mensuelles Spotify et vos abonnés s’affichent sur votre profil. Rien n’est enregistré tant que vous ne choisissez pas une fiche. Les artistes du Maniema n’y sont pas tous.</p>';
+if(x){h+='<div class="lbR" style="margin-bottom:6px"><div class="lbA" style="background:'+(x.image?'url('+esc(x.image)+') center/cover':'var(--card2)')+'">'+(x.image?'':esc((x.name||'?')[0]))+'</div><div class="lbN"><b>'+esc(x.name||'')+'</b><small>Fiche choisie · vérifiée le '+dfmt(x.fetched_at)+'</small></div></div>'+amLines(x)+
+'<div class="row"><button type="button" class="ghost" onclick="amPick(\''+esc(x.am_id)+'\')">Actualiser</button><button type="button" class="ghost" onclick="V.amCh=1;V.amR=null;V.amMsg=\'\';amRender()">Changer de fiche</button><button type="button" class="no" onclick="amRemove()">Retirer</button></div>'}
+if(!x||V.amCh){var q=V.amQ||(ME.name||'');
+h+='<label for="amq">Votre nom d’artiste</label><div class="row" style="margin:0;flex-wrap:nowrap"><input id="amq" maxlength="80" value="'+esc(q)+'" style="flex:1;min-width:0" oninput="V.amQ=this.value"><button type="button" style="flex:none" onclick="amSearch()">Chercher</button></div>';
+if(V.amMsg)h+='<p class="mut" style="margin:8px 0 0">'+V.amMsg+'</p>';
+if(V.amR&&V.amR.length)h+='<p class="mut" style="margin:10px 0 6px">Touchez « Choisir » sur <b style="color:#fff">votre</b> fiche (attention aux homonymes) :</p>'+V.amR.map(function(a){return '<div class="lbR"><div class="lbA" style="background:'+(a.image?'url('+esc(a.image)+') center/cover':'var(--card2)')+'">'+(a.image?'':esc((a.name||'?')[0]))+'</div><div class="lbN"><b>'+esc(a.name||'')+'</b><small>Popularité : '+(a.popularity==null?'—':a.popularity)+'</small></div><button type="button" class="sbn" onclick="amPick(\''+esc(a.id)+'\')">Choisir</button></div>'}).join('');
+if(x&&V.amCh)h+='<div class="row"><button type="button" class="ghost" onclick="V.amCh=0;V.amR=null;V.amMsg=\'\';amRender()">Annuler</button></div>'}
+el.innerHTML=h}
+async function amSearch(){if(V.amB)return;var q=($('amq').value||'').trim();V.amQ=q;if(q.length<2){V.amMsg='Écrivez au moins 2 lettres.';amRender();return}
+V.amB=1;V.amMsg='Recherche en cours…';V.amR=null;amRender();
+var j=await amCall({action:'am_search',q:q});V.amB=0;
+if(!j.ok){V.amMsg='<span style="color:#ff8a8a">'+esc(j.error)+'</span>';amRender();return}
+V.amR=j.items||[];V.amMsg=V.amR.length?'':'Aucune fiche trouvée pour ce nom. C’est fréquent : tous les artistes ne sont pas dans AudioMeta. Essayez une autre écriture.';amRender()}
+async function amPick(id){if(V.amB||!ME)return;V.amB=1;V.amMsg='Enregistrement de la fiche…';amRender();
+var j=await amCall({action:'am_pick',id:id});V.amB=0;
+if(!j.ok){V.amMsg='<span style="color:#ff8a8a">'+esc(j.error)+'</span>';amRender();return}
+j.artist_id=ME.id;S.am=(S.am||[]).filter(function(x){return x.artist_id!=ME.id}).concat([j]);V.amCh=0;V.amR=null;V.amMsg='';amRender();render();toast('Fiche AudioMeta enregistrée ✓')}
+async function amRemove(){if(!confirm('Retirer votre fiche AudioMeta ? Les chiffres disparaîtront de votre profil.'))return;
+var j=await amCall({action:'am_remove'});if(!j.ok){V.amMsg='<span style="color:#ff8a8a">'+esc(j.error)+'</span>';amRender();return}
+S.am=(S.am||[]).filter(function(x){return x.artist_id!=ME.id});V.amCh=0;V.amR=null;V.amMsg='';amRender();render();toast('Fiche retirée.')}
+(function(){var o=openEdit;openEdit=async function(){await o.apply(this,arguments);try{if(!ME||ME.role!='artist')return;if(!$('amBox')){var s=$('soc-e');if(s)s.insertAdjacentHTML('afterend','<div id="amBox"></div>')}V.amCh=0;V.amR=null;V.amMsg='';V.amQ='';amRender()}catch(e){console.error(e)}}})();
+(function(){var o=renderProfile;renderProfile=function(){o();try{var pg=$('prof-pg');if(!pg||!V.aid)return;var x=amOf(V.aid);if(!x)return;var tb=pg.querySelector('.ptabs');if(!tb||pg.querySelector('.amCard'))return;
+tb.insertAdjacentHTML('beforebegin','<div class="card amCard" style="margin:14px 16px 0"><b>Chiffres AudioMeta</b>'+amLines(x)+'<p class="mut" style="margin:6px 0 0;font-size:12px">Fiche « '+esc(x.name||'')+' » choisie par l’artiste · données AudioMeta du '+dfmt(x.fetched_at)+'.</p></div>')}catch(e){console.error(e)}}})();
+(function(){var o=load;load=async function(){await o.apply(this,arguments);await loadAM();render()}})();
+(function(){var r=render;render=function(){r();try{if(V.amK!==1){V.amK=1;loadAM().then(function(){render()})}}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
