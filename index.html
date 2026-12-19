@@ -3546,6 +3546,35 @@ tb.insertAdjacentHTML('beforebegin','<div class="card amCard" style="margin:14px
 (function(){var r=render;render=function(){r();try{if(V.amK!==1){V.amK=1;loadAM().then(function(){render()})}}catch(e){console.error(e)}}})();
 render();
 
+/* ===== v81 : section « Statistiques » : historique des abonnés vérifiés (nécessite stats-history) ===== */
+S.fh=S.fh||[];V.fhRg=V.fhRg||30;V.fhK=null;V.fhOk=null;V.fhT=0;V.fhL=0;
+(function(){var s=$('statBox');if(s&&!$('fhBox'))s.insertAdjacentHTML('afterend','<div id="fhBox"></div>')})();
+async function loadFH(){if(!ME||ME.role!='artist'){S.fh=[];V.fhOk=null;return}
+try{var r=await SB.from('stats_history').select('platform,day,followers,source').eq('artist_id',ME.id).order('day');if(r.error){V.fhOk=false;S.fh=[];return}S.fh=r.data||[];V.fhOk=true}catch(e){V.fhOk=false;S.fh=[]}}
+function fhSeries(pf,days){var P=(S.fh||[]).filter(function(x){return x.platform==pf}),out=[],j=0,cur=null,i;
+for(i=days-1;i>=0;i--){var k=stKey(i);while(j<P.length&&String(P[j].day)<=k){cur=+P[j].followers;j++}out.push([i,cur])}return out}
+function fhNum(n){return fx(n)}
+function renderFollowStats(){var el=$('fhBox');if(!el)return;
+if(!ME||ME.role!='artist'){el.innerHTML='';return}
+var h='<div class="card stC"><div class="stH"><b>Statistiques de mes abonnés</b><small>Heure du Maniema</small></div>';
+if(V.fhOk===null){el.innerHTML=h+'<p class="mut">Chargement…</p></div>';return}
+if(V.fhOk===false){el.innerHTML=h+'<p class="mut">L’historique sera disponible dès que le script stats-history sera exécuté.</p></div>';return}
+var pls=PLAT.filter(function(p){return (S.fh||[]).some(function(x){return x.platform==p[0]})});
+if(!pls.length){el.innerHTML=h+'<p class="mut">Aucun relevé pour le moment. Dans « Modifier mon profil » → « Mes réseaux », touchez « Vérifier avec… » : le chiffre compté par la plateforme est gardé chaque jour et le graphique se construit au fil du temps.</p></div>';return}
+var rg=V.fhRg||30;
+h+='<div class="stRg">'+[7,30,90].map(function(d){return '<button class="pfp'+(d==rg?' on':'')+'" onclick="V.fhRg='+d+';renderFollowStats()">'+d+' jours</button>'}).join('')+'</div>';
+pls.forEach(function(p){var S2=fhSeries(p[0],rg),vals=S2.filter(function(x){return x[1]!=null}),last=vals.length?vals[vals.length-1][1]:null,first=vals.length?vals[0][1]:null,mn=Infinity,mx=-Infinity;
+vals.forEach(function(x){if(x[1]<mn)mn=x[1];if(x[1]>mx)mx=x[1]});
+var d=last-first,tr=vals.length<2?'<span class="stTr stFl">Premier relevé : le graphique se remplira</span>':d>0?'<span class="stTr stUp">▲ +'+fhNum(d)+' sur '+rg+' jours</span>':d<0?'<span class="stTr stDn">▼ −'+fhNum(-d)+' sur '+rg+' jours</span>':'<span class="stTr stFl">Stable sur '+rg+' jours</span>';
+var bars='<div class="stBars'+(rg>30?' dn':'')+'">'+S2.map(function(x){var v=x[1],hh=v==null?4:(mx==mn?60:Math.round(20+80*(v-mn)/(mx-mn)));return '<i class="'+(v==null?'z':'')+'" style="height:'+hh+'%" title="'+stDate(x[0])+(v==null?'':' : '+fhNum(v)+' abonnés')+'"></i>'}).join('')+'</div><div class="stLb ed"><span>'+stDate(rg-1)+'</span><span>Aujourd’hui</span></div>';
+h+='<div class="stR"><div class="stRt"><div><b>'+p[1]+'</b><small>'+(last==null?'Pas encore de relevé dans cette période':fhNum(last)+' abonnés')+'</small></div></div>'+bars+'<p style="margin:6px 0 0">'+tr+'</p></div>'});
+el.innerHTML=h+'<p class="stNote">Seuls les chiffres comptés par la plateforme (YouTube, Metrika) sont gardés, un par jour. Les chiffres simplement déclarés ne sont pas enregistrés. Une barre grise = pas encore de relevé ce jour-là.</p></div>'}
+function fhRefresh(force){if(!ME||ME.role!='artist'||V.fhL)return;var stale=Date.now()-V.fhT>60000;if(!force&&V.fhK===ME.id&&!(curPg()=='compte'&&stale))return;V.fhK=ME.id;V.fhL=1;V.fhT=Date.now();loadFH().then(function(){V.fhL=0;renderFollowStats()})}
+(function(){var o=show;show=function(t){o(t);try{fhRefresh(false)}catch(e){}}})();
+['ytCheck','mkCheck'].forEach(function(n){var f=window[n];if(typeof f!='function')return;window[n]=async function(){var r=await f.apply(this,arguments);try{fhRefresh(true)}catch(e){}return r}});
+(function(){var r=render;render=function(){r();try{fhRefresh(false);renderFollowStats()}catch(e){console.error(e)}}})();
+render();
+
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
 render();
