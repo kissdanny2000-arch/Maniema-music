@@ -846,6 +846,11 @@ header{padding:8px 10px!important}
 .drInfo a{color:#ff8a8a;font-weight:600}
 .drOk{color:#2ee66b;background:rgba(46,230,107,.12);border:1px solid rgba(46,230,107,.5);border-radius:12px;padding:10px 12px;font-size:14px;font-weight:600;text-align:center;margin:10px 0 0;line-height:1.4}
 .drOk a{color:#ff8a8a}
+/* ===== v83 : vidéos YouTube ===== */
+.ytG{display:grid;grid-template-columns:1fr;gap:16px}.ytC{display:block;color:var(--ink);text-decoration:none;min-width:0}
+.ytI{position:relative;aspect-ratio:16/9;border-radius:12px;background:var(--card2) center/cover}.ytI span{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px}
+.ytC b{display:block;margin-top:8px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.ytC small{color:var(--mut);font-size:12.5px}
+@media(min-width:600px){.ytG{grid-template-columns:1fr 1fr}}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
@@ -2509,7 +2514,7 @@ var l=document.querySelector('#editDlg label[for="fg"]');if(l)l.textContent=inf?
 var n=document.querySelector('#editDlg label[for="fn"]');if(n)n.textContent=inf?'Nom d’influenceur':'Nom d’artiste'}})();
 
 /* --- Profil public d'un influenceur : pas d'onglet Chansons --- */
-(function(){var o=renderProfile;renderProfile=function(){var p=V.aid?((S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid})):null,inf=isInf(p);if(inf&&V.ptab!='refs')V.ptab='posts';o();
+(function(){var o=renderProfile;renderProfile=function(){var p=V.aid?((S.prof||[]).find(function(x){return x.id==V.aid})||(S.profAll||[]).find(function(x){return x.id==V.aid})):null,inf=isInf(p);if(inf&&V.ptab!='refs'&&V.ptab!='videos')V.ptab='posts';o();
 if(inf){var b=document.querySelector('#prof-pg .ptabs button');if(b)b.style.display='none'}}})();
 
 /* --- Collaboration : même bouton que le feat, mais « Disponible pour collaboration » en orange --- */
@@ -3574,6 +3579,26 @@ function fhRefresh(force){if(!ME||ME.role!='artist'||V.fhL)return;var stale=Date
 ['ytCheck','mkCheck'].forEach(function(n){var f=window[n];if(typeof f!='function')return;window[n]=async function(){var r=await f.apply(this,arguments);try{fhRefresh(true)}catch(e){}return r}});
 (function(){var r=render;render=function(){r();try{fhRefresh(false);renderFollowStats()}catch(e){console.error(e)}}})();
 render();
+
+/* ===== v83 : onglet « Vidéos » du profil (vidéos longues de la chaîne YouTube vérifiée) ===== */
+S.ytv=S.ytv||{};V.ytn=12;
+function ytvOk(id){var x=(S.soc||[]).find(function(q){return q.artist_id==id&&q.platform=='youtube'});
+return !!x&&(S.ss||[]).some(function(q){return q.artist_id==id&&q.platform=='youtube'&&ssN(q.url)==ssN(x.url)})}
+function ytvDur(s){var h=Math.floor(s/3600),m=Math.floor(s%3600/60),z=String(s%60).padStart(2,'0');return h?h+':'+String(m).padStart(2,'0')+':'+z:m+':'+z}
+async function ytvLoad(id){if(S.ytv[id])return;S.ytv[id]={wait:1};
+try{var r=await fetch(LSF,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({action:'yt_videos',artist_id:id})}),j=await r.json();
+S.ytv[id]=j.ok?{list:j.videos||[]}:{err:1}}catch(e){S.ytv[id]={err:1}}renderProfile()}
+function ytvTab(){V.ytn=12;var d=S.ytv[V.aid];if(d&&d.err)delete S.ytv[V.aid];ptab('videos')}
+function ytvHtml(id){var d=S.ytv[id];if(!d||d.wait)return '<p class="mut">Chargement des vidéos…</p>';
+if(d.err)return '<p class="mut">Vidéos indisponibles pour le moment. Touchez « Vidéos » pour réessayer.</p>';
+if(!d.list.length)return '<p class="mut">Aucune vidéo longue sur cette chaîne.</p>';
+return '<div class="ytG">'+d.list.slice(0,V.ytn).map(function(v){var i=encodeURIComponent(v.id);
+return '<a class="ytC" href="https://www.youtube.com/watch?v='+i+'" target="_blank" rel="noopener" onclick="$(\'au\').pause()"><div class="ytI" style="background-image:url(https://i.ytimg.com/vi/'+i+'/mqdefault.jpg)"><span>'+ytvDur(v.sec)+'</span></div><b>'+esc(v.title)+'</b><small>'+(v.views==null?'':kf(v.views)+' vues, ')+dfmt(v.date)+'</small></a>'}).join('')+'</div>'+
+(d.list.length>V.ytn?'<div class="row"><button class="ghost" style="width:100%" onclick="V.ytn+=12;renderProfile()">Voir plus de vidéos</button></div>':'')}
+(function(){var o=renderProfile;renderProfile=function(){o();try{var pg=$('prof-pg'),tb=pg&&pg.querySelector('.ptabs');if(!tb||!V.aid||!ytvOk(V.aid))return;
+var on=V.ptab=='videos';if(on)tb.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
+tb.insertAdjacentHTML('beforeend','<button class="'+(on?'on':'')+'" onclick="ytvTab()">Vidéos</button>');
+if(on){var box=pg.querySelector('.pf').nextElementSibling;if(box)box.innerHTML=ytvHtml(V.aid);ytvLoad(V.aid)}}catch(e){console.error(e)}}})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
