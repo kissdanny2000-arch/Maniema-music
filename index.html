@@ -851,6 +851,13 @@ header{padding:8px 10px!important}
 .ytI{position:relative;aspect-ratio:16/9;border-radius:12px;background:var(--card2) center/cover}.ytI span{position:absolute;right:8px;bottom:8px;background:rgba(0,0,0,.82);color:#fff;font-size:12px;font-weight:600;border-radius:6px;padding:1px 6px}
 .ytC b{display:block;margin-top:8px;font-size:14.5px;line-height:1.35;overflow-wrap:anywhere}.ytC small{color:var(--mut);font-size:12.5px}
 @media(min-width:600px){.ytG{grid-template-columns:1fr 1fr}}
+/* ===== v84 : photos des actualités en carré (cadrées depuis le haut) + bouton voir le mot de passe ===== */
+.pcMedia.sq{aspect-ratio:1/1}
+.pcMedia.sq img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:center top}
+.pwW{position:relative}
+.pwW input{padding-right:52px!important}
+.pwW button.pwE{position:absolute;right:2px;top:50%;transform:translateY(-50%);width:44px!important;height:44px;padding:0!important;background:transparent;border:0;color:var(--mut);display:grid;place-items:center}
+.pwW button.pwE[aria-pressed="true"]{color:var(--g)}
 /* petits écrans */
 @media(max-width:360px){.sgBot{gap:6px 8px}.sgBuy{padding:8px 12px}.pgH h2{font-size:22px}.hw{font-size:36px}.svHt{font-size:24px}}
 /* tablette */
@@ -3599,6 +3606,15 @@ return '<a class="ytC" href="https://www.youtube.com/watch?v='+i+'" target="_bla
 var on=V.ptab=='videos';if(on)tb.querySelectorAll('button').forEach(function(b){b.classList.remove('on')});
 tb.insertAdjacentHTML('beforeend','<button class="'+(on?'on':'')+'" onclick="ytvTab()">Vidéos</button>');
 if(on){var box=pg.querySelector('.pf').nextElementSibling;if(box)box.innerHTML=ytvHtml(V.aid);ytvLoad(V.aid)}}catch(e){console.error(e)}}})();
+
+/* ===== v84 : actualités : photo carrée (les vidéos, annonces et services ne changent pas) ===== */
+(function(){var o=postCard;postCard=function(tt,id,body,media,mk){var h=o.apply(this,arguments);return (tt=='news'&&media&&mk!='v')?h.replace('<div class="pcMedia">','<div class="pcMedia sq">'):h}})();
+/* ===== v84 : bouton œil pour voir le mot de passe ===== */
+(function(){var SVG='<svg viewBox="0 0 24 24" width="22" height="22" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',OEIL=SVG+'</svg>',BARRE=SVG+'<path d="M4 4l16 16"/></svg>';
+['lp','rw','rsp1','rsp2'].forEach(function(i){var e=$(i);if(!e)return;var w=document.createElement('div');w.className='pwW';e.before(w);w.appendChild(e);e.setAttribute('autocapitalize','none');e.setAttribute('spellcheck','false');
+var b=document.createElement('button');b.type='button';b.className='pwE';w.appendChild(b);
+function voir(v){e.type=v?'text':'password';b.innerHTML=v?BARRE:OEIL;b.setAttribute('aria-pressed',v?'true':'false');b.setAttribute('aria-label',v?'Cacher le mot de passe':'Afficher le mot de passe')}
+b.onclick=function(){voir(e.type=='password')};voir(false);var d=e.closest('dialog');if(d)d.addEventListener('close',function(){voir(false)})})})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
