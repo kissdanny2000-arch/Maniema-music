@@ -1162,16 +1162,15 @@ const p=uid+'/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'_'),r=await SB.storage.
 async function load(){
 const {data:{session}}=await SB.auth.getSession();ME=null;S.me=null;S.fan=null;S.admin=false;
 if(session){const r=await SB.from('profiles').select('*').eq('id',session.user.id).single();ME=r.data;V.blk=null;if(ME&&ME.role!='admin'&&ME.status=='blocked'&&(!ME.blocked_until||new Date(ME.blocked_until)>new Date())){V.blk=ME;await SB.auth.signOut();ME=null}}
-const ss=await SB.from('songs').select('*, profiles!songs_artist_id_fkey(name,city,genre)').order('created_at',{ascending:false});if(ss.error){try{toast('Chansons : '+ss.error.message)}catch(e){}}
+const [ss,ns,an,st]=await Promise.all([SB.from('songs').select('*, profiles!songs_artist_id_fkey(name,city,genre)').order('created_at',{ascending:false}),SB.from('news').select('*, profiles(name)').order('created_at',{ascending:false}),SB.from('announcements').select('*').order('created_at',{ascending:false}),SB.from('settings').select('value').eq('key','rate').maybeSingle()]);if(ss.error){try{toast('Chansons : '+ss.error.message)}catch(e){}}
 S.songs=(ss.data||[]).map(r=>({id:r.id,t:r.title,a:(r.profiles||{}).name||'',v:(r.profiles||{}).city||'',g:((r.profiles||{}).genre||'').split(' · ')[0],u:1,c:2800,st:(r.status=='ok'&&r.release_at&&Date.parse(r.release_at)>Date.now())?'sched':r.status,k:r.kind,ra:r.release_at||null,rid:r.release_id||null,tn:r.track_no||0,p:r.plays,d:r.downloads,b:r.buys,why:r.why,own:!!ME&&r.artist_id==ME.id,aid:r.artist_id,ft:r.featuring||'',yr:r.release_year||null,sy:r.style||'',ds:r.description||'',pc:r.price_cdf||500,sold:!!r.sold,ap:r.audio_path,dp:r.doc_path,cv:r.cover_path?PUB('media',r.cover_path):''}));
-const ns=await SB.from('news').select('*, profiles(name)').order('created_at',{ascending:false});
 S.actus=(ns.data||[]).map(r=>({id:r.id,a:(r.profiles||{}).name||'',x:r.body,st:(r.status=='ok'&&r.publish_at&&Date.parse(r.publish_at)>Date.now())?'sched':r.status,m:r.media_path?PUB('media',r.media_path):'',k:r.media_type,aid:r.author_id,t:r.created_at,h:!!r.hidden,pu:r.pinned_until||null,pa:r.publish_at||null}));
-const an=await SB.from('announcements').select('*').order('created_at',{ascending:false});S.ann=[];S.annx=(an.data||[]).filter(a=>(ME&&ME.role=='admin')||!a.hidden);
+S.ann=[];S.annx=(an.data||[]).filter(a=>(ME&&ME.role=='admin')||!a.hidden);
 if(ME){$('wel').close();
 if(ME.role=='admin')S.admin=true;
 else if(ME.role=='fan'){S.mode='fan';S.fan={id:ME.name,code:''};$('fid').innerHTML='Identifiant : <b>'+ME.name+'</b>'}
 else{S.mode='artist';S.me={kind:ME.kind,name:ME.name,prov:ME.province,city:ME.city,genre:ME.genre||'',bio:ME.bio||'',ph:ME.avatar?PUB('avatars',ME.avatar):'',cv:ME.cover?PUB('avatars',ME.cover):''}}}
-{const st=await SB.from('settings').select('value').eq('key','rate').maybeSingle();if(st.data)RATE=+st.data.value;S.songs.forEach(s=>{s.c=s.pc||500;s.u=+(s.c/RATE).toFixed(2)});$('rt2').textContent='Prix : 500 FC ou '+(500/RATE).toFixed(2).replace('.',',')+' $ (1 $ = '+RATE+' FC)';$('nr').value=RATE;await loadDist();await loadSocial();S.songs=S.songs.filter(s=>s.st!='removed'&&(S.admin||!inact((S.profAll||[]).find(p=>p.id==s.aid))));S.actus=S.actus.filter(a=>S.admin||!inact((S.profAll||[]).find(p=>p.id==a.aid)));await loadMore();await loadOrders();await loadSoc();await loadMisc();regVisit();if(S.admin)loadVS();await loadWel();await loadFollow()}
+{if(st.data)RATE=+st.data.value;S.songs.forEach(s=>{s.c=s.pc||500;s.u=+(s.c/RATE).toFixed(2)});$('rt2').textContent='Prix : 500 FC ou '+(500/RATE).toFixed(2).replace('.',',')+' $ (1 $ = '+RATE+' FC)';$('nr').value=RATE;await Promise.all([loadDist(),loadSocial(),loadMore(),loadOrders().then(()=>loadMisc()),loadSoc(),loadWel(),loadFollow()]);S.songs=S.songs.filter(s=>s.st!='removed'&&(S.admin||!inact((S.profAll||[]).find(p=>p.id==s.aid))));S.actus=S.actus.filter(a=>S.admin||!inact((S.profAll||[]).find(p=>p.id==a.aid)));regVisit();if(S.admin)loadVS();}
 render()}
 function openWel(){$('wel').innerHTML=ME?'<h2>Connecté</h2><p>'+esc(ME.role=='admin'?'Propriétaire':ME.name)+'</p><div class="row"><button class="no" onclick="logout();$(\'wel\').close()">Se déconnecter</button><button class="ghost" onclick="$(\'wel\').close()">Fermer</button></div>':welHTML();$('wel').showModal()}
 function openLogin(){$('logDlg').showModal()}
@@ -1221,7 +1220,7 @@ function cropOk(){const OW=CR.k=='ph'?600:1200,OH=CR.k=='ph'?600:400,o=document.
 function pic(i,k){const f=i.files[0];i.value='';if(!f)return;if(!f.type.startsWith('image/'))return toast('Choisissez une image.');
 cropOpen(f,k,async b=>{if(ME)await setPhoto(b,k);else{T[k]=b;toast(k=='ph'?'Photo de profil prête.':'Couverture prête.')}})}
 async function setPhoto(f,k){await busy(async()=>{const p=await up('avatars',f,ME.id),e=await SB.from('profiles').update(k=='ph'?{avatar:p}:{cover:p}).eq('id',ME.id);if(e.error)throw e.error;await load();toast(k=='ph'?'Photo de profil mise à jour.':'Couverture mise à jour.')})}
-async function busy(fn){const d=$('ld');d.showModal();const t=Date.now();try{await fn()}catch(e){toast('Erreur : '+e.message)}const w=600-(Date.now()-t);if(w>0)await new Promise(r=>setTimeout(r,w));d.close()}
+async function busy(fn){const d=$('ld');d.showModal();const t=Date.now();try{await fn()}catch(e){toast('Erreur : '+e.message)}const w=150-(Date.now()-t);if(w>0)await new Promise(r=>setTimeout(r,w));d.close()}
 ['register','isFan','doLogin','logout','postSong','addActu','appr','appN','addAnn','saveBio'].forEach(n=>{const f=window[n];window[n]=function(...a){return busy(()=>f.apply(null,a))}});
 
 var RATE=2300;var SU={};async function audioUrl(path){const c=SU[path];if(c&&c.t>Date.now())return{data:{signedUrl:c.u}};const r=await SB.storage.from('audio').createSignedUrl(path,3600);if(r.error)return r;SU[path]={u:r.data.signedUrl,t:Date.now()+3000*1000};return r}
@@ -1559,8 +1558,8 @@ function welTick(){if(!ME||S.admin||V.blk)return;let done=false;try{done=session
 if(Date.now()-V.wt0>=10000&&!V.cur&&curPg()=='sorties'&&S.wl&&S.wl.length){try{sessionStorage.mm_wl=1}catch(e){}startWelcome()}}
 setInterval(welTick,2000);
 function bootDone(){const sp=$('splash');let fresh=false;try{fresh=!sessionStorage.mm_wb;sessionStorage.mm_wb=1}catch(e){}
-const tb=$('topbar'),fin=()=>{tb.style.width='100%';setTimeout(()=>{tb.style.opacity=0},350);sp.style.opacity=0;setTimeout(()=>{sp.style.display='none'},420)},wait=Math.max(0,(fresh?900:450)-(Date.now()-V.t0));
-if(ME&&fresh){$('spT').textContent='Bienvenue, '+((ME.role=='admin')?'Propriétaire':ME.name||'');setTimeout(fin,Math.max(wait,1900));if(ME.status=='suspended'&&inact(ME))setTimeout(()=>toast('Compte suspendu'+(ME.blocked_until?' jusqu’au '+dfmt(ME.blocked_until):'')+' : vous ne pouvez plus publier.'),2400);return}
+const tb=$('topbar'),fin=()=>{tb.style.width='100%';setTimeout(()=>{tb.style.opacity=0},350);sp.style.opacity=0;setTimeout(()=>{sp.style.display='none'},420)},wait=Math.max(0,(fresh?500:300)-(Date.now()-V.t0));
+if(ME&&fresh){$('spT').textContent='Bienvenue, '+((ME.role=='admin')?'Propriétaire':ME.name||'');setTimeout(fin,Math.max(wait,900));if(ME.status=='suspended'&&inact(ME))setTimeout(()=>toast('Compte suspendu'+(ME.blocked_until?' jusqu’au '+dfmt(ME.blocked_until):'')+' : vous ne pouvez plus publier.'),2400);return}
 setTimeout(()=>{fin();if(V.blk){showBlocked();return}if(!ME&&fresh)setTimeout(openWel,450)},wait)}
 function showBlocked(){const b=V.blk;$('wel').innerHTML='<div class="logobox"></div><h2>Compte bloqué</h2><p style="text-align:center">Votre compte est bloqué'+(b&&b.blocked_until?' jusqu’au <b>'+dfmt(b.blocked_until)+'</b>':'')+'.<br>Contactez ManiMusic pour plus d’informations.</p><div class="row"><button class="ghost" style="flex:1" onclick="$(\'wel\').close()">Fermer</button></div>';$('wel').showModal()}
 function renderAdm(){const el=$('a-more');if(!el)return;if(!S.admin){el.innerHTML='';return}
@@ -1589,7 +1588,7 @@ return `<div class="card"><div class="song" style="cursor:pointer" onclick="open
 if(!full&&M.length>3)el.insertAdjacentHTML('beforeend','<p class="mut" style="text-align:center">'+L.length+' sur '+M.length+' artistes. Utilisez la recherche ou « Tous les artistes ».</p>')}
 render();
 
-function welcomeFlash(n,pg){const sp=$('splash'),tb=$('topbar');sp.className='';$('spT').textContent='Bienvenue'+(n?', '+n:'');sp.style.display='flex';sp.style.opacity=1;show(pg||'sorties');setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>{sp.style.display='none'},420)},1700)}
+function welcomeFlash(n,pg){const sp=$('splash'),tb=$('topbar');sp.className='';$('spT').textContent='Bienvenue'+(n?', '+n:'');sp.style.display='flex';sp.style.opacity=1;show(pg||'sorties');setTimeout(()=>{sp.style.opacity=0;setTimeout(()=>{sp.style.display='none'},420)},500)}
 setTimeout(()=>{const tb=$('topbar');if(tb)tb.style.width='85%'},60);
 render();
 
@@ -1805,7 +1804,7 @@ $('ePcv').style.backgroundImage=cv?`url(${cv})`:'none';$('ePph').style.backgroun
 $('ePn').textContent=(EP.cv||EP.ph)?'Nouvelle photo prête. Elle sera enregistrée quand vous toucherez « Enregistrer ». Si vous vous êtes trompé, choisissez-en une autre.':''}
 (function(){const o=openEdit;openEdit=async function(){await o();EP={};ePrev()}})();
 (function(){const o=saveEdit;saveEdit=async function(){const n=$('fn').value.trim(),d=$('fd').value,c=$('ft').value.trim();if(!n||!d||!c)return toast('Nom, date de naissance et ville sont obligatoires.');
-if(EP.ph||EP.cv){let ok=true;await busy(async()=>{const u={};if(EP.ph)u.avatar=await up('avatars',EP.ph,ME.id);if(EP.cv)u.cover=await up('avatars',EP.cv,ME.id);const r=await SB.from('profiles').update(u).eq('id',ME.id);if(r.error){ok=false;throw r.error}});if(!ok)return;EP={}}
+if(EP.ph||EP.cv){let ok=true;await busy(async()=>{const u={};await Promise.all([['ph','avatar'],['cv','cover']].map(async([k,c])=>{if(EP[k])u[c]=await up('avatars',EP[k],ME.id)}));const r=await SB.from('profiles').update(u).eq('id',ME.id);if(r.error){ok=false;throw r.error}});if(!ok)return;EP={}}
 return o()}})();
 
 /* --- Branchement sur l’affichage existant --- */
@@ -1846,6 +1845,7 @@ function subBtn(aid,c){if(ME&&ME.id==aid)return'';const on=!!(S.mf||{})[aid];ret
 
 /* --- Boost : chargement --- */
 async function loadBoost(){try{const r=await SB.from('boost_artists').select('artist_id,pos').order('pos');S.boostRows=r.error?[]:(r.data||[]);S.boost=S.boostRows.map(x=>x.artist_id)}catch(e){S.boost=[];S.boostRows=[]}}
+var LOAD0=load;
 (function(){const o=load;load=async function(){await o.apply(this,arguments);await loadBoost();render()}})();
 
 /* --- Accueil : « Artistes à suivre » (choisis par le propriétaire, sinon au hasard) --- */
@@ -3615,6 +3615,32 @@ if(on){var box=pg.querySelector('.pf').nextElementSibling;if(box)box.innerHTML=y
 var b=document.createElement('button');b.type='button';b.className='pwE';w.appendChild(b);
 function voir(v){e.type=v?'text':'password';b.innerHTML=v?BARRE:OEIL;b.setAttribute('aria-pressed',v?'true':'false');b.setAttribute('aria-label',v?'Cacher le mot de passe':'Afficher le mot de passe')}
 b.onclick=function(){voir(e.type=='password')};voir(false);var d=e.closest('dialog');if(d)d.addEventListener('close',function(){voir(false)})})})();
+
+/* ===== v85 : tout le chargement en même temps, puis un seul affichage ===== */
+load=async function(){await LOAD0();S.rl={};V.rlq={};V.raL=0;
+await Promise.all([loadBoost(),loadRel(),S.admin?loadReg():0,loadFeat().then(loadMsgs),loadV47(),refApply().then(loadRef),loadW(),loadOM(),loadSvc(),loadBS(),loadBSA(),loadBK(),loadAM()]);render()};
+/* ===== v85 : l'audio part dès qu'il est choisi, avec le pourcentage ===== */
+var UPS=new Map();
+function upShow(){NR.tr.forEach(function(t,i){var tk=relTk(i),r=t.f&&UPS.get(t.f);if(!tk)return;var e=tk.querySelector('.upS');if(!r){if(e)e.remove();return}
+if(!e){tk.insertAdjacentHTML('beforeend','<p class="upS" style="margin:8px 0 0;font-size:13px;color:var(--g)"></p>');e=tk.querySelector('.upS')}
+var m=r.ok?'Audio envoyé ✓':r.pct<100?'Envoi de l’audio : '+r.pct+' %':'Finalisation…';e.textContent=m;if($('ld').open&&!r.ok)ldT(NR.tr.length>1?'Titre '+(i+1)+' · '+m:m)})}
+upTg=function(f,uid){var r=UPS.get(f);if(r&&r.uid==uid)return r.p;r={uid:uid,pct:0,ok:0};UPS.set(f,r);
+var key=uid+'/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'_');
+r.p=tgTok().then(function(tk){if(!tk)throw new Error('Connexion requise.');return new Promise(function(res,rej){var x=new XMLHttpRequest();
+x.open('POST',AW+'/upload?path='+encodeURIComponent(key));x.setRequestHeader('Authorization','Bearer '+tk);x.setRequestHeader('Content-Type',mimeOf(f));
+x.upload.onprogress=function(e){if(e.lengthComputable){r.pct=Math.floor(e.loaded/e.total*100);upShow()}};
+x.onload=function(){var j={};try{j=JSON.parse(x.responseText)}catch(e){}if(x.status<300&&j.ok){r.ok=1;upShow();res('tg:'+key)}else rej(new Error('Envoi audio refusé : '+(j.error||x.status)))};
+x.onerror=function(){rej(new Error('Envoi interrompu : vérifiez votre connexion et réessayez.'))};x.send(f)})});
+r.p.catch(function(){UPS.delete(f);upShow()});return r.p};
+(function(){var o=trkFile;trkFile=function(i,inp){var v=o.apply(this,arguments),t=NR.tr[i];if(ME&&t&&t.f)upTg(t.f,ME.id).catch(function(e){toast(e.message)});upShow();return v}})();
+(function(){var o=relUI;relUI=function(){o.apply(this,arguments);upShow()}})();
+/* ===== v85 : aperçu de la photo ou vidéo d'une actualité avant de publier ===== */
+(function(){var i=$('nm'),l=document.querySelector('#postNews label[for="nwm"]');if(!i||!l)return;l.insertAdjacentHTML('beforebegin','<div id="nmPv"></div>');var url='';
+function voir(){var b=$('nmPv'),f=i.files[0];if(url)URL.revokeObjectURL(url);url='';if(!f){b.innerHTML='';var k=i.nextElementSibling;if(k&&k.classList.contains('okm'))k.remove();return}
+url=URL.createObjectURL(f);var v=f.type.indexOf('video')==0;
+b.innerHTML='<p class="mut" style="margin:10px 0 6px">Aperçu de votre publication :</p><div class="pcMedia'+(v?'':' sq')+'" style="border-radius:14px">'+(v?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="Votre photo">')+'</div><button type="button" class="ghost" style="width:100%;margin-top:8px">Retirer '+(v?'la vidéo':'la photo')+'</button>';
+b.querySelector('button').onclick=function(){i.value='';voir()}}
+i.addEventListener('change',voir);$('newsDlg').addEventListener('close',function(){if(!i.files.length)voir()})})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
