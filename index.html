@@ -3657,17 +3657,37 @@ M.map(function(o){var x=o.x;return '<div style="border-top:1px solid var(--line)
 async function bkAsk(aid){V.bkAid=aid;var tmp={id:'ask',artist_id:aid,title:'Demande de réservation',kind:'Concert privé',on_request:true,conditions:''};
 S.bsa=(S.bsa||[]).concat([tmp]);try{await bkOpen('ask')}finally{S.bsa=S.bsa.filter(function(x){return x!==tmp})}}
 
-/* ===== v86 : Admin : les cartes de réservation sont fermées, un toucher les ouvre ===== */
-V.bkO=V.bkO||{};
-(function(){var s=document.createElement('style');s.textContent='.bkFold>:not(.bkHd){display:none!important}#admin>.card>b.bkHd:first-child{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:28px}.bkHd .bkA{margin-left:auto;color:var(--mut)}.bkHd .bkN{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}';document.head.appendChild(s)})();
-function bkFoldUI(){['bkAdm','bkCfgCard','bkSvcCard'].forEach(function(id){var c=$(id),t=c&&c.querySelector(':scope>b');if(!t)return;
-if(!t.dataset.n){t.dataset.n=t.textContent;t.className='bkHd';t.setAttribute('role','button');t.tabIndex=0;
-t.onclick=function(){V.bkO[id]=!V.bkO[id];bkFoldUI()};t.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();t.onclick()}}}
-var o=!!V.bkO[id],n=id=='bkAdm'?(S.bkA||[]).filter(function(b){return b.status=='acc'&&b.dep_proof}).length:0;
-c.classList.toggle('bkFold',!o);t.setAttribute('aria-expanded',o?'true':'false');
-var x=esc(t.dataset.n)+(n?'<span class="bkN">'+n+'</span>':'')+'<span class="bkA">'+(o?'▲':'▼')+'</span>';if(t.innerHTML!==x)t.innerHTML=x})}
-(function(){var o=ntGo;ntGo=function(l){if(String(l||'').indexOf('booking:')==0&&ME&&ME.role=='admin'){V.bkO.bkAdm=true;bkFoldUI()}return o(l)}})();
-(function(){var r=render;render=function(){r();try{bkFoldUI()}catch(e){console.error(e)}}})();
+/* ===== v87 : Admin et Compte artiste : chaque rubrique est fermée, un toucher l'ouvre ===== */
+V.fo=V.fo||{};
+(function(){var s=document.createElement('style'),H=['.fw>:first-child','.fww>.card>:first-child','h2.fh2:not(.ag-h)'],j=function(x){return H.map(function(q){return q+x}).join(',')};
+s.textContent='.fw:not(.fo)>:not(:first-child),.fww:not(.fo)>.card>:not(:first-child),.fx{display:none!important}'+
+j('')+'{display:flex!important;align-items:center;justify-content:flex-start!important;gap:8px;cursor:pointer;min-height:32px}'+
+j('::after')+'{content:"▼";order:2;margin-left:auto;color:var(--mut);font-size:13px}'+
+'.fo>:first-child::after,.fo>.card>:first-child::after,h2.fh2.fo::after{content:"▲"!important}'+
+j('[data-n]::before')+'{content:attr(data-n);order:1;background:var(--red);color:#fff;border-radius:99px;font:700 12px/20px Inter,sans-serif;padding:0 8px}'+
+'main h2.fh2,#a-stats.fw>h2{background:var(--card);border:1px solid var(--line)!important;border-radius:16px;padding:14px 16px!important;margin:0 0 12px!important;font:600 16px Poppins,sans-serif!important}';
+document.head.appendChild(s)})();
+function fdN(id){var c=function(a,f){return (a||[]).filter(f).length},w=function(o){return o.status=='wait'};
+var F={'a-songs':function(){return c(S.songs,function(s){return s.st=='wait'&&!s.rid})+c(S.rel,w)},'a-posts':function(){return c(S.actus,function(a){return a.st=='wait'})},'a-cert':function(){return c(S.cert,w)},'a-sreq':function(){return c(S.sreq,w)},'a-dist':function(){return c(S.dist,w)},'a-boost':function(){return c(S.bo,function(x){return x.status=='wait'||x.status=='pay'})},'a-help':function(){return c(S.help,w)},'a-sup':function(){return c(S.sup,w)},'a-ord':function(){return c(S.ord,w)},'a-wd':function(){return c(S.wd,w)},depAdm:function(){return c(S.dep,w)},bkAdm:function(){return c(S.bkA,function(b){return b.status=='acc'&&b.dep_proof})},bkBoxA:function(){return ME&&ME.role=='artist'?bkPend():0}};
+return F[id]?F[id]():0}
+function fdHead(h,n){if(!h)return;h.tabIndex=0;h.setAttribute('role','button');if(n)h.setAttribute('data-n',n);else h.removeAttribute('data-n')}
+function fdApply(){['admin','compte'].forEach(function(sec){var root=$(sec);if(!root)return;var L=Array.prototype.slice.call(root.children),title=root.querySelector(':scope>h2');
+for(var i=0;i<L.length;i++){var e=L[i];if(e===title)continue;
+if(e.tagName=='H2'){var bd=e.nextElementSibling;if(!bd)continue;var k=e.dataset.k||(e.dataset.k=bd.id||e.textContent),o=!!V.fo[k];e.classList.add('fh2');e.classList.toggle('fo',o);bd.classList.toggle('fx',!o);fdHead(e,fdN(bd.id));i++;continue}
+var wrap=/^(walBoxA|refBox|bkBoxA|bsBox|statBox|fhBox)$/.test(e.id),card=e.id=='a-stats'||e.classList.contains('card');if(!wrap&&!card)continue;
+var hd=wrap?e.querySelector(':scope>.card>:first-child'):e.firstElementChild;if(!hd)continue;
+var key=e.dataset.k||(e.dataset.k=e.id||hd.textContent);e.classList.add(wrap?'fww':'fw');e.classList.toggle('fo',!!V.fo[key]);fdHead(hd,fdN(e.id))}})}
+function fdFind(t){for(;t&&t!==document.body;t=t.parentElement){var p=t.parentElement;if(!p)return null;
+if(t.classList.contains('fh2'))return t.dataset.k;
+if(t===p.firstElementChild){if(p.classList.contains('fw'))return p.dataset.k;if(p.classList.contains('card')&&p.parentElement.classList.contains('fww'))return p.parentElement.dataset.k}}return null}
+function fdTog(k){V.fo[k]=!V.fo[k];fdApply()}
+document.addEventListener('click',function(e){var k=fdFind(e.target);if(k)fdTog(k)});
+document.addEventListener('keydown',function(e){if((e.key=='Enter'||e.key==' ')&&e.target.getAttribute&&e.target.getAttribute('role')=='button'){var k=fdFind(e.target);if(k){e.preventDefault();fdTog(k)}}});
+(function(){var o=ntGo;ntGo=function(l){if(String(l||'').indexOf('booking:')==0&&ME&&ME.role=='admin'){V.fo.bkAdm=true;fdApply()}return o(l)}})();
+/* le bouton « Retirer » du portefeuille ouvre d'abord la rubrique du retrait */
+(function(){var o=walW;walW=function(){var e=$('wc'),c=e&&e.closest('.card');if(c&&c.dataset.k){V.fo[c.dataset.k]=true;fdApply()}return o.apply(this,arguments)}})();
+['renderPlayStats','renderFollowStats','renderVS','renderBkBoxes','renderBkAdm'].forEach(function(n){var f=window[n];if(typeof f!='function')return;window[n]=function(){var r=f.apply(this,arguments);fdApply();return r}});
+(function(){var r=render;render=function(){r();try{fdApply()}catch(e){console.error(e)}}})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
