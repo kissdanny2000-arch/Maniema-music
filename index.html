@@ -3310,7 +3310,7 @@ if(E.length){try{E[0][0].scrollIntoView({behavior:'smooth',block:'center'});E[0]
 return E.length}
 var BKMSG={login:'Connectez-vous pour réserver.',noservice:'Ce service n’est plus disponible.',own:'Vous ne pouvez pas réserver votre propre service.',incomplete:'Remplissez tous les champs obligatoires.',date:'La date doit être aujourd’hui ou plus tard.'};
 function bkSend(){if(V.bkB)return;var n=bkChk();if(n){toast(n+' élément'+(n>1?'s':'')+' à corriger : voir en rouge.');return}
-V.bkB=1;return busy(async function(){try{var r=await SB.rpc('book_create',{sid:V.bkS,cname:$('bkn').value.trim(),phone:$('bkp').value.trim(),etype:$('bke').value,edate:$('bkd').value,etime:$('bkh').value||'',place:$('bkl').value.trim(),notes:$('bkx').value.trim()});
+V.bkB=1;return busy(async function(){try{var r=await SB.rpc(V.bkS=='ask'?'book_ask':'book_create',{[V.bkS=='ask'?'aid':'sid']:V.bkS=='ask'?V.bkAid:V.bkS,cname:$('bkn').value.trim(),phone:$('bkp').value.trim(),etype:$('bke').value,edate:$('bkd').value,etime:$('bkh').value||'',place:$('bkl').value.trim(),notes:$('bkx').value.trim()});
 if(r.error)throw r.error;var m=String(r.data||'');if(m.indexOf('ok:')!=0){toast(BKMSG[m]||('Réservation refusée : '+m));return}
 $('bkDlg').close();toast('Demande envoyée ✓ L’artiste est prévenu. Vous serez notifié de sa réponse.')}finally{V.bkB=0}})}
 
@@ -3641,6 +3641,33 @@ url=URL.createObjectURL(f);var v=f.type.indexOf('video')==0;
 b.innerHTML='<p class="mut" style="margin:10px 0 6px">Aperçu de votre publication :</p><div class="pcMedia'+(v?'':' sq')+'" style="border-radius:14px">'+(v?'<video src="'+url+'" controls playsinline></video>':'<img src="'+url+'" alt="Votre photo">')+'</div><button type="button" class="ghost" style="width:100%;margin-top:8px">Retirer '+(v?'la vidéo':'la photo')+'</button>';
 b.querySelector('button').onclick=function(){i.value='';voir()}}
 i.addEventListener('change',voir);$('newsDlg').addEventListener('close',function(){if(!i.files.length)voir()})})();
+
+/* ===== v86 : Réservation d'Artistes : tous les artistes, chacun avec « Réserver ». Nécessite la fonction book_ask ===== */
+function resHtml(){var L=(S.prof||[]).filter(function(p){return !isInf(p)}),B=bsaFor('res');
+var h='<h2 style="font-size:17px;margin:14px 0 10px">Artistes ('+L.length+')</h2>';
+if(!L.length)return h+'<p class="mut">Aucun artiste pour le moment.</p>';
+return h+L.map(function(p){var M=B.filter(function(o){return o.p.id==p.id}),moi=ME&&ME.id==p.id;
+return '<div class="card" style="margin-bottom:8px;padding:12px"><div class="song"><div class="cov" style="border-radius:50%;flex:none;cursor:pointer;background:'+avt(p)+'" onclick="openP(\''+p.id+'\')">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div style="min-width:0;cursor:pointer" onclick="openP(\''+p.id+'\')"><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>'+esc(p.city||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small></div>'+
+(!M.length&&!moi?'<div class="r"><button onclick="bkAsk(\''+p.id+'\')">Réserver</button></div>':'')+'</div>'+
+M.map(function(o){var x=o.x;return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(x.title)+'</b><br><small style="color:var(--g);font-weight:600">'+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+'</small>'+(x.duration_min?' <small class="mut">· '+bsDur(x.duration_min)+'</small>':'')+'</span>'+(moi?'':'<button style="flex:none" onclick="bkOpen('+x.id+')">Réserver</button>')+'</div>'+
+(x.description?'<p style="margin:6px 0 0;font-size:14px;overflow-wrap:anywhere">'+esc(x.description)+'</p>':'')+(x.conditions?'<p class="mut" style="margin:4px 0 0;font-size:13px;overflow-wrap:anywhere">Conditions : '+esc(x.conditions)+'</p>':'')+'</div>'}).join('')+'</div>'}).join('')}
+(function(){var o=bsaHtml;bsaHtml=function(k){return k=='res'?resHtml():o(k)}})();
+(function(){var o=svcDetR;svcDetR=function(){o();if(V.svd=='res'){var c=document.querySelector('#svcDet .svDC');if(c)c.remove()}}})();
+/* demande à un artiste qui n'a pas encore de tarif : même formulaire, prix fixé par l'artiste en acceptant */
+async function bkAsk(aid){V.bkAid=aid;var tmp={id:'ask',artist_id:aid,title:'Demande de réservation',kind:'Concert privé',on_request:true,conditions:''};
+S.bsa=(S.bsa||[]).concat([tmp]);try{await bkOpen('ask')}finally{S.bsa=S.bsa.filter(function(x){return x!==tmp})}}
+
+/* ===== v86 : Admin : les cartes de réservation sont fermées, un toucher les ouvre ===== */
+V.bkO=V.bkO||{};
+(function(){var s=document.createElement('style');s.textContent='.bkFold>:not(.bkHd){display:none!important}#admin>.card>b.bkHd:first-child{display:flex;align-items:center;gap:8px;cursor:pointer;min-height:28px}.bkHd .bkA{margin-left:auto;color:var(--mut)}.bkHd .bkN{background:var(--red);color:#fff;border-radius:99px;font-size:12px;padding:1px 8px}';document.head.appendChild(s)})();
+function bkFoldUI(){['bkAdm','bkCfgCard','bkSvcCard'].forEach(function(id){var c=$(id),t=c&&c.querySelector(':scope>b');if(!t)return;
+if(!t.dataset.n){t.dataset.n=t.textContent;t.className='bkHd';t.setAttribute('role','button');t.tabIndex=0;
+t.onclick=function(){V.bkO[id]=!V.bkO[id];bkFoldUI()};t.onkeydown=function(e){if(e.key=='Enter'||e.key==' '){e.preventDefault();t.onclick()}}}
+var o=!!V.bkO[id],n=id=='bkAdm'?(S.bkA||[]).filter(function(b){return b.status=='acc'&&b.dep_proof}).length:0;
+c.classList.toggle('bkFold',!o);t.setAttribute('aria-expanded',o?'true':'false');
+var x=esc(t.dataset.n)+(n?'<span class="bkN">'+n+'</span>':'')+'<span class="bkA">'+(o?'▲':'▼')+'</span>';if(t.innerHTML!==x)t.innerHTML=x})}
+(function(){var o=ntGo;ntGo=function(l){if(String(l||'').indexOf('booking:')==0&&ME&&ME.role=='admin'){V.bkO.bkAdm=true;bkFoldUI()}return o(l)}})();
+(function(){var r=render;render=function(){r();try{bkFoldUI()}catch(e){console.error(e)}}})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
