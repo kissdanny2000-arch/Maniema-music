@@ -1822,6 +1822,7 @@ const ds=[...document.querySelectorAll('dialog[open]')].filter(d=>d.id!='ld');
 if(ds.length){ds[ds.length-1].close();g();return}
 if(document.querySelector('dialog#ld[open]')){g();return}
 const c=curPg();
+if(c=='services'&&V.svd){svcClose();scrollTo(0,0);g();return}
 if(['profil','recherche','artistes','influenceurs','classement','soutien'].includes(c)){backP();g();return}
 if(V.tabH.length>1){V.tabH.pop();const p=V.tabH[V.tabH.length-1];V.gb=1;try{show(p)}finally{V.gb=0}g();return}
 if(c!='sorties'){V.gb=1;try{show('sorties')}finally{V.gb=0}V.tabH=['sorties'];g();return}
@@ -3643,18 +3644,20 @@ b.querySelector('button').onclick=function(){i.value='';voir()}}
 i.addEventListener('change',voir);$('newsDlg').addEventListener('close',function(){if(!i.files.length)voir()})})();
 
 /* ===== v86 : Réservation d'Artistes : tous les artistes, chacun avec « Réserver ». Nécessite la fonction book_ask ===== */
-function resHtml(){var L=(S.prof||[]).filter(function(p){return !isInf(p)}),B=bsaFor('res');
-var h='<h2 style="font-size:17px;margin:14px 0 10px">Artistes ('+L.length+')</h2>';
-if(!L.length)return h+'<p class="mut">Aucun artiste pour le moment.</p>';
-return h+L.map(function(p){var M=B.filter(function(o){return o.p.id==p.id}),moi=ME&&ME.id==p.id;
-return '<div class="card" style="margin-bottom:8px;padding:12px"><div class="song"><div class="cov" style="border-radius:50%;flex:none;cursor:pointer;background:'+avt(p)+'" onclick="openP(\''+p.id+'\')">'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div style="min-width:0;cursor:pointer" onclick="openP(\''+p.id+'\')"><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>'+esc(p.city||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small></div>'+
-(!M.length&&!moi?'<div class="r"><button onclick="bkAsk(\''+p.id+'\')">Réserver</button></div>':'')+'</div>'+
-M.map(function(o){var x=o.x;return '<div style="border-top:1px solid var(--line);margin-top:10px;padding-top:10px"><div style="display:flex;gap:10px;align-items:center;justify-content:space-between"><span style="min-width:0;overflow-wrap:anywhere"><b>'+esc(x.title)+'</b><br><small style="color:var(--g);font-weight:600">'+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+'</small>'+(x.duration_min?' <small class="mut">· '+bsDur(x.duration_min)+'</small>':'')+'</span>'+(moi?'':'<button style="flex:none" onclick="bkOpen('+x.id+')">Réserver</button>')+'</div>'+
-(x.description?'<p style="margin:6px 0 0;font-size:14px;overflow-wrap:anywhere">'+esc(x.description)+'</p>':'')+(x.conditions?'<p class="mut" style="margin:4px 0 0;font-size:13px;overflow-wrap:anywhere">Conditions : '+esc(x.conditions)+'</p>':'')+'</div>'}).join('')+'</div>'}).join('')}
-(function(){var o=bsaHtml;bsaHtml=function(k){return k=='res'?resHtml():o(k)}})();
-(function(){var o=svcDetR;svcDetR=function(){o();if(V.svd=='res'){var c=document.querySelector('#svcDet .svDC');if(c)c.remove()}}})();
+function resHtml(k){var inf=k=='resi',L=(S.prof||[]).filter(function(p){return inf?isInf(p):!isInf(p)}),B=bsaFor(k);
+var h='<h2 style="font-size:17px;margin:14px 0 10px">'+(inf?'Influenceurs':'Artistes')+' ('+L.length+')</h2>';
+if(!L.length)return h+'<p class="mut">Aucun '+(inf?'influenceur':'artiste')+' pour le moment.</p>';
+var btn=function(f){return '<button class="bkB" onclick="'+f+'">Réserver</button>'};
+return h+L.map(function(p){var M=B.filter(function(o){return o.p.id==p.id}),moi=ME&&ME.id==p.id,open=' onclick="openP(\''+p.id+'\')"';
+/* 0 ou 1 tarif : bouton à côté du nom ; plusieurs tarifs : un bouton identique par tarif */
+var top=moi||M.length>1?'':btn(M.length?'bkOpen('+M[0].x.id+')':'bkAsk(\''+p.id+'\')');
+return '<div class="card bkC"><div class="bkH"><div class="cov bkAv" style="background:'+avt(p)+'"'+open+'>'+(p.avatar?'':esc((p.name||'?')[0]))+'</div><div class="bkN"'+open+'><b>'+esc(p.name||'')+vfb(p.id)+'</b><small>'+esc(p.city||'')+' · '+esc((p.genre||'').split(' · ')[0])+'</small></div>'+top+'</div>'+
+M.map(function(o){var x=o.x;return '<div class="bkS"><div class="bkH"><div class="bkN"><b>'+esc(x.title)+'</b><small class="bkP">'+(x.on_request?'Prix sur demande':svUsd(+x.price_usd))+(x.duration_min?' · '+bsDur(x.duration_min):'')+'</small></div>'+(moi||M.length<2?'':btn('bkOpen('+x.id+')'))+'</div>'+
+(x.description?'<p>'+esc(x.description)+'</p>':'')+(x.conditions?'<p class="mut">Conditions : '+esc(x.conditions)+'</p>':'')+'</div>'}).join('')+'</div>'}).join('')}
+(function(){var o=bsaHtml;bsaHtml=function(k){return k=='res'||k=='resi'?resHtml(k):o(k)}})();
+(function(){var o=svcDetR;svcDetR=function(){o();if(V.svd=='res'||V.svd=='resi'){var c=document.querySelector('#svcDet .svDC');if(c)c.remove()}}})();
 /* demande à un artiste qui n'a pas encore de tarif : même formulaire, prix fixé par l'artiste en acceptant */
-async function bkAsk(aid){V.bkAid=aid;var tmp={id:'ask',artist_id:aid,title:'Demande de réservation',kind:'Concert privé',on_request:true,conditions:''};
+async function bkAsk(aid){V.bkAid=aid;var tmp={id:'ask',artist_id:aid,title:'Demande de réservation',kind:infOf(aid)?'Animation':'Concert privé',on_request:true,conditions:''};
 S.bsa=(S.bsa||[]).concat([tmp]);try{await bkOpen('ask')}finally{S.bsa=S.bsa.filter(function(x){return x!==tmp})}}
 
 /* ===== v87 : Admin et Compte artiste : chaque rubrique est fermée, un toucher l'ouvre ===== */
@@ -3688,6 +3691,11 @@ document.addEventListener('keydown',function(e){if((e.key=='Enter'||e.key==' ')&
 (function(){var o=walW;walW=function(){var e=$('wc'),c=e&&e.closest('.card');if(c&&c.dataset.k){V.fo[c.dataset.k]=true;fdApply()}return o.apply(this,arguments)}})();
 ['renderPlayStats','renderFollowStats','renderVS','renderBkBoxes','renderBkAdm'].forEach(function(n){var f=window[n];if(typeof f!='function')return;window[n]=function(){var r=f.apply(this,arguments);fdApply();return r}});
 (function(){var r=render;render=function(){r();try{fdApply()}catch(e){console.error(e)}}})();
+
+/* ===== v88 : bouton Réserver identique partout ; retour d'un profil vers la liste de réservation ===== */
+(function(){var s=document.createElement('style');s.textContent='.bkC{padding:12px;margin-bottom:8px}.bkH{display:flex;align-items:center;gap:12px}.bkAv{flex:none;width:56px;height:56px;border-radius:50%;cursor:pointer}.bkN{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}.bkN b{display:block;font-size:15px}.bkN small{display:block;color:var(--mut);font-size:13px}.bkN[onclick]{cursor:pointer}.bkN small.bkP{color:var(--g);font-weight:600}button.bkB{flex:0 0 104px;width:104px;height:42px;padding:0;font-size:14px;line-height:1;white-space:nowrap}.bkS{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.bkS p{margin:6px 0 0;font-size:13.5px;overflow-wrap:anywhere}';document.head.appendChild(s)})();
+(function(){var o=openP;openP=function(){V.svRet=curPg()=='services'?V.svd:(curPg()=='profil'?V.svRet:null);return o.apply(this,arguments)};
+var b=backP;backP=function(){var k=V.stack[V.stack.length-1]=='services'?V.svRet:null;b();if(k){V.svRet=null;setTimeout(function(){svcOpen(k)},400)}}})();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}
