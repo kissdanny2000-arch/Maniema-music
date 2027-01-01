@@ -1161,7 +1161,7 @@ async function up(b,f,uid){if((b=='avatars'||b=='media')&&f&&f.size<=6*1024*1024
 const p=uid+'/'+Date.now()+'-'+f.name.replace(/[^\w.]/g,'_'),r=await SB.storage.from(b).upload(p,f,{contentType:mimeOf(f),cacheControl:(b=='avatars'||b=='media')?'31536000':'3600'});if(r.error)throw r.error;return p}
 async function load(){
 const {data:{session}}=await SB.auth.getSession();ME=null;S.me=null;S.fan=null;S.admin=false;
-if(session){const r=await SB.from('profiles').select('*').eq('id',session.user.id).single();ME=r.data;V.blk=null;if(ME&&ME.role!='admin'&&ME.status=='blocked'&&(!ME.blocked_until||new Date(ME.blocked_until)>new Date())){V.blk=ME;await SB.auth.signOut();ME=null}}
+if(session){const r=await SB.from('profiles').select('*').eq('id',session.user.id).single();ME=r.data;if(ME){try{localStorage.setItem('mm_me',JSON.stringify(ME))}catch(e){}}else if(r.error&&r.error.code!='PGRST116'){try{var c=JSON.parse(localStorage.getItem('mm_me'));if(c&&c.id==session.user.id)ME=c}catch(e){}}V.blk=null;if(ME&&ME.role!='admin'&&ME.status=='blocked'&&(!ME.blocked_until||new Date(ME.blocked_until)>new Date())){V.blk=ME;await SB.auth.signOut();ME=null}}
 const [ss,ns,an,st]=await Promise.all([SB.from('songs').select('*, profiles!songs_artist_id_fkey(name,city,genre)').order('created_at',{ascending:false}),SB.from('news').select('*, profiles(name)').order('created_at',{ascending:false}),SB.from('announcements').select('*').order('created_at',{ascending:false}),SB.from('settings').select('value').eq('key','rate').maybeSingle()]);if(ss.error){try{toast('Chansons : '+ss.error.message)}catch(e){}}
 S.songs=(ss.data||[]).map(r=>({id:r.id,t:r.title,a:(r.profiles||{}).name||'',v:(r.profiles||{}).city||'',g:((r.profiles||{}).genre||'').split(' · ')[0],u:1,c:2800,st:(r.status=='ok'&&r.release_at&&Date.parse(r.release_at)>Date.now())?'sched':r.status,k:r.kind,ra:r.release_at||null,rid:r.release_id||null,tn:r.track_no||0,p:r.plays,d:r.downloads,b:r.buys,why:r.why,own:!!ME&&r.artist_id==ME.id,aid:r.artist_id,ft:r.featuring||'',yr:r.release_year||null,sy:r.style||'',ds:r.description||'',pc:r.price_cdf||500,sold:!!r.sold,ap:r.audio_path,dp:r.doc_path,cv:r.cover_path?PUB('media',r.cover_path):''}));
 S.actus=(ns.data||[]).map(r=>({id:r.id,a:(r.profiles||{}).name||'',x:r.body,st:(r.status=='ok'&&r.publish_at&&Date.parse(r.publish_at)>Date.now())?'sched':r.status,m:r.media_path?PUB('media',r.media_path):'',k:r.media_type,aid:r.author_id,t:r.created_at,h:!!r.hidden,pu:r.pinned_until||null,pa:r.publish_at||null}));
@@ -1178,7 +1178,7 @@ function adminLogin(){openLogin()}
 async function doLogin(){let e=$('le').value.trim().toLowerCase();if(!e.includes('@'))e=await fanEmail(e);
 const r=await SB.auth.signInWithPassword({email:e,password:$('lp').value});if(r.error)return toast('Identifiant ou mot de passe incorrect.');
 $('logDlg').close();try{const u=$('le').value.trim();localStorage.setItem('mm_user',u);if(!u.includes('@'))localStorage.setItem('mm_fan',JSON.stringify({id:/^fan-?\d+$/i.test(u)?u.replace(/^fan-?/i,'Fan-'):u,code:$('lp').value,em:e}))}catch(e){}$('lp').value='';await load();welcomeFlash(ME?(ME.role=='admin'?'Propriétaire':ME.name):'',S.admin?'admin':'sorties')}
-async function logout(){await SB.auth.signOut();S.mode=null;await load();show('sorties');try{plClose();V.wel=false;V.wt0=0;V.q=null}catch(e){}try{['mm_pg','mm_pa','mm_dg','mm_wl','mm_vu'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}setTimeout(openWel,350)}
+async function logout(){await pnOff();try{localStorage.removeItem('mm_me')}catch(e){}await SB.auth.signOut({scope:'local'});S.mode=null;await load();show('sorties');try{plClose();V.wel=false;V.wt0=0;V.q=null}catch(e){}try{['mm_pg','mm_pa','mm_dg','mm_wl','mm_vu'].forEach(k=>sessionStorage.removeItem(k))}catch(e){}setTimeout(openWel,350)}
 async function isFan(){const id='Fan-'+(1000+Math.floor(Math.random()*9000)),code=String(100000+Math.floor(Math.random()*900000));
 const r=await SB.auth.signUp({email:id.toLowerCase()+'@fans.manimusic.app',password:code,options:{data:{role:'fan',username:id.toLowerCase().replace('-',''),name:id}}});
 if(r.error)return toast(r.error.message);if(!r.data.session)return toast('Compte créé, mais la confirmation email est active : désactivez-la dans Supabase.');
@@ -3696,6 +3696,29 @@ document.addEventListener('keydown',function(e){if((e.key=='Enter'||e.key==' ')&
 (function(){var s=document.createElement('style');s.textContent='.bkC{padding:12px;margin-bottom:8px}.bkH{display:flex;align-items:center;gap:12px}.bkAv{flex:none;width:56px;height:56px;border-radius:50%;cursor:pointer}.bkN{flex:1;min-width:0;overflow-wrap:anywhere;line-height:1.35}.bkN b{display:block;font-size:15px}.bkN small{display:block;color:var(--mut);font-size:13px}.bkN[onclick]{cursor:pointer}.bkN small.bkP{color:var(--g);font-weight:600}button.bkB{flex:0 0 104px;width:104px;height:42px;padding:0;font-size:14px;line-height:1;white-space:nowrap}.bkS{border-top:1px solid var(--line);margin-top:10px;padding-top:10px}.bkS p{margin:6px 0 0;font-size:13.5px;overflow-wrap:anywhere}';document.head.appendChild(s)})();
 (function(){var o=openP;openP=function(){V.svRet=curPg()=='services'?V.svd:(curPg()=='profil'?V.svRet:null);return o.apply(this,arguments)};
 var b=backP;backP=function(){var k=V.stack[V.stack.length-1]=='services'?V.svRet:null;b();if(k){V.svRet=null;setTimeout(function(){svcOpen(k)},400)}}})();
+
+/* ===== v89 : notifications sur le téléphone (push) ===== */
+var PUSHF='https://xzobkpuizruxxrnkksrz.supabase.co/functions/v1/push';
+function pnOk(){return 'serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window}
+function pnKey(s){s=(s+'='.repeat((4-s.length%4)%4)).replace(/-/g,'+').replace(/_/g,'/');return Uint8Array.from(atob(s),function(c){return c.charCodeAt(0)})}
+async function pnSub(){var reg=await navigator.serviceWorker.ready,sub=await reg.pushManager.getSubscription();
+if(!sub){var j=await (await fetch(PUSHF)).json();if(!j.key)throw new Error('service non prêt');sub=await reg.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:pnKey(j.key)})}
+var d=sub.toJSON(),r=await SB.rpc('push_save',{ep:d.endpoint,p256:d.keys.p256dh,au:d.keys.auth});if(r.error)throw r.error}
+async function pnOn(){if(!ME)return openWel();if(!pnOk())return toast('Sur iPhone, installez d’abord l’application. Sinon, ouvrez ManiMusic dans Chrome.');
+try{var p=await Notification.requestPermission();if(p!='granted'){pnBar();return toast('Notifications bloquées. Autorisez-les dans les réglages du navigateur.')}await pnSub();pnBar();toast('Notifications activées ✓')}catch(e){toast('Activation impossible : '+(e.message||e))}}
+async function pnOff(){try{if(!pnOk())return;var reg=await navigator.serviceWorker.getRegistration(),sub=reg&&await reg.pushManager.getSubscription();if(sub)await SB.rpc('push_del',{ep:sub.endpoint});V.pnU=null}catch(e){}}
+function pnLater(){try{localStorage.setItem('mm_pn',Date.now())}catch(e){}pnBar()}
+function pnBar(){var b=$('pnBar');if(!b){document.body.insertAdjacentHTML('beforeend','<div id="pnBar" class="card" style="position:fixed;left:10px;right:10px;bottom:84px;max-width:480px;margin:0 auto;z-index:8;display:none"><b>Recevoir les notifications</b><p class="mut" style="margin:4px 0 10px">Soyez prévenu des messages, des nouvelles sorties et des annonces, même quand ManiMusic est fermé.</p><div class="row" style="margin:0"><button style="flex:1" onclick="pnOn()">Activer</button><button class="ghost" onclick="pnLater()">Plus tard</button></div></div>');b=$('pnBar')}
+var t=0;try{t=+localStorage.getItem('mm_pn')||0}catch(e){}
+b.style.display=ME&&pnOk()&&Notification.permission=='default'&&!V.cur&&Date.now()-t>2592e5?'block':'none'}
+(function(){var r=render;render=function(){r();try{pnBar();if(ME&&pnOk()&&Notification.permission=='granted'&&V.pnU!==ME.id){V.pnU=ME.id;pnSub().catch(function(){V.pnU=null})}}catch(e){console.error(e)}}})();
+(function(){var o=menuTog;menuTog=function(e){o(e);var m=$('hmenu');if(ME&&pnOk()&&Notification.permission!='granted'&&m.style.display=='block')m.insertAdjacentHTML('afterbegin','<button onclick="pnOn()">Activer les notifications</button>')}})();
+/* toucher une notification ouvre le bon contenu */
+function pnOpen(l){var n=0,t=setInterval(function(){var sp=$('splash');if(++n>40)clearInterval(t);if(sp&&sp.style.display!='none')return;clearInterval(t);if(!ME)return openWel();if(l&&l.indexOf(':')>0)ntGo(l);else openNotif()},300)}
+(function(){var l=new URLSearchParams(location.search).get('nt');if(l!==null){history.replaceState(history.state,'',location.pathname);pnOpen(l)}
+if(navigator.serviceWorker)navigator.serviceWorker.addEventListener('message',function(e){if(e.data&&e.data.nt!==undefined)load().then(function(){pnOpen(e.data.nt)})});
+try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}catch(e){}})();
+render();
 
 /* le style du Design System passe en dernier dans <head> pour l'emporter sur les styles ajoutés par les blocs précédents */
 try{document.head.appendChild($('ds53'))}catch(e){}

@@ -1,6 +1,6 @@
-// ManiMusic : service worker v88 (démarrage rapide + page de secours hors connexion)
+// ManiMusic : service worker v89 (démarrage rapide + page de secours hors connexion)
 // La page est toujours redemandée au réseau (jamais l'ancienne version) ; seules les réponses réussies sont gardées.
-const V = 'maniMusic-v88';
+const V = 'maniMusic-v89';
 const ASSETS = ['./', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './logo-icon.png', './logo-partage.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(V).then(c => c.addAll(ASSETS)).then(() => self.skipWaiting()));
@@ -24,4 +24,20 @@ self.addEventListener('fetch', e => {
       return res;
     }).catch(() => caches.match(r).then(m => m || caches.match('./index.html')))
   );
+});
+self.addEventListener('push', e => {
+  let d = {};
+  try { d = e.data.json(); } catch (_) {}
+  e.waitUntil(self.registration.showNotification('ManiMusic', {
+    body: d.body || 'Nouvelle notification', icon: './icon-192.png',
+    tag: 'mm' + (d.id || ''), data: { link: d.link || '' }
+  }));
+});
+self.addEventListener('notificationclick', e => {
+  e.notification.close();
+  const l = e.notification.data.link;
+  e.waitUntil(self.clients.matchAll({ type: 'window', includeUncontrolled: true }).then(cs => {
+    if (cs.length) { cs[0].postMessage({ nt: l }); return cs[0].focus(); }
+    return self.clients.openWindow('./?nt=' + encodeURIComponent(l));
+  }));
 });
